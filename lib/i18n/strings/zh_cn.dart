@@ -2869,7 +2869,6 @@ const Map<String, String> zhCN = {
   'video.playing': ' 正在播放：@var0',
   'video.precise_share': '精确分享',
   'video.re': '重新',
-  'video.reply': ' 回复 @@var0 : @var1',
   'video.review': '点评',
   'video.screen_casting_not_supported': '不支持投屏',
   'video.scroll': '滚动',

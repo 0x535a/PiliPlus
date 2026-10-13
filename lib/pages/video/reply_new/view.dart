@@ -396,11 +396,9 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
       oid: widget.oid,
       root: widget.root,
       parent: widget.parent,
+      // Bilibili recognizes this fixed prefix; it must not be localized.
       message: widget.replyItem != null && widget.replyItem!.root != 0
-          ? 'video.reply'.trParams({
-              'var0': (widget.replyItem!.member.name).toString(),
-              'var1': (message).toString(),
-            })
+          ? ' 回复 @${widget.replyItem!.member.name} : $message'
           : message,
       atNameToMid: atNameToMid,
       pictures: pictures,

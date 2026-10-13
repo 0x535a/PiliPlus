@@ -2914,7 +2914,6 @@ const Map<String, String> jaJP = {
   'video.playing': ' 再生中：@var0',
   'video.precise_share': '精密共有',
   'video.re': '再',
-  'video.reply': ' 返信 @@var0 : @var1',
   'video.review': 'レビュー',
   'video.screen_casting_not_supported': 'キャスト非対応',
   'video.scroll': 'スクロール',

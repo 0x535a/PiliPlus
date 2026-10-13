@@ -3005,7 +3005,6 @@ const Map<String, String> enUS = {
   'video.playing': ' Playing: @var0',
   'video.precise_share': 'Precise share',
   'video.re': 're',
-  'video.reply': ' Reply @@var0 : @var1',
   'video.review': 'Review',
   'video.screen_casting_not_supported': 'Screen casting not supported',
   'video.scroll': 'scroll',
