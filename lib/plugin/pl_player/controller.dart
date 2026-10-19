@@ -40,14 +40,12 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
-import 'package:PiliPlus/utils/pip/pili_ios_pip.dart';
 import 'package:PiliPlus/utils/pip/pili_pip.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
-import 'package:PiliPlus/utils/video_utils.dart';
 import 'package:archive/archive.dart' show getCrc32;
 import 'package:canvas_danmaku/canvas_danmaku.dart';
 import 'package:easy_debounce/easy_throttle.dart';
@@ -145,10 +143,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   int _heartDuration = 0;
   int? width;
   int? height;
-  String? _iosPipFallbackSourceUrl;
-  String? _iosPipFallbackVideoUrl;
-  bool _iosPipControlsPrimaryPlayback = false;
-  bool _syncingFromIosPip = false;
 
   late final tryLook = !Accounts.get(AccountType.video).isLogin && Pref.p1080;
 
@@ -204,7 +198,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   late final bool autoPiP = Pref.autoPiP;
   bool get isPipMode =>
       (Platform.isAndroid && AndroidHelper.isPipMode) ||
-      (Platform.isIOS && PiliIosPip.isActive) ||
       (PlatformUtils.isDesktop && isDesktopPip);
   late bool isDesktopPip = false;
   late Rect _lastWindowBounds;
@@ -291,124 +284,17 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   Future<void> enterPip({bool autoEnter = false}) async {
+    if (!Platform.isAndroid) return;
     if (videoPlayerController != null) {
       final state = videoPlayerController!.state;
-      final videoUrl = await _getIosPipVideoUrl(autoEnter: autoEnter);
-      final success = await PiliPip.enter(
+      await PiliPip.enter(
         autoEnter: autoEnter,
         width: state.width == 0 ? width : state.width,
         height: state.height == 0 ? height : state.height,
         isLive: isLive,
         isPlaying: playerStatus.isPlaying,
-        position: Duration(seconds: position.value),
-        duration: Duration(seconds: duration.value),
-        mpvHandle: Platform.isIOS ? videoPlayerController!.handle : null,
-        videoUrl: videoUrl ?? dataSource.videoSource,
-        audioUrl: videoUrl == null ? dataSource.audioSource : null,
       );
-      if (!success && Platform.isIOS && !autoEnter) {
-        SmartDialog.showToast(PiliIosPip.lastError ?? 'player.pip_failed'.tr);
-      }
     }
-  }
-
-  Future<String?> _getIosPipVideoUrl({required bool autoEnter}) async {
-    if (!Platform.isIOS ||
-        isLive ||
-        dataSource.audioSource == null ||
-        dataSource.audioSource!.isEmpty) {
-      return null;
-    }
-    if (_iosPipFallbackSourceUrl == dataSource.videoSource) {
-      return _iosPipFallbackVideoUrl;
-    }
-    _iosPipFallbackSourceUrl = dataSource.videoSource;
-    _iosPipFallbackVideoUrl = null;
-
-    final cid = this.cid;
-    final objectId = _epid ?? _aid;
-    if (cid == null || objectId == null) {
-      return null;
-    }
-
-    final res = await VideoHttp.tvPlayUrl(
-      cid: cid,
-      objectId: objectId,
-      playurlType: _epid != null ? 2 : 1,
-      qn: cacheVideoQa,
-    );
-    if (res case Success(:final response)) {
-      final durl = response.durl;
-      if (durl != null && durl.isNotEmpty) {
-        final url = VideoUtils.getCdnUrl(durl.first.playUrls);
-        if (url.isNotEmpty) {
-          return _iosPipFallbackVideoUrl = url;
-        }
-      }
-    }
-
-    if (!autoEnter) {
-      SmartDialog.showToast('player.pip_not_supported'.tr);
-    }
-    return null;
-  }
-
-  Future<void> _onIosPipStarted(Duration pipPosition, bool isPlaying) async {
-    if (!Platform.isIOS || _playerCount == 0) {
-      return;
-    }
-    _iosPipControlsPrimaryPlayback = true;
-    if (playerStatus.isPlaying) {
-      await pause(isInterrupt: true);
-    }
-  }
-
-  Future<void> _onIosPipStopped(Duration pipPosition, bool isPlaying) async {
-    if (!Platform.isIOS || !_iosPipControlsPrimaryPlayback) {
-      return;
-    }
-    _iosPipControlsPrimaryPlayback = false;
-    if (_playerCount == 0) {
-      return;
-    }
-
-    _syncingFromIosPip = true;
-    try {
-      if (!isLive && pipPosition > Duration.zero) {
-        await seekTo(pipPosition, isSeek: false);
-      }
-      if (isPlaying) {
-        await play(hideControls: false);
-      }
-    } finally {
-      _syncingFromIosPip = false;
-    }
-  }
-
-  Future<void> _onIosPipPlay() async {
-    if (_iosPipControlsPrimaryPlayback) {
-      playerStatus = PlayerStatus.playing;
-      _updatePlaybackState();
-      return;
-    }
-    await play();
-  }
-
-  Future<void> _onIosPipPause() async {
-    if (_iosPipControlsPrimaryPlayback) {
-      playerStatus = PlayerStatus.paused;
-      _updatePlaybackState();
-      return;
-    }
-    await pause();
-  }
-
-  Future<void> _onIosPipSeek(Duration position) async {
-    if (_iosPipControlsPrimaryPlayback) {
-      this.position.value = position.inSeconds;
-      return;
-    }
-    await seekTo(position, isSeek: false);
   }
 
   void _disableAutoEnterPip() {
@@ -417,8 +303,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
     if (Platform.isAndroid) {
       PiliAndroidHelper.disableAutoEnterPip();
-    } else if (Platform.isIOS) {
-      PiliPip.disableAutoEnter();
     }
   }
 
@@ -666,24 +550,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           .listen(_onOrientationChanged);
     }
 
-    if (Platform.isIOS) {
-      PiliIosPip.ensureInitialized();
-      PiliIosPip.onPlay = _onIosPipPlay;
-      PiliIosPip.onPause = _onIosPipPause;
-      PiliIosPip.onSeek = _onIosPipSeek;
-      PiliIosPip.onNext = () async {
-        await onPipSkipNext?.call();
-      };
-      PiliIosPip.onPrevious = () async {
-        await onPipSkipPrevious?.call();
-      };
-      PiliIosPip.onFailed = (error) {
-        SmartDialog.showToast(error ?? 'player.pip_failed'.tr);
-      };
-      PiliIosPip.onStarted = _onIosPipStarted;
-      PiliIosPip.onStopped = _onIosPipStopped;
-    }
-
     if (!Accounts.heartbeat.isLogin || Pref.historyPause) {
       enableHeart = false;
     }
@@ -693,7 +559,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         AndroidHelper$ToDart.onUserLeaveHint = Runnable.implement(
           $Runnable(run: _onUserLeaveHint),
         );
-      } else if (Platform.isAndroid || Platform.isIOS) {
+      } else if (Platform.isAndroid) {
         _isAutoEnterPip = true;
       }
     }
@@ -1026,7 +892,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   void _updatePlaybackState({Duration? position, String? debugLabel}) {
-    _updateIosPipPlaybackState();
     videoPlayerServiceHandler?.onUpdateState(
       playerStatus,
       isBuffering.value,
@@ -1186,22 +1051,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         }
       }),
     ];
-  }
-
-  void _updateIosPipPlaybackState() {
-    if (!Platform.isIOS ||
-        _iosPipControlsPrimaryPlayback ||
-        _syncingFromIosPip) {
-      return;
-    }
-    PiliIosPip.updatePlaybackState(
-      isLive: isLive,
-      isPlaying: playerStatus.isPlaying,
-      position: Duration(seconds: position.value),
-      duration: Duration(seconds: duration.value),
-      canSkipPrevious: onPipSkipPrevious != null,
-      canSkipNext: onPipSkipNext != null,
-    );
   }
 
   /// 移除事件监听
@@ -1711,8 +1560,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     _playerCount = 0;
-    _iosPipControlsPrimaryPlayback = false;
-    _syncingFromIosPip = false;
     if (removeSafeArea) {
       showSystemBar();
     }
@@ -1727,17 +1574,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (Platform.isAndroid) {
       AndroidHelper$ToDart.onUserLeaveHint?.release();
       AndroidHelper$ToDart.onUserLeaveHint = null;
-    }
-    if (Platform.isIOS) {
-      PiliIosPip.onPlay = null;
-      PiliIosPip.onPause = null;
-      PiliIosPip.onSeek = null;
-      PiliIosPip.onNext = null;
-      PiliIosPip.onPrevious = null;
-      PiliIosPip.onFailed = null;
-      PiliIosPip.onStarted = null;
-      PiliIosPip.onStopped = null;
-      PiliPip.dispose();
     }
     onPipSkipNext = null;
     onPipSkipPrevious = null;
