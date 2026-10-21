@@ -2997,6 +2997,7 @@ const Map<String, String> enUS = {
   'video.ok': 'OK',
   'video.opacity': 'Opacity @var0%',
   'video.original_text': 'Original text',
+  'player.pip_not_ready': 'Picture in Picture is not ready. Try again after video playback starts.',
   'video.picture_in_picture': 'Picture-in-Picture',
   'video.pin': '@var0 Pin',
   'video.play_in_background': ' Play in background ',

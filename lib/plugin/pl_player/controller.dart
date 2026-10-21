@@ -41,6 +41,7 @@ import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
 import 'package:PiliPlus/utils/pip/pili_pip.dart';
+import 'package:PiliPlus/utils/pip/pili_ios_pip.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -70,6 +71,8 @@ typedef PipSkipCallback = Future<void> Function();
 class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   Player? _videoPlayerController;
   VideoController? _videoController;
+  PiliIosPip? _iosPip;
+  bool _resumeAfterIosBackgroundPause = false;
 
   static PlPlayerController? _instance;
 
@@ -196,6 +199,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       isLive ? enableShowLiveDanmaku : enableShowDanmaku;
 
   late final bool autoPiP = Pref.autoPiP;
+  bool get isIosPipMode => _iosPip?.active == true || _iosPip?.starting == true;
   bool get isPipMode =>
       (Platform.isAndroid && AndroidHelper.isPipMode) ||
       (PlatformUtils.isDesktop && isDesktopPip);
@@ -284,6 +288,13 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   Future<void> enterPip({bool autoEnter = false}) async {
+    if (Platform.isIOS) {
+      await _syncIosPip();
+      if (!autoEnter && !(await _iosPip?.start() ?? false)) {
+        SmartDialog.showToast('player.pip_not_ready'.tr);
+      }
+      return;
+    }
     if (!Platform.isAndroid) return;
     if (videoPlayerController != null) {
       final state = videoPlayerController!.state;
@@ -303,7 +314,67 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
     if (Platform.isAndroid) {
       PiliAndroidHelper.disableAutoEnterPip();
+    } else if (Platform.isIOS) {
+      _syncIosPip();
     }
+  }
+
+  Future<void> _syncIosPip({Duration? position}) async {
+    final player = _videoPlayerController;
+    final pip = _iosPip;
+    if (player == null || pip == null) return;
+    final state = player.state;
+    await pip.configure(
+      automatic: Pref.autoPiP,
+      eligible: _isCurrVideoPage && !onlyPlayAudio.value,
+      playing: state.playing,
+      live: isLive,
+      continueInBackground: continuePlayInBackground.value,
+      position: position ?? state.position,
+      duration: state.duration,
+      speed: state.rate,
+    );
+  }
+
+  Future<void> _onIosPipAction(
+    String action,
+    Map<Object?, Object?> values,
+  ) async {
+    if (_playerCount == 0) return;
+    switch (action) {
+      case 'play':
+        await play();
+      case 'pause':
+      case 'close':
+        _resumeAfterIosBackgroundPause = false;
+        await pause();
+      case 'skip':
+        if (isLive) return;
+        final offset = ((values['seconds'] as num).toDouble() * 1000).round();
+        final target = (positionInMilliseconds + offset).clamp(
+          0,
+          max(0, durationInMilliseconds),
+        );
+        await seek(Duration(milliseconds: target.toInt()), isSeek: false);
+        await _syncIosPip(position: Duration(milliseconds: target.toInt()));
+        return;
+      case 'restore':
+        Get.until(
+          (route) => _isVideoPage(route.settings.name ?? '') || route.isFirst,
+        );
+      case 'backgroundPause':
+        if (!continuePlayInBackground.value && !isIosPipMode) {
+          _resumeAfterIosBackgroundPause =
+              _videoPlayerController?.state.playing == true;
+          if (_resumeAfterIosBackgroundPause) await pause();
+        }
+      case 'foreground':
+        if (_resumeAfterIosBackgroundPause) {
+          _resumeAfterIosBackgroundPause = false;
+          await play();
+        }
+    }
+    await _syncIosPip();
   }
 
   // 弹幕相关配置
@@ -559,7 +630,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         AndroidHelper$ToDart.onUserLeaveHint = Runnable.implement(
           $Runnable(run: _onUserLeaveHint),
         );
-      } else if (Platform.isAndroid) {
+      } else if (Platform.isAndroid || Platform.isIOS) {
         _isAutoEnterPip = true;
       }
     }
@@ -794,6 +865,16 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         return;
       }
       _videoPlayerController = player;
+      if (Platform.isIOS) {
+        _iosPip = PiliIosPip(
+          handle: player.handle,
+          onAction: _onIosPipAction,
+          onError: (message) {
+            debugPrint('iOS PiP: $message');
+            SmartDialog.showToast(message);
+          },
+        );
+      }
       if (isAnim && superResolutionType.value != .disable) {
         await setShader();
       }
@@ -827,6 +908,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     assert(!isLive || seekTo == null);
+    await _iosPip?.reset();
     await player.open(
       Media(
         video,
@@ -835,6 +917,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       ),
       play: false,
     );
+    await _syncIosPip();
   }
 
   Future<void>? refreshPlayer() {
@@ -892,6 +975,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   void _updatePlaybackState({Duration? position, String? debugLabel}) {
+    if (Platform.isIOS) _syncIosPip();
     videoPlayerServiceHandler?.onUpdateState(
       playerStatus,
       isBuffering.value,
@@ -954,6 +1038,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
       /// position
       stream.position.listen((Duration position) {
+        if (Platform.isIOS) _syncIosPip();
         final posInSeconds = position.inSeconds;
 
         if (posInSeconds != this.position.value) {
@@ -970,7 +1055,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           element(position);
         }
       }),
-      stream.duration.listen(updateDuration),
+      stream.duration.listen((value) {
+        updateDuration(value);
+        if (Platform.isIOS) _syncIosPip();
+      }),
       stream.buffer.listen((Duration buffer) {
         buffered.value = buffer.inSeconds;
       }),
@@ -1133,6 +1221,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   Future<void> setDefaultSpeed() async {
     await _videoPlayerController?.setRate(playSpeedDefault);
     _playbackSpeed.value = playSpeedDefault;
+    if (Platform.isIOS) _syncIosPip();
   }
 
   /// 播放视频
@@ -1158,7 +1247,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     playerStatus = .paused;
 
     // 主动暂停时让出音频焦点
-    if (!isInterrupt) {
+    // AVKit still needs the playback session while the PiP window is paused.
+    // Closing PiP clears its native state before delivering the close action.
+    if (!isInterrupt && !isIosPipMode) {
       audioSessionHandler?.setActive(false);
     }
   }
@@ -1600,6 +1691,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _statusListeners.clear();
     _stopWakeLockTimer();
     WakelockPlus.disable();
+    _iosPip?.dispose();
+    _iosPip = null;
     if (kDebugMode) {
       debugPrint('dispose player');
     }
@@ -1620,6 +1713,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   void setContinuePlayInBackground() {
     continuePlayInBackground.toggle();
+    if (Platform.isIOS) _syncIosPip();
     if (!tempPlayerConf) {
       setting.put(
         SettingBoxKey.continuePlayInBackground,

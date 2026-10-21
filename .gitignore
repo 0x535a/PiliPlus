@@ -155,5 +155,11 @@ test*
 !/test/services/
 /test/services/*
 !/test/services/audio_handler_test.dart
+!/test/services/ios_pip_test.dart
 
-/doc/
+/doc/*
+!/doc/pip/
+/doc/pip/*
+!/doc/pip/README.md
+!/doc/pip/IMPLEMENTATION.md
+!/doc/pip/extract_evidence.py

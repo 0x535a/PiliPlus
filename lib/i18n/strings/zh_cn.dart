@@ -2862,6 +2862,7 @@ const Map<String, String> zhCN = {
   'video.ok': '确定',
   'video.opacity': '不透明度 @var0%',
   'video.original_text': '原文',
+  'player.pip_not_ready': '画中画尚未就绪，请在视频开始播放后重试',
   'video.picture_in_picture': '画中画',
   'video.pin': '@var0置顶',
   'video.play_in_background': ' 后台播放 ',

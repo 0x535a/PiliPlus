@@ -2906,6 +2906,7 @@ const Map<String, String> jaJP = {
   'video.ok': 'OK',
   'video.opacity': '不透明度 @var0%',
   'video.original_text': '原文',
+  'player.pip_not_ready': 'ピクチャーインピクチャーの準備ができていません。動画の再生開始後にもう一度お試しください。',
   'video.picture_in_picture': 'ピクチャーインピクチャー',
   'video.pin': '@var0ピン留め',
   'video.play_in_background': ' バックグラウンドで再生する ',

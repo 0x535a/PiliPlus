@@ -243,7 +243,7 @@ List<SettingsModel> get playSettings => [
       setKey: SettingBoxKey.continuePlayInBackground,
       defaultVal: false,
     ),
-  if (Platform.isAndroid) ...[
+  if (PlatformUtils.isMobile)
     SwitchModel(
       title: 'setting.play.bg_pip'.tr,
       subtitle: 'setting.play.bg_pip_desc'.tr,
@@ -256,6 +256,7 @@ List<SettingsModel> get playSettings => [
         }
       },
     ),
+  if (Platform.isAndroid)
     SwitchModel(
       title: 'setting.play.pip_no_dm'.tr,
       subtitle: 'setting.play.pip_no_dm_desc'.tr,
@@ -263,7 +264,6 @@ List<SettingsModel> get playSettings => [
       setKey: SettingBoxKey.pipNoDanmaku,
       defaultVal: false,
     ),
-  ],
   SwitchModel(
     title: 'setting.play.fs_gesture_reverse'.tr,
     subtitle: 'setting.play.fs_gesture_reverse_desc'.tr,
