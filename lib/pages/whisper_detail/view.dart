@@ -208,14 +208,17 @@ class _WhisperDetailPageState
             ),
             child: Text(
               'whisper_detail.withdraw'.tr,
-              style: TextStyle(fontSize: 14),
+              style: const TextStyle(fontSize: 14),
             ),
           )
         else
           PopupMenuItem(
             height: 42,
             onTap: () => onReport(item),
-            child: Text('common.report'.tr, style: TextStyle(fontSize: 14)),
+            child: Text(
+              'common.report'.tr,
+              style: const TextStyle(fontSize: 14),
+            ),
           ),
       ],
     );
@@ -224,7 +227,6 @@ class _WhisperDetailPageState
   void onReport(Msg item) {
     autoWrapReportDialog(
       context,
-      ban: false,
       ReportOptions.imMsgReport,
       (reasonType, reasonDesc, banUid) => _whisperDetailController.onReport(
         item,
@@ -255,7 +257,7 @@ class _WhisperDetailPageState
                 dense: true,
                 title: Text(
                   'whisper_detail.withdraw'.tr,
-                  style: TextStyle(fontSize: 14),
+                  style: const TextStyle(fontSize: 14),
                 ),
               )
             : ListTile(
@@ -264,7 +266,10 @@ class _WhisperDetailPageState
                   onReport(item);
                 },
                 dense: true,
-                title: Text('common.report'.tr, style: TextStyle(fontSize: 14)),
+                title: Text(
+                  'common.report'.tr,
+                  style: const TextStyle(fontSize: 14),
+                ),
               ),
       ),
     );

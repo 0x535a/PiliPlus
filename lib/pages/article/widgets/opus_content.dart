@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:get/get.dart' hide Node;
 import 'package:PiliPlus/common/assets.dart';
-import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/emote_tooltip.dart';
 import 'package:PiliPlus/common/widgets/gesture/tap_gesture_recognizer.dart';
 import 'package:PiliPlus/common/widgets/image/cached_network_svg_image.dart';
@@ -14,6 +14,7 @@ import 'package:PiliPlus/models/common/image_preview_type.dart';
 import 'package:PiliPlus/models/dynamics/article_content_model.dart'
     show ArticleContentModel, Rich, Style, Word, Node;
 import 'package:PiliPlus/models/dynamics/result.dart';
+import 'package:PiliPlus/pages/article/widgets/sliver_list_ext.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/vote.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
@@ -23,8 +24,6 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_highlight/languages/all.dart';
@@ -37,13 +36,15 @@ class OpusContent extends StatelessWidget {
   final ValueGetter<List<SourceModel>> images;
   final double maxWidth;
   final String opusId;
+  final bool reverse;
 
-  OpusContent({
+  const OpusContent({
     super.key,
     required this.opus,
     required this.images,
     required this.maxWidth,
     required this.opusId,
+    required this.reverse,
   });
 
   static InlineSpan _node2Widget({
@@ -197,7 +198,7 @@ class OpusContent extends StatelessWidget {
   Widget build(BuildContext context) {
     // if (kDebugMode) debugPrint('opusContent');
     if (opus.isEmpty) {
-      return SliverToBoxAdapter();
+      return const SliverToBoxAdapter();
     }
 
     final colorScheme = Theme.of(context).colorScheme;
@@ -208,7 +209,8 @@ class OpusContent extends StatelessWidget {
 
     late final highlight = Highlight()..registerLanguages(builtinAllLanguages);
 
-    return SliverList.separated(
+    return SliverListExt.separated(
+      reverse: reverse,
       itemCount: opus.length,
       itemBuilder: (context, index) {
         final element = opus[index];
@@ -216,20 +218,34 @@ class OpusContent extends StatelessWidget {
           switch (element.paraType) {
             case 1 || 4:
               final isQuote = element.paraType == 4;
+              List<InlineSpan>? spans;
+              if (element.text?.nodes case final nodes?) {
+                spans = nodes
+                    .map(
+                      (item) => _node2Widget(
+                        item: item,
+                        opusId: opusId,
+                        colorScheme: colorScheme,
+                        surfaceLuminance: getSurfaceLuminance,
+                      ),
+                    )
+                    .toList();
+              } else if (element.blockquote?.children case final children?) {
+                spans = [
+                  for (final child in children)
+                    ...?child.text?.nodes?.map(
+                      (item) => _node2Widget(
+                        item: item,
+                        opusId: opusId,
+                        colorScheme: colorScheme,
+                        surfaceLuminance: getSurfaceLuminance,
+                      ),
+                    ),
+                ];
+              }
               Widget widget = Text.rich(
                 textAlign: element.align == 1 ? TextAlign.center : null,
-                TextSpan(
-                  children: element.text?.nodes
-                      ?.map(
-                        (item) => _node2Widget(
-                          item: item,
-                          opusId: opusId,
-                          colorScheme: colorScheme,
-                          surfaceLuminance: getSurfaceLuminance,
-                        ),
-                      )
-                      .toList(),
-                ),
+                TextSpan(children: spans),
               );
               if (isQuote) {
                 widget = Container(
@@ -241,7 +257,7 @@ class OpusContent extends StatelessWidget {
                         width: 4,
                       ),
                     ),
-                    borderRadius: BorderRadius.all(Radius.circular(6)),
+                    borderRadius: const BorderRadius.all(Radius.circular(6)),
                     color: colorScheme.onInverseSurface,
                   ),
                   child: widget,
@@ -262,10 +278,11 @@ class OpusContent extends StatelessWidget {
                 Widget child = CachedNetworkImage(
                   width: width,
                   height: height,
+                  gaplessPlayback: true,
                   memCacheWidth: width.cacheSize(context),
                   imageUrl: ImageUtils.thumbnailUrl(pic.url!, 60),
-                  fadeInDuration: Duration(milliseconds: 120),
-                  fadeOutDuration: Duration(milliseconds: 120),
+                  fadeInDuration: const Duration(milliseconds: 120),
+                  fadeOutDuration: const Duration(milliseconds: 120),
                   placeholder: (_, _) => Image.asset(Assets.loading),
                 );
                 if (!(pic.isLongPic ?? false)) {
@@ -304,6 +321,7 @@ class OpusContent extends StatelessWidget {
                   fit: .contain,
                   height: height,
                   width: maxWidth,
+                  gaplessPlayback: true,
                   memCacheWidth: maxWidth.cacheSize(context),
                   imageUrl: ImageUtils.thumbnailUrl(pic.url!),
                   placeholder: (_, _) => const SizedBox.shrink(),
@@ -311,14 +329,45 @@ class OpusContent extends StatelessWidget {
               } else {
                 return const Divider();
               }
+            case 5 when (element.list?.children?.isNotEmpty == true):
+              return Text.rich(
+                TextSpan(
+                  children: element.list!.children!.mapIndexed((i, e) {
+                    return TextSpan(
+                      children: [
+                        const WidgetSpan(
+                          child: Icon(MdiIcons.circleMedium),
+                          alignment: .middle,
+                        ),
+                        ...?e.children?.map((child) {
+                          return TextSpan(
+                            children: child.text?.nodes
+                                ?.map(
+                                  (item) => _node2Widget(
+                                    item: item,
+                                    opusId: opusId,
+                                    colorScheme: colorScheme,
+                                    surfaceLuminance: getSurfaceLuminance,
+                                  ),
+                                )
+                                .toList(),
+                          );
+                        }),
+                        if (i < element.list!.items!.length - 1)
+                          const TextSpan(text: '\n'),
+                      ],
+                    );
+                  }).toList(),
+                ),
+              );
             case 5 when (element.list?.items?.isNotEmpty == true):
               return Text.rich(
                 TextSpan(
                   children: element.list!.items!.mapIndexed((i, entry) {
                     return TextSpan(
                       children: [
-                        WidgetSpan(
-                          child: Icon(MdiIcons.circleMedium),
+                        const WidgetSpan(
+                          child: const Icon(MdiIcons.circleMedium),
                           alignment: .middle,
                         ),
                         ...entry.nodes!.map((item) {
@@ -346,7 +395,7 @@ class OpusContent extends StatelessWidget {
                                   : null,
                             );
                           }
-                          return TextSpan();
+                          return const TextSpan();
                         }),
                         if (i < element.list!.items!.length - 1)
                           const TextSpan(text: '\n'),
@@ -368,7 +417,7 @@ class OpusContent extends StatelessWidget {
                         width: 104,
                         height: 65,
                         src: ugc.cover,
-                        borderRadius: .all(.circular(6)),
+                        borderRadius: const .all(.circular(6)),
                       ),
                       Expanded(
                         child: Column(
@@ -403,7 +452,7 @@ class OpusContent extends StatelessWidget {
                         width: 104,
                         height: 65,
                         src: common.cover,
-                        borderRadius: .all(.circular(6)),
+                        borderRadius: const .all(.circular(6)),
                       ),
                       Expanded(
                         child: Column(
@@ -442,7 +491,7 @@ class OpusContent extends StatelessWidget {
                         width: 104,
                         height: 65,
                         src: live.cover,
-                        borderRadius: .all(.circular(6)),
+                        borderRadius: const .all(.circular(6)),
                       ),
                       Expanded(
                         child: Column(
@@ -481,7 +530,7 @@ class OpusContent extends StatelessWidget {
                         width: 104,
                         height: 65,
                         src: opus.cover,
-                        borderRadius: .all(.circular(6)),
+                        borderRadius: const .all(.circular(6)),
                       ),
                       Expanded(
                         child: Column(
@@ -510,7 +559,7 @@ class OpusContent extends StatelessWidget {
                     children: [
                       Container(
                         decoration: BoxDecoration(
-                          borderRadius: .all(.circular(6)),
+                          borderRadius: const .all(.circular(6)),
                           color: colorScheme.secondaryContainer,
                         ),
                         width: 70,
@@ -549,7 +598,7 @@ class OpusContent extends StatelessWidget {
                         width: 104,
                         height: 65,
                         src: music.cover,
-                        borderRadius: .all(.circular(6)),
+                        borderRadius: const .all(.circular(6)),
                       ),
                       Expanded(
                         child: Column(
@@ -588,7 +637,7 @@ class OpusContent extends StatelessWidget {
                               width: 104,
                               height: 65,
                               src: e.cover,
-                              borderRadius: .all(.circular(6)),
+                              borderRadius: const .all(.circular(6)),
                             ),
                             Expanded(
                               child: Column(
@@ -621,14 +670,125 @@ class OpusContent extends StatelessWidget {
                       );
                     }).toList(),
                   );
+                case "LINK_CARD_TYPE_EVA3_VIDEO":
+                  final info = element.linkCard!.card!.eva3Video!.info!;
+                  Widget cover = NetworkImgLayer(
+                    width: 104,
+                    height: 65,
+                    src: info.cover,
+                    borderRadius: const .all(.circular(6)),
+                  );
+                  if (info.videoTs?.durationText != null) {
+                    cover = Stack(
+                      clipBehavior: .none,
+                      children: [
+                        cover,
+                        PBadge(
+                          right: 4,
+                          bottom: 4,
+                          type: .gray,
+                          text: info.videoTs?.durationText,
+                        ),
+                      ],
+                    );
+                  }
+                  child = SizedBox(
+                    height: 65,
+                    child: Row(
+                      spacing: 10,
+                      children: [
+                        cover,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: .start,
+                            mainAxisAlignment: .spaceBetween,
+                            children: [
+                              Text(
+                                info.title!,
+                                maxLines: 2,
+                                overflow: .ellipsis,
+                              ),
+                              if (info.statInfos case final statInfos?
+                                  when statInfos.isNotEmpty)
+                                Text(
+                                  statInfos.map((e) => e.text).join('    '),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: colorScheme.outline,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                case "LINK_CARD_TYPE_EVA3_OPUS":
+                  final info = element.linkCard!.card!.eva3Opus!.info!;
+                  final cover = info.pics?.firstOrNull?.src;
+                  child = SizedBox(
+                    height: 65,
+                    child: Row(
+                      spacing: 10,
+                      children: [
+                        if (cover != null && cover.isNotEmpty)
+                          NetworkImgLayer(
+                            width: 104,
+                            height: 65,
+                            src: cover,
+                            borderRadius: const .all(.circular(6)),
+                          ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: .start,
+                            mainAxisAlignment: .spaceBetween,
+                            children: [
+                              Text(
+                                info.title!,
+                                maxLines: 2,
+                                overflow: .ellipsis,
+                              ),
+                              Text.rich(
+                                TextSpan(
+                                  children:
+                                      [
+                                            if (info.badge != null)
+                                              TextSpan(text: info.badge),
+                                            if (info.authorName != null)
+                                              TextSpan(
+                                                text: 'UP: ${info.authorName!}',
+                                              ),
+                                            if (info.view != null)
+                                              TextSpan(text: info.view!),
+                                            if (info.reply != null)
+                                              TextSpan(text: info.reply!),
+                                          ]
+                                          .expand((e) sync* {
+                                            yield const TextSpan(text: ' ');
+                                            yield e;
+                                          })
+                                          .skip(1)
+                                          .toList(),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: colorScheme.outline,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
                 default:
                   throw UnimplementedError(
                     '\nparaType: ${element.paraType},\ncard type: $type',
                   );
               }
               return Material(
-                shape: RoundedRectangleBorder(
-                  borderRadius: .all(.circular(8)),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: const .all(.circular(8)),
                 ),
                 color: colorScheme.onInverseSurface,
                 child: InkWell(
@@ -662,6 +822,10 @@ class OpusContent extends StatelessWidget {
                               'LINK_CARD_TYPE_LIVE' => card.live!.jumpUrl,
                               'LINK_CARD_TYPE_OPUS' => card.opus!.jumpUrl,
                               'LINK_CARD_TYPE_MUSIC' => card.music!.jumpUrl,
+                              'LINK_CARD_TYPE_EVA3_VIDEO' =>
+                                card.eva3Video!.info!.jumpUrl,
+                              'LINK_CARD_TYPE_EVA3_OPUS' =>
+                                card.eva3Opus!.info!.jumpUrl,
                               _ => null,
                             };
                             if (url != null && url.isNotEmpty) {
@@ -793,6 +957,7 @@ Widget moduleBlockedItem(
   Widget icon(double width) {
     return CachedNetworkImage(
       width: width,
+      gaplessPlayback: true,
       memCacheWidth: width.cacheSize(context),
       fit: BoxFit.contain,
       imageUrl: ImageUtils.thumbnailUrl(

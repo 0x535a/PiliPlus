@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/draggable_sheet/dyn.dart';
 import 'package:PiliPlus/common/widgets/marquee.dart';
-import 'package:PiliPlus/models/common/video/live_quality.dart';
 import 'package:PiliPlus/pages/live_room/controller.dart';
 import 'package:PiliPlus/pages/setting/models/play_settings.dart'
     show showPlayerVolumeDialog;
@@ -13,11 +12,11 @@ import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/common_btn.dart';
 import 'package:PiliPlus/services/shutdown_timer_service.dart'
     show shutdownTimerService;
-import 'package:PiliPlus/utils/android/bindings.g.dart';
+import 'package:PiliPlus/utils/android/android_helper.dart';
 import 'package:PiliPlus/utils/extension/context_ext.dart';
 import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:PiliPlus/utils/extension/string_ext.dart';
-import 'package:PiliPlus/utils/pip/pili_pip.dart';
+import 'package:PiliPlus/utils/ios/pip_helper.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -119,7 +118,7 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
         children: [
           if (isFullScreen || plPlayerController.isDesktopPip)
             ComBtn(
-              height: 30,
+              height: btnHeight,
               tooltip: 'video.back'.tr,
               icon: const Icon(FontAwesomeIcons.arrowLeft, size: 15),
               onTap: () {
@@ -137,7 +136,7 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
             Obx(() {
               final isAlwaysOnTop = plPlayerController.isAlwaysOnTop.value;
               return ComBtn(
-                height: 30,
+                height: btnHeight,
                 tooltip: 'video.pin'.trParams({
                   'var0': (isAlwaysOnTop ? 'common.cancel'.tr : '').toString(),
                 }),
@@ -157,7 +156,7 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
             }),
           if (isFullScreen || PlatformUtils.isDesktop)
             ComBtn(
-              height: 30,
+              height: btnHeight,
               tooltip: 'video.send_danmaku'.tr,
               icon: const Icon(
                 size: 18,
@@ -166,24 +165,18 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
               ),
               onTap: widget.onSendDanmaku,
             ),
-          if (PlatformUtils.isMobile ||
+          if ((Platform.isAndroid && PiliAndroidHelper.isPipAvailable) ||
+              (Platform.isIOS && IOSPipHelper.isAvailable) ||
               (PlatformUtils.isDesktop && !isFullScreen))
             ComBtn(
-              height: 30,
+              height: btnHeight,
               tooltip: 'video.picture_in_picture'.tr,
               onTap: () {
                 if (PlatformUtils.isDesktop) {
                   plPlayerController.toggleDesktopPip();
-                  return;
+                } else {
+                  plPlayerController.enterPip();
                 }
-                if (Platform.isAndroid && !AndroidHelper.isPipAvailable) {
-                  return;
-                }
-                PiliPip.isSupported().then((supported) {
-                  if (supported) {
-                    plPlayerController.enterPip();
-                  }
-                });
               },
               icon: const Icon(
                 size: 18,
@@ -192,35 +185,32 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
               ),
             ),
           Obx(
-            () {
-              final onlyPlayAudio = plPlayerController.onlyPlayAudio.value;
-              return ComBtn(
-                height: 30,
-                tooltip: 'live_room.play_audio_only'.tr,
-                onTap: () {
-                  plPlayerController.onlyPlayAudio.value = !onlyPlayAudio;
-                  widget.onPlayAudio();
-                },
-                icon: onlyPlayAudio
-                    ? const Icon(
-                        size: 18,
-                        MdiIcons.musicCircle,
-                        color: Colors.white,
-                      )
-                    : const Icon(
-                        size: 18,
-                        MdiIcons.musicCircleOutline,
-                        color: Colors.white,
-                      ),
-              );
-            },
+            () => ComBtn(
+              height: btnHeight,
+              tooltip: 'live_room.play_audio_only'.tr,
+              onTap: () {
+                plPlayerController.onlyPlayAudio.toggle();
+                widget.onPlayAudio();
+              },
+              icon: plPlayerController.onlyPlayAudio.value
+                  ? const Icon(
+                      size: 18,
+                      MdiIcons.musicCircle,
+                      color: Colors.white,
+                    )
+                  : const Icon(
+                      size: 18,
+                      MdiIcons.musicCircleOutline,
+                      color: Colors.white,
+                    ),
+            ),
           ),
           if (PlatformUtils.isMobile)
             Obx(() {
               final continuePlayInBackground =
                   plPlayerController.continuePlayInBackground.value;
               return ComBtn(
-                height: 30,
+                height: btnHeight,
                 tooltip: 'live_room.background_play'.trParams({
                   'var0': (continuePlayInBackground ? 'common.close'.tr : '')
                       .toString(),
@@ -240,7 +230,7 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
               );
             }),
           ComBtn(
-            height: 30,
+            height: btnHeight,
             tooltip: 'shutdown.title'.tr,
             onTap: () => shutdownTimerService.showScheduleExitDialog(
               context,
@@ -267,10 +257,10 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
                     child: Row(
                       spacing: 8,
                       children: [
-                        Icon(Icons.alt_route, size: 17),
+                        const Icon(Icons.alt_route, size: 17),
                         Text(
                           'live_room.switch_route'.tr,
-                          style: TextStyle(fontSize: 14),
+                          style: const TextStyle(fontSize: 14),
                         ),
                       ],
                     ),
@@ -280,10 +270,10 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
                     child: Row(
                       spacing: 8,
                       children: [
-                        Icon(Icons.info_outline, size: 17),
+                        const Icon(Icons.info_outline, size: 17),
                         Text(
-                          'common.play_information'.tr,
-                          style: TextStyle(fontSize: 14),
+                          'common.play_info'.tr,
+                          style: const TextStyle(fontSize: 14),
                         ),
                       ],
                     ),
@@ -416,7 +406,7 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
                                 iconColor: codecColor,
                                 collapsedIconColor: codecColor,
                                 title: Text(
-                                  '${codec.codecName ?? ci.toString()} (${LiveQuality.fromCode(codec.currentQn)?.desc ?? codec.currentQn})',
+                                  '${codec.codecName ?? ci.toString()} (${codec.currentQn.desc})',
                                   style: isCurrCodec
                                       ? currStyle
                                       : const TextStyle(fontSize: 14),

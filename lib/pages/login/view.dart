@@ -221,40 +221,52 @@ class _LoginPageState extends State<LoginPage> {
       children: [
         const SizedBox(height: 20),
         Text('login.password_login'.tr),
-        const SizedBox(height: 10),
+        const SizedBox(height: 20),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: TextField(
-            controller: _loginPageCtr.usernameTextController,
-            inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r"\s"))],
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.account_box),
-              border: const UnderlineInputBorder(),
-              labelText: 'login.account'.tr,
-              hintText: 'login.username_or_email'.tr,
-              suffixIcon: IconButton(
-                onPressed: _loginPageCtr.usernameTextController.clear,
-                icon: const Icon(Icons.clear),
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: TextField(
-            obscureText: !showPassword,
-            keyboardType: TextInputType.visiblePassword,
-            inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r"\s"))],
-            controller: _loginPageCtr.passwordTextController,
-            autofillHints: const [AutofillHints.password],
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.password),
-              border: const UnderlineInputBorder(),
-              labelText: 'login.password_label'.tr,
-              suffixIcon: IconButton(
-                onPressed: _loginPageCtr.passwordTextController.clear,
-                icon: const Icon(Icons.clear),
-              ),
+          padding: const .symmetric(horizontal: 20),
+          child: AutofillGroup(
+            child: Column(
+              spacing: 10,
+              children: [
+                TextField(
+                  controller: _loginPageCtr.usernameTextController,
+                  autofillHints: const [
+                    AutofillHints.telephoneNumber,
+                    AutofillHints.email,
+                  ],
+                  inputFormatters: [
+                    FilteringTextInputFormatter.deny(RegExp(r"\s")),
+                  ],
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.account_box),
+                    border: const UnderlineInputBorder(),
+                    labelText: 'login.account'.tr,
+                    hintText: 'login.username_or_email'.tr,
+                    suffixIcon: IconButton(
+                      onPressed: _loginPageCtr.usernameTextController.clear,
+                      icon: const Icon(Icons.clear),
+                    ),
+                  ),
+                ),
+                TextField(
+                  obscureText: !showPassword,
+                  keyboardType: TextInputType.visiblePassword,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.deny(RegExp(r"\s")),
+                  ],
+                  controller: _loginPageCtr.passwordTextController,
+                  autofillHints: const [AutofillHints.password],
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.password),
+                    border: const UnderlineInputBorder(),
+                    labelText: 'login.password'.tr,
+                    suffixIcon: IconButton(
+                      onPressed: _loginPageCtr.passwordTextController.clear,
+                      icon: const Icon(Icons.clear),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -276,15 +288,10 @@ class _LoginPageState extends State<LoginPage> {
                   builder: (context) => SimpleDialog(
                     clipBehavior: Clip.hardEdge,
                     title: Text('login.forget_password'.tr),
-                    contentPadding: const EdgeInsets.fromLTRB(
-                      0.0,
-                      2.0,
-                      0.0,
-                      16.0,
-                    ),
+                    contentPadding: const .only(top: 2, bottom: 16),
                     children: [
                       Padding(
-                        padding: EdgeInsets.fromLTRB(25, 0, 25, 10),
+                        padding: const .fromLTRB(25, 0, 25, 10),
                         child: Text('login.try_scanning_the_qr_code'.tr),
                       ),
                       ListTile(
@@ -308,9 +315,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                       ),
                       ListTile(
-                        title: Text(
-                          'login.retrieve_password_pc'.tr,
-                        ),
+                        title: Text('login.retrieve_password_pc'.tr),
                         leading: const Icon(Icons.desktop_windows_outlined),
                         subtitle: const Text(
                           'https://passport.bilibili.com/pc/passport/findPassword',
@@ -529,13 +534,13 @@ class _LoginPageState extends State<LoginPage> {
     final theme = Theme.of(context);
     padding =
         MediaQuery.viewPaddingOf(context).copyWith(top: 0) +
-        EdgeInsets.only(bottom: 25);
+        const EdgeInsets.only(bottom: 25);
     final isLandscape = !MediaQuery.sizeOf(context).isPortrait;
     return SimpleScaffold(
       appBar: AppBar(
         leading: IconButton(
           tooltip: 'common.close'.tr,
-          icon: Icon(Icons.close_outlined),
+          icon: const Icon(Icons.close_outlined),
           onPressed: Get.back,
         ),
         title: Row(
@@ -553,7 +558,7 @@ class _LoginPageState extends State<LoginPage> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.password),
+                            const Icon(Icons.password),
                             Text('login.password'.tr),
                           ],
                         ),
@@ -562,7 +567,7 @@ class _LoginPageState extends State<LoginPage> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.sms_outlined),
+                            const Icon(Icons.sms_outlined),
                             Text('login.sms_method'.tr),
                           ],
                         ),
@@ -571,15 +576,15 @@ class _LoginPageState extends State<LoginPage> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.qr_code),
+                            const Icon(Icons.qr_code),
                             Text('login.scan_method'.tr),
                           ],
                         ),
                       ),
-                      Tab(
-                        child: Row(
+                      const Tab(
+                        child: const Row(
                           mainAxisSize: MainAxisSize.min,
-                          children: [
+                          children: const [
                             Icon(Icons.cookie_outlined),
                             Text(' Cookie'),
                           ],
@@ -600,10 +605,10 @@ class _LoginPageState extends State<LoginPage> {
                     text: 'login.password_label'.tr,
                   ),
                   Tab(
-                    icon: Icon(Icons.sms_outlined),
+                    icon: const Icon(Icons.sms_outlined),
                     text: 'login.sms_method_label'.tr,
                   ),
-                  Tab(icon: Icon(Icons.qr_code), text: 'login.scan'.tr),
+                  Tab(icon: const Icon(Icons.qr_code), text: 'login.scan'.tr),
                   const Tab(icon: Icon(Icons.cookie_outlined), text: 'Cookie'),
                 ],
                 controller: _loginPageCtr.tabController,
@@ -615,13 +620,19 @@ class _LoginPageState extends State<LoginPage> {
           if (!isLandscape)
             TabBar(
               tabs: [
-                Tab(icon: Icon(Icons.password), text: 'login.password'.tr),
                 Tab(
-                  icon: Icon(Icons.sms_outlined),
+                  icon: const Icon(Icons.password),
+                  text: 'login.password'.tr,
+                ),
+                Tab(
+                  icon: const Icon(Icons.sms_outlined),
                   text: 'login.sms_method_label'.tr,
                 ),
-                Tab(icon: Icon(Icons.qr_code), text: 'login.scan'.tr),
-                Tab(icon: Icon(Icons.cookie_outlined), text: 'Cookie'),
+                Tab(icon: const Icon(Icons.qr_code), text: 'login.scan'.tr),
+                const Tab(
+                  icon: const Icon(Icons.cookie_outlined),
+                  text: 'Cookie',
+                ),
               ],
               controller: _loginPageCtr.tabController,
             ),

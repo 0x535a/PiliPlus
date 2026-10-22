@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/desktop/tray_controller.dart';
 import 'package:PiliPlus/models/common/language_type.dart';
 
 import 'dart:io';
@@ -6,7 +7,10 @@ import 'dart:math' as math;
 import 'package:PiliPlus/common/widgets/color_palette.dart';
 import 'package:PiliPlus/common/widgets/custom_toast.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
+import 'package:PiliPlus/common/widgets/emote_tooltip.dart'
+    show enableEmoteTooltip;
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
+import 'package:PiliPlus/common/widgets/pendant_avatar.dart';
 import 'package:PiliPlus/common/widgets/scale_app.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show kSpringDescription;
@@ -15,6 +19,8 @@ import 'package:PiliPlus/models/common/bar_hide_type.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:PiliPlus/models/common/dynamic/up_panel_position.dart';
 import 'package:PiliPlus/models/common/home_tab_type.dart';
+import 'package:PiliPlus/models/common/member/tab_type.dart';
+import 'package:PiliPlus/models/common/mine_tab_type.dart';
 import 'package:PiliPlus/models/common/msg/msg_unread_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
@@ -25,6 +31,7 @@ import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/slide_color_picker.dart';
 import 'package:PiliPlus/pages/setting/widgets/dual_slider_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/multi_select_dialog.dart';
+import 'package:PiliPlus/pages/setting/widgets/ordered_multi_select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
@@ -50,14 +57,14 @@ List<SettingsModel> get styleSettings => [
   if (PlatformUtils.isDesktop) ...[
     SwitchModel(
       title: 'setting.style.window_title_bar'.tr,
-      leading: Icon(Icons.window),
+      leading: const Icon(Icons.window),
       setKey: SettingBoxKey.showWindowTitleBar,
       defaultVal: true,
       needReboot: true,
     ),
     SwitchModel(
       title: 'setting.style.tray_icon'.tr,
-      leading: Icon(Icons.donut_large_rounded),
+      leading: const Icon(Icons.donut_large_rounded),
       setKey: SettingBoxKey.showTrayIcon,
       defaultVal: true,
       needReboot: true,
@@ -70,19 +77,21 @@ List<SettingsModel> get styleSettings => [
     leading: const Icon(Icons.phonelink_outlined),
     setKey: SettingBoxKey.horizontalScreen,
     defaultVal: Pref.horizontalScreen,
-    onChanged: (value) {
-      if (value) {
-        fullMode();
-      } else {
-        portraitUpMode();
-      }
-    },
+    onChanged: _onHorizontalScreenChanged,
   ),
   SwitchModel(
     title: 'setting.style.use_sidebar'.tr,
     subtitle: 'setting.style.use_sidebar_desc'.tr,
-    leading: Icon(Icons.chrome_reader_mode_outlined),
+    leading: const Icon(Icons.chrome_reader_mode_outlined),
     setKey: SettingBoxKey.useSideBar,
+    defaultVal: false,
+    needReboot: true,
+  ),
+  SwitchModel(
+    title: 'setting.style.hide_sidebar_labels'.tr,
+    subtitle: 'setting.style.hide_sidebar_labels_desc'.tr,
+    leading: const Icon(Icons.label_off_outlined),
+    setKey: SettingBoxKey.hideSideBarLabel,
     defaultVal: false,
     needReboot: true,
   ),
@@ -100,6 +109,13 @@ List<SettingsModel> get styleSettings => [
     leading: const Icon(Icons.zoom_in_outlined),
     onTap: _showUiScaleDialog,
   ),
+  SwitchModel(
+    title: 'setting.extra.main_tab_animation'.tr,
+    leading: const Icon(Icons.home_outlined),
+    setKey: SettingBoxKey.mainTabBarView,
+    defaultVal: false,
+    needReboot: true,
+  ),
   NormalModel(
     title: 'setting.style.page_transition'.tr,
     leading: const Icon(Icons.animation),
@@ -110,7 +126,7 @@ List<SettingsModel> get styleSettings => [
   ),
   SwitchModel(
     title: 'setting.style.opt_tablet_nav'.tr,
-    leading: Icon(Icons.auto_fix_high),
+    leading: const Icon(Icons.auto_fix_high),
     setKey: SettingBoxKey.optTabletNav,
     defaultVal: true,
     needReboot: true,
@@ -118,37 +134,58 @@ List<SettingsModel> get styleSettings => [
   SwitchModel(
     title: 'setting.style.md3_nav_bar'.tr,
     subtitle: 'setting.style.md3_nav_bar_desc'.tr,
-    leading: Icon(Icons.design_services_outlined),
+    leading: const Icon(Icons.design_services_outlined),
     setKey: SettingBoxKey.enableMYBar,
     defaultVal: true,
     needReboot: true,
   ),
   SwitchModel(
     title: 'setting.style.floating_nav_bar'.tr,
-    leading: Icon(MdiIcons.soundbar),
+    leading: const Icon(MdiIcons.soundbar),
     setKey: SettingBoxKey.floatingNavBar,
     defaultVal: false,
     needReboot: true,
+  ),
+  SwitchModel(
+    title: 'setting.extra.show_medal'.tr,
+    leading: const Icon(MdiIcons.medalOutline),
+    setKey: SettingBoxKey.showMedal,
+    defaultVal: true,
+    onChanged: (value) => GlobalData().showMedal = value,
+  ),
+  SwitchModel(
+    title: 'setting.extra.show_decorate'.tr,
+    leading: const Icon(MdiIcons.stickerCircleOutline),
+    setKey: SettingBoxKey.showDecorate,
+    defaultVal: true,
+    onChanged: (value) => PendantAvatar.showDecorate = value,
+  ),
+  SwitchModel(
+    title: 'setting.extra.emote_tooltip'.tr,
+    leading: const Icon(Icons.emoji_emotions_outlined),
+    setKey: SettingBoxKey.enableEmoteTooltip,
+    defaultVal: false,
+    onChanged: (value) => enableEmoteTooltip = value,
   ),
   NormalModel(
     leading: const Icon(Icons.calendar_view_week_outlined),
     title: 'setting.style.list_width_limit'.tr,
     getSubtitle: () => 'setting.style.column_widths'.trParams({
-      'var0dp': (Pref.recommendCardWidth.toInt()).toString(),
-      'var1dp': (Pref.smallCardWidth.toInt()).toString(),
-      'var2dp': (MediaQuery.widthOf(Get.context!).toPrecision(2)).toString(),
+      'var0': (Pref.recommendCardWidth.toInt()).toString(),
+      'var1': (Pref.smallCardWidth.toInt()).toString(),
+      'var2': (MediaQuery.widthOf(Get.context!).toPrecision(2)).toString(),
     }),
     onTap: _showCardWidthDialog,
   ),
   SwitchModel(
     title: 'setting.style.remove_safe_area'.tr,
-    leading: Icon(Icons.fit_screen_outlined),
+    leading: const Icon(Icons.fit_screen_outlined),
     setKey: SettingBoxKey.removeSafeArea,
     defaultVal: false,
   ),
   SwitchModel(
     title: 'setting.style.dark_video_page'.tr,
-    leading: Icon(Icons.dark_mode_outlined),
+    leading: const Icon(Icons.dark_mode_outlined),
     setKey: SettingBoxKey.darkVideoPage,
     defaultVal: false,
   ),
@@ -174,14 +211,14 @@ List<SettingsModel> get styleSettings => [
   ),
   SwitchModel(
     title: 'setting.style.dynamics_show_all_followed'.tr,
-    leading: Icon(Icons.people_alt_outlined),
+    leading: const Icon(Icons.people_alt_outlined),
     setKey: SettingBoxKey.dynamicsShowAllFollowedUp,
     defaultVal: false,
     needReboot: true,
   ),
   SwitchModel(
     title: 'setting.style.expand_dyn_live'.tr,
-    leading: Icon(Icons.live_tv),
+    leading: const Icon(Icons.live_tv),
     setKey: SettingBoxKey.expandDynLivePanel,
     defaultVal: false,
     needReboot: true,
@@ -220,6 +257,21 @@ List<SettingsModel> get styleSettings => [
           .whenComplete(setState);
       SmartDialog.showToast('common.reboot_effect'.tr);
     },
+  ),
+  NormalModel(
+    title: 'setting.extra.member_default_tab'.tr,
+    leading: const Icon(Icons.tab),
+    getSubtitle: () => 'setting.extra.reply_display_cur'.trParams({
+      'value': (Pref.memberTab.title).toString(),
+    }),
+    onTap: _showMemberTabDialog,
+  ),
+  SwitchModel(
+    title: 'setting.extra.member_shop_tab'.tr,
+    leading: const Icon(Icons.shop_outlined),
+    setKey: SettingBoxKey.showMemberShop,
+    defaultVal: false,
+    onChanged: (value) => MemberTabType.showMemberShop = value,
   ),
   SwitchModel(
     title: 'setting.style.hide_top_bar'.tr,
@@ -333,26 +385,15 @@ List<SettingsModel> get styleSettings => [
                   : 'setting.style.specified_color'.tr)
               .toString(),
     }),
-    getTrailing: (theme) {
-      if (Pref.dynamicColor) {
-        return Icon(Icons.color_lens_rounded, color: theme.colorScheme.primary);
-      }
-      final customColor = Pref.customColor;
-      final color =
-          colorThemeTypes.elementAtOrNull(customColor)?.color ??
-          Color(customColor);
-      return SizedBox.square(
-        dimension: 20,
-        child: ColorPalette(
-          colorScheme: color.asColorSchemeSeed(
-            Pref.schemeVariant,
-            theme.brightness,
-          ),
-          selected: false,
-          showBgColor: false,
-        ),
-      );
-    },
+    getTrailing: _themeTrailing,
+  ),
+  NormalModel(
+    onTap: _showMineTabsDialog,
+    title: 'setting.style.mine_tabs'.tr,
+    leading: const Icon(Icons.person_outline),
+    getSubtitle: () => 'setting.style.mine_tabs_current'.trParams({
+      'tabs': (Pref.mineTabs.map((item) => item.label).join('、')).toString(),
+    }),
   ),
   PopupModel(
     leading: const Icon(Icons.home_outlined),
@@ -368,7 +409,7 @@ List<SettingsModel> get styleSettings => [
   ),
   NormalModel(
     title: 'setting.style.spring_params'.tr,
-    leading: Icon(Icons.chrome_reader_mode_outlined),
+    leading: const Icon(Icons.chrome_reader_mode_outlined),
     onTap: _showSpringDialog,
   ),
   NormalModel(
@@ -484,7 +525,7 @@ void _showUiScaleDialog(
               decoration: InputDecoration(
                 labelText: 'setting.style.ui_scale_label'.tr,
                 hintText: '0.50 - 2.00',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (value) {
                 final parsed = double.tryParse(value);
@@ -729,7 +770,7 @@ void _setDynBadge(DynamicBadgeMode value, VoidCallback setState) {
       .whenComplete(setState);
 }
 
-Future<void> _setMsgBadge(DynamicBadgeMode value, VoidCallback setState) async {
+void _setMsgBadge(DynamicBadgeMode value, VoidCallback setState) {
   final mainController = Get.find<MainController>()..msgBadgeMode = value;
   if (value != DynamicBadgeMode.hidden) {
     mainController.queryUnreadMsg(true);
@@ -880,6 +921,74 @@ NormalModel _useSSDModel() {
   );
 }
 
+Widget _themeTrailing(ThemeData theme) {
+  if (Pref.dynamicColor) {
+    return Icon(Icons.color_lens_rounded, color: theme.colorScheme.primary);
+  }
+  final customColor = Pref.customColor;
+  final color =
+      colorThemeTypes.elementAtOrNull(customColor)?.color ?? Color(customColor);
+  return SizedBox.square(
+    dimension: 20,
+    child: ColorPalette(
+      colorScheme: color.asColorSchemeSeed(
+        Pref.schemeVariant,
+        theme.brightness,
+      ),
+      selected: false,
+      showBgColor: false,
+    ),
+  );
+}
+
+void _onHorizontalScreenChanged(bool value) {
+  if (value) {
+    fullMode();
+  } else {
+    portraitUpMode();
+  }
+}
+
+Future<void> _showMineTabsDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final res = await showDialog<List<MineTabType>>(
+    context: context,
+    builder: (context) => OrderedMultiSelectDialog<MineTabType>(
+      title: Text('setting.style.mine_tabs'.tr),
+      initValues: Pref.mineTabs,
+      values: {for (final i in MineTabType.values) i: i.label},
+    ),
+  );
+  if (res != null) {
+    await GStorage.setting.put(
+      SettingBoxKey.mineTabs,
+      res.map((item) => item.index).toList(),
+    );
+    SmartDialog.showToast('common.reboot_effect'.tr);
+    setState();
+  }
+}
+
+Future<void> _showMemberTabDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final res = await showDialog<MemberTabType>(
+    context: context,
+    builder: (context) => SelectDialog<MemberTabType>(
+      title: 'setting.extra.member_default_tab'.tr,
+      value: Pref.memberTab,
+      values: MemberTabType.values.map((e) => (e, e.title)).toList(),
+    ),
+  );
+  if (res != null) {
+    await GStorage.setting.put(SettingBoxKey.memberTab, res.index);
+    setState();
+  }
+}
+
 Future<void> _showLanguageDialog(
   BuildContext context,
   VoidCallback setState,
@@ -894,9 +1003,10 @@ Future<void> _showLanguageDialog(
   );
   if (res != null && res != Pref.language) {
     await GStorage.setting.put(SettingBoxKey.language, res.index);
-    Get.updateLocale(
+    await Get.updateLocale(
       res.locale ?? Get.deviceLocale ?? const Locale('zh', 'CN'),
     );
+    if (PlatformUtils.isDesktop) TrayController.instance.refreshLabels();
     setState();
   }
 }

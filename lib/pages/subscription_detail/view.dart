@@ -18,12 +18,12 @@ class SubDetailPage extends StatefulWidget {
   @override
   State<SubDetailPage> createState() => _SubDetailPageState();
 
-  static void toSubDetailPage(
+  static Future<void>? toSubDetailPage(
     int id, {
     String? heroTag,
     SubItemModel? subInfo,
   }) {
-    Get.toNamed(
+    return Get.toNamed(
       '/subDetail',
       arguments: {
         'id': id,
@@ -146,7 +146,9 @@ class _SubDetailPageState extends State<SubDetailPage> with GridMixin {
             style: theme.textTheme.titleMedium,
           ),
           Text(
-            'subscription_detail.total_videos'.trParams({'var0': (info.mediaCount).toString()}),
+            'subscription_detail.total_videos'.trParams({
+              'var0': (info.mediaCount).toString(),
+            }),
             style: theme.textTheme.labelMedium,
           ),
         ],
@@ -195,10 +197,19 @@ class _SubDetailPageState extends State<SubDetailPage> with GridMixin {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text('subscription_detail.total_videos'.trParams({'var0': (info.mediaCount).toString()}), style: style),
+                    Text(
+                      'subscription_detail.total_videos'.trParams({
+                        'var0': (info.mediaCount).toString(),
+                      }),
+                      style: style,
+                    ),
                     const SizedBox(height: 4),
                     Text(
-                      'subscription_detail.plays'.trParams({'var0': (NumUtils.numFormat(info.viewCount ?? info.cntInfo?.play)).toString()}),
+                      'subscription_detail.plays'.trParams({
+                        'var0': (NumUtils.numFormat(
+                          info.viewCount ?? info.cntInfo?.play,
+                        )).toString(),
+                      }),
                       style: style,
                     ),
                   ],

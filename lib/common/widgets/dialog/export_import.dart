@@ -2,18 +2,23 @@ import 'package:material_ui/material_ui.dart';
 
 import 'dart:async' show FutureOr;
 import 'dart:convert' show utf8, jsonDecode;
+import 'dart:io';
+import 'dart:typed_data' show Uint8List;
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:PiliPlus/utils/config_archive.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
+import 'package:PiliPlus/utils/extension/file_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
+import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
+import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart' show Clipboard;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:re_highlight/languages/json.dart';
 import 'package:re_highlight/re_highlight.dart';
 import 'package:re_highlight/styles/base16/github.dart';
@@ -221,6 +226,160 @@ void importFromInput<T>(
         ),
       ],
     ),
+  );
+}
+
+Future<void> _exportAllDataToArchive() async {
+  final name =
+      'piliplus_data_'
+      '${DateFormatUtils.only0_9.format(DateTime.now())}.zip';
+  if (PlatformUtils.isDesktop) {
+    final path = await FilePicker.saveFile(
+      allowedExtensions: const ['zip'],
+      type: FileType.custom,
+      fileName: name,
+      bytes: Uint8List(0),
+    );
+    if (path == null) {
+      SmartDialog.showToast('general.cancel_save'.tr);
+      return;
+    }
+    try {
+      final out = OutputFileStream(path.toFilePath());
+      ConfigArchive.export(out);
+      await out.close();
+    } catch (e) {
+      SmartDialog.showToast(
+        'archive.export_failed'.trParams({'error': (e).toString()}),
+      );
+      File.fromUri(path).tryDel();
+      return;
+    }
+  } else {
+    final out = OutputMemoryStream();
+    try {
+      ConfigArchive.export(out);
+    } catch (e) {
+      out.closeSync();
+      SmartDialog.showToast(
+        'archive.export_failed'.trParams({'error': (e).toString()}),
+      );
+      return;
+    }
+    final path = await FilePicker.saveFile(
+      allowedExtensions: const ['zip'],
+      type: FileType.custom,
+      fileName: name,
+      bytes: out.getBytes(),
+    );
+    out.closeSync();
+    if (path == null) {
+      SmartDialog.showToast('general.cancel_save'.tr);
+    }
+  }
+}
+
+Future<void> _importAllDataFromArchive(BuildContext context) async {
+  final result = await FilePicker.pickFile(
+    type: .custom,
+    allowedExtensions: const ['zip'],
+  );
+  if (result == null) return;
+
+  final Uint8List bytes;
+  try {
+    bytes = await result.readAsBytes();
+  } catch (e) {
+    SmartDialog.showToast(
+      'dialog.import_export.import_failed'.trParams({'e': (e).toString()}),
+    );
+    return;
+  }
+
+  if (!context.mounted) return;
+
+  final actions = [
+    TextButton(
+      onPressed: Get.back,
+      child: Text(
+        'common.cancel'.tr,
+        style: TextStyle(color: ColorScheme.of(context).outline),
+      ),
+    ),
+    TextButton(
+      onPressed: () => Get.back(result: true),
+      child: Text('video.continue'.tr),
+    ),
+  ];
+
+  final res = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text('archive.import_all_title'.tr),
+      content: Text('archive.import_all_warning'.tr),
+      actions: actions,
+    ),
+  );
+
+  if (res != true) return;
+
+  try {
+    final res = await ConfigArchive.import(
+      bytes,
+      onWarning: (warning) async {
+        if (!context.mounted) return false;
+        return await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text('common.caution'.tr),
+                content: Text(warning),
+                actions: actions,
+              ),
+            ) ??
+            false;
+      },
+    );
+    if (res != null) {
+      SmartDialog.showToast(
+        res.isEmpty
+            ? 'dialog.import_export.import_success'.tr
+            : 'archive.import_partial'.trParams({'warning': (res).toString()}),
+      );
+    }
+  } catch (e) {
+    SmartDialog.showToast(
+      'dialog.import_export.import_failed'.trParams({'e': (e).toString()}),
+    );
+  }
+}
+
+Future<void> showDataImportExportDialog(BuildContext context) {
+  final pageContext = context;
+  return showDialog(
+    context: context,
+    builder: (context) {
+      const style = TextStyle(fontSize: 15);
+      return SimpleDialog(
+        clipBehavior: .hardEdge,
+        title: Text('archive.import_export_all'.tr),
+        children: [
+          DialogOption(
+            child: Text('archive.export_zip'.tr, style: style),
+            onPressed: () {
+              Get.back();
+              _exportAllDataToArchive();
+            },
+          ),
+          DialogOption(
+            child: Text('archive.import_zip'.tr, style: style),
+            onPressed: () {
+              Get.back();
+              _importAllDataFromArchive(pageContext);
+            },
+          ),
+        ],
+      );
+    },
   );
 }
 

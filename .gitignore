@@ -152,6 +152,9 @@ dist
 test*
 !/test/
 /test/*
+!/test/i18n/
+/test/i18n/*
+!/test/i18n/translations_test.dart
 !/test/services/
 /test/services/*
 !/test/services/audio_handler_test.dart
@@ -162,4 +165,3 @@ test*
 /doc/pip/*
 !/doc/pip/README.md
 !/doc/pip/IMPLEMENTATION.md
-!/doc/pip/extract_evidence.py

@@ -229,7 +229,9 @@ class ChatItem extends StatelessWidget {
             ),
             const SizedBox(height: 1),
             Text(
-              'whisper_detail.live_broadcast'.trParams({'author': content['author']?.toString() ?? ''}),
+              'whisper_detail.live_broadcast'.trParams({
+                'author': content['author']?.toString() ?? '',
+              }),
               style: TextStyle(
                 letterSpacing: 0.6,
                 height: 1.5,
@@ -251,7 +253,9 @@ class ChatItem extends StatelessWidget {
       onTap: () => Get.toNamed(
         '/articlePage',
         parameters: {
-          'id': 'live_follow.text_1'.trParams({'var0': content['rid'].toString()}),
+          'id': 'live_follow.text_1'.trParams({
+            'var0': content['rid'].toString(),
+          }),
           'type': "read",
         },
       ),
@@ -347,7 +351,9 @@ class ChatItem extends StatelessWidget {
                       SmartDialog.showToast(err.toString());
                     }
                   } else {
-                    SmartDialog.showToast('whisper_detail.bv_number_not_matched'.tr);
+                    SmartDialog.showToast(
+                      'whisper_detail.bv_number_not_matched'.tr,
+                    );
                     PageUtils.handleWebview(i['jump_url']);
                   }
                 },
@@ -469,7 +475,9 @@ class ChatItem extends StatelessWidget {
                       vertical: 8,
                     ),
                     child: Text(
-                      content['times'] == 0 ? 'whisper_detail.content_has_expired'.tr : content['title'],
+                      content['times'] == 0
+                          ? 'whisper_detail.content_has_expired'.tr
+                          : content['title'],
                       style: TextStyle(
                         letterSpacing: 0.6,
                         height: 1.5,
@@ -549,7 +557,9 @@ class ChatItem extends StatelessWidget {
         onTap = () => Get.toNamed(
           '/articlePage',
           parameters: {
-            'id': 'live_follow.text_1'.trParams({'var0': content['id'].toString()}),
+            'id': 'live_follow.text_1'.trParams({
+              'var0': content['id'].toString(),
+            }),
             'type': 'read',
           },
         );
@@ -608,7 +618,10 @@ class ChatItem extends StatelessWidget {
           if (content['author'] != null) ...[
             const SizedBox(height: 1),
             Text(
-              'video.var_key'.trParams({'var0': content['author'].toString(), 'var1': type != null ? ' · $type' : ''.toString()}),
+              'video.var_key'.trParams({
+                'var0': content['author'].toString(),
+                'var1': type != null ? ' · $type' : ''.toString(),
+              }),
               style: TextStyle(
                 letterSpacing: 0.6,
                 height: 1.5,
@@ -740,7 +753,9 @@ class ChatItem extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: () => PiliScheme.routePushFromUrl(uri),
             child: Text(
-              text != null && text.isNotEmpty ? text : 'whisper_detail.view_details'.tr,
+              text != null && text.isNotEmpty
+                  ? text
+                  : 'whisper_detail.view_details'.tr,
             ),
           ),
         ];
@@ -805,6 +820,7 @@ class ChatItem extends StatelessWidget {
           borderRadius: Style.mdRadius,
           child: CachedNetworkImage(
             width: maxWidth,
+            gaplessPlayback: true,
             memCacheWidth: maxWidth.cacheSize(context),
             imageUrl: ImageUtils.thumbnailUrl(content['pic_url']),
             placeholder: (_, _) => const SizedBox.shrink(),
@@ -829,7 +845,12 @@ class ChatItem extends StatelessWidget {
 
   Widget def(Color textColor, {err}) {
     return Text(
-      'video.var_key'.trParams({'var0': item.content.toString(), 'var1': err != null ? '\n\ntype: ${msgTypeFromValue(item.msgType)}\nerr: $err' : ''.toString()}),
+      'video.var_key'.trParams({
+        'var0': item.content.toString(),
+        'var1': err != null
+            ? '\n\ntype: ${msgTypeFromValue(item.msgType)}\nerr: $err'
+            : ''.toString(),
+      }),
       style: TextStyle(
         letterSpacing: 0.6,
         height: 1.5,

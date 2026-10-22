@@ -1,10 +1,8 @@
 import 'dart:io';
 
-import 'package:PiliPlus/models/common/video/audio_quality.dart';
+import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/cdn_type.dart';
-import 'package:PiliPlus/models/common/video/live_quality.dart';
 import 'package:PiliPlus/models/common/video/video_decode_type.dart';
-import 'package:PiliPlus/models/common/video/video_quality.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/widgets/ordered_multi_select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
@@ -122,7 +120,7 @@ List<SettingsModel> get videoSettings => [
     title: 'setting.video.live_default_qa'.tr,
     leading: const Icon(Icons.video_settings_outlined),
     getSubtitle: () => 'setting.video.cur_qa'.trParams({
-      'desc': '${LiveQuality.fromCode(Pref.liveQuality)?.desc}',
+      'desc': (LiveQuality.fromCode(Pref.liveQuality).desc).toString(),
     }),
     onTap: _showLiveQaDialog,
   ),
@@ -130,7 +128,7 @@ List<SettingsModel> get videoSettings => [
     title: 'setting.video.live_cellular_qa'.tr,
     leading: const Icon(Icons.video_settings_outlined),
     getSubtitle: () => 'setting.video.cur_qa'.trParams({
-      'desc': '${LiveQuality.fromCode(Pref.liveQualityCellular)?.desc}',
+      'desc': (LiveQuality.fromCode(Pref.liveQualityCellular).desc).toString(),
     }),
     onTap: _showLiveCellularQaDialog,
   ),
@@ -162,7 +160,7 @@ List<SettingsModel> get videoSettings => [
   NormalModel(
     title: 'setting.video.buffer_size'.tr,
     leading: const Icon(Icons.storage_outlined),
-    getSubtitle: () => 'setting.video.buffer_size_desc'.trParams({
+    getSubtitle: () => 'setting.video.buffer_size_vod'.trParams({
       'size': '${Pref.bufferSize}MB',
     }),
     onTap: _showBufferSizeDialog,
@@ -170,10 +168,36 @@ List<SettingsModel> get videoSettings => [
   NormalModel(
     title: 'setting.video.buffer_sec'.tr,
     leading: const Icon(Icons.av_timer),
-    getSubtitle: () => 'setting.video.buffer_sec_desc'.trParams({
-      'sec': '${Pref.bufferSec}s',
+    getSubtitle: () => 'setting.video.buffer_seconds_vod'.trParams({
+      'seconds': '${Pref.bufferSec}s',
     }),
     onTap: _showBufferSecDialog,
+  ),
+  NormalModel(
+    title: 'setting.video.live_buffer_size'.tr,
+    leading: const Icon(Icons.storage_outlined),
+    getSubtitle: () => 'setting.video.live_buffer_size_desc'.trParams({
+      'size':
+          (Pref.liveBufferSize > 0
+                  ? '${Pref.liveBufferSize}MB'
+                  : 'setting.video.live_buffer_follow'.trParams({
+                      'size': '${(Pref.bufferSize * 2).toStringAsFixed(0)}MB',
+                    }))
+              .toString(),
+    }),
+    onTap: _showLiveBufferSizeDialog,
+  ),
+  NormalModel(
+    title: 'setting.video.live_buffer_seconds'.tr,
+    leading: const Icon(Icons.av_timer),
+    getSubtitle: () => 'setting.video.live_buffer_seconds_desc'.trParams({
+      'duration':
+          (Pref.liveBufferSec > 0
+                  ? '${Pref.liveBufferSec}s'
+                  : 'common.unlimited'.tr)
+              .toString(),
+    }),
+    onTap: _showLiveBufferSecDialog,
   ),
   NormalModel(
     title: 'setting.video.autosync'.tr,
@@ -375,7 +399,7 @@ Future<void> _showCodecsDialog(
   final res = await showDialog<List<VideoDecodeFormatType>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<VideoDecodeFormatType>(
-      title: 'setting.video.decode_second'.tr,
+      title: Text('setting.video.decode_first'.tr),
       initValues: Pref.preferCodecs,
       values: {for (final e in VideoDecodeFormatType.values) e: e.name},
     ),
@@ -396,7 +420,7 @@ Future<void> _showCellularCodecsDialog(
   final res = await showDialog<List<VideoDecodeFormatType>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<VideoDecodeFormatType>(
-      title: 'setting.video.cellular_codec'.tr,
+      title: Text('setting.video.cellular_codec'.tr),
       initValues: Pref.preferCodecsCellular,
       values: {for (final e in VideoDecodeFormatType.values) e: e.name},
     ),
@@ -417,7 +441,7 @@ Future<void> _showAudioOutputDialog(
   final res = await showDialog<List<String>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<String>(
-      title: 'setting.video.audio_output'.tr,
+      title: Text('setting.video.audio_output'.tr),
       initValues: Pref.audioOutput.split(','),
       values: {
         for (final e in AudioOutput.values) e.name: e.label,
@@ -468,7 +492,7 @@ Future<void> _showHwDecDialog(
   final res = await showDialog<List<String>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<String>(
-      title: 'setting.video.hwdec'.tr,
+      title: Text('setting.video.hwdec'.tr),
       initValues: Pref.hardwareDecoding.split(','),
       values: {
         for (final e in HwDecType.values) e.hwdec: '${e.hwdec}\n${e.desc}',
@@ -588,5 +612,25 @@ void _showBufferSecDialog(BuildContext context, VoidCallback setState) =>
       key: SettingBoxKey.bufferSec,
       defVal: Pref.bufferSec,
       title: 'setting.video.buffer_sec'.tr,
+      suffix: 's',
+    );
+
+void _showLiveBufferSizeDialog(BuildContext context, VoidCallback setState) =>
+    _showDecimalDialog(
+      context,
+      setState,
+      key: SettingBoxKey.liveBufferSize,
+      defVal: Pref.liveBufferSize,
+      title: 'setting.video.live_buffer_size'.tr,
+      suffix: 'MB',
+    );
+
+void _showLiveBufferSecDialog(BuildContext context, VoidCallback setState) =>
+    _showDecimalDialog(
+      context,
+      setState,
+      key: SettingBoxKey.liveBufferSec,
+      defVal: Pref.liveBufferSec,
+      title: 'setting.video.live_buffer_seconds'.tr,
       suffix: 's',
     );

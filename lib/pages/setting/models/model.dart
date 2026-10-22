@@ -210,12 +210,24 @@ SettingsModel getBanWordModel({
   required String title,
   required String key,
   required ValueChanged<RegExp> onChanged,
+  String? banScope,
 }) {
   String banWord = GStorage.setting.get(key, defaultValue: '');
   return NormalModel(
     leading: const Icon(Icons.filter_alt_outlined),
     title: title,
-    getSubtitle: () => banWord.isEmpty ? 'setting.model.tap_to_add'.tr : banWord,
+    getSubtitle: () {
+      final subtitle = banWord.isEmpty
+          ? 'setting.model.tap_to_add'.tr
+          : banWord;
+      if (banScope != null) {
+        return 'setting.model.scope_subtitle'.trParams({
+          'scope': (banScope).toString(),
+          'subtitle': (subtitle).toString(),
+        });
+      }
+      return subtitle;
+    },
     onTap: (context, setState) {
       String editValue = banWord;
       showDialog(
@@ -272,6 +284,7 @@ SettingsModel getVideoFilterSelectModel({
   required List<int> values,
   int defaultValue = 0,
   bool isFilter = true,
+  String? filterScope,
   ValueChanged<int>? onChanged,
 }) {
   assert(!isFilter || onChanged != null);
@@ -283,23 +296,35 @@ SettingsModel getVideoFilterSelectModel({
     leading: const Icon(Icons.timelapse_outlined),
     subtitle: subtitle,
     getSubtitle: subtitle == null
-        ? () => isFilter
-              ? 'setting.model.filter_subtitle'.trParams({
-                  'title': title,
-                  'value': '$value${suffix ?? ""}',
-                })
-              : 'setting.model.current_value'.trParams({
-                  'title': title,
-                  'value': '$value${suffix ?? ""}',
-                })
+        ? () {
+            if (isFilter) {
+              final subtitle = 'setting.model.filter_subtitle'.trParams({
+                'title': title,
+                'value': '$value${suffix ?? ""}',
+              });
+              if (filterScope != null) {
+                return 'setting.model.scope_subtitle'.trParams({
+                  'scope': (filterScope).toString(),
+                  'subtitle': (subtitle).toString(),
+                });
+              }
+              return subtitle;
+            }
+            return 'setting.model.current_value'.trParams({
+              'title': title,
+              'value': '$value${suffix ?? ""}',
+            });
+          }
         : null,
     onTap: (context, setState) async {
       var result = await showDialog<int>(
         context: context,
         builder: (context) => SelectDialog<int>(
-          title: (isFilter
-              ? 'setting.model.select_filter'
-              : 'setting.model.select_value').trParams({'title': title}),
+          title:
+              (isFilter
+                      ? 'setting.model.select_filter'
+                      : 'setting.model.select_value')
+                  .trParams({'title': title}),
           value: value,
           values:
               (values
@@ -316,7 +341,9 @@ SettingsModel getVideoFilterSelectModel({
           await showDialog(
             context: context,
             builder: (context) => AlertDialog(
-              title: Text('setting.model.custom_title'.trParams({'title': title})),
+              title: Text(
+                'setting.model.custom_title'.trParams({'title': title}),
+              ),
               content: TextField(
                 autofocus: true,
                 onChanged: (value) => valueStr = value,

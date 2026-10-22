@@ -1,0 +1,148 @@
+import 'package:get/get.dart';
+import 'package:PiliPlus/models_new/download/bili_download_entry_info.dart';
+import 'package:PiliPlus/models_new/download/download_info.dart';
+import 'package:PiliPlus/pages/common/multi_select/base.dart';
+import 'package:PiliPlus/services/download/download_service.dart';
+import 'package:PiliPlus/utils/extension/iterable_ext.dart';
+import 'package:PiliPlus/utils/page_utils.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:material_ui/material_ui.dart';
+
+const kUpdateConcurrency = 10;
+
+const kMaxUpdateCount = 1000;
+bool checkUpdateCount(int count) {
+  switch (count) {
+    case 0:
+      return true;
+    case > kMaxUpdateCount:
+      SmartDialog.showToast(
+        'download.too_many_updates'.trParams({
+          'count': (kMaxUpdateCount).toString(),
+        }),
+      );
+      return true;
+  }
+  return false;
+}
+
+void toastUpdateResult(bool dismiss, bool isSuccess) {
+  if (dismiss) {
+    SmartDialog.showToast('common.cancelled'.tr);
+  } else if (isSuccess) {
+    SmartDialog.showToast('download.update_success'.tr);
+  } else {
+    SmartDialog.showToast('download.update_failed'.tr);
+  }
+  SmartDialog.dismiss();
+}
+
+mixin CommonDownloadActionMixin<T extends StatefulWidget>
+    on BaseDownloadActionMixin<T, BiliDownloadEntryInfo> {
+  @override
+  Future<void> onUpdate(
+    Future<bool> Function(BiliDownloadEntryInfo e) toElement,
+  ) async {
+    if (checkUpdateCount(multiSelectCtr.checkedCount)) return;
+
+    bool dismiss = false;
+    SmartDialog.showLoading(
+      onDismiss: () {
+        dismiss = true;
+        multiSelectCtr.handleSelect();
+      },
+    );
+
+    bool isSuccess = true;
+    for (final chunk in multiSelectCtr.allChecked.mapChunked(
+      kUpdateConcurrency,
+      toElement,
+    )) {
+      final res = await Future.wait(chunk);
+      if (res.any((e) => !e)) isSuccess = false;
+      if (dismiss) break;
+    }
+
+    toastUpdateResult(dismiss, isSuccess);
+  }
+}
+
+mixin BaseDownloadActionMixin<
+  T extends StatefulWidget,
+  E extends MultiSelectData
+>
+    on State<T> {
+  late ColorScheme colorScheme;
+  DownloadService get downloadService;
+  BaseMultiSelectMixin<E> get multiSelectCtr;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    colorScheme = ColorScheme.of(context);
+  }
+
+  Future<void> updatePageDm(DownloadPageInfo pageInfo) async {
+    if (checkUpdateCount(pageInfo.entries.length)) return;
+
+    bool dismiss = false;
+    SmartDialog.showLoading(onDismiss: () => dismiss = true);
+
+    bool isSuccess = true;
+    for (final chunk in pageInfo.entries.mapChunked(
+      kUpdateConcurrency,
+      (e) => downloadService.downloadDanmaku(entry: e, isUpdate: true),
+    )) {
+      final res = await Future.wait(chunk);
+      if (res.any((e) => !e)) isSuccess = false;
+      if (dismiss) break;
+    }
+
+    toastUpdateResult(dismiss, isSuccess);
+  }
+
+  void onUpdate(
+    Future<bool> Function(BiliDownloadEntryInfo e) toElement,
+  );
+
+  void _onUpdateDm() {
+    onUpdate((e) => downloadService.downloadDanmaku(entry: e, isUpdate: true));
+  }
+
+  void _onUpdateSeg() {
+    onUpdate(downloadService.updateSegments);
+  }
+
+  void _showUpdateMenu(BuildContext context) {
+    final renderBox = context.findRenderObject() as RenderBox;
+    showMenu(
+      context: context,
+      position: PageUtils.menuPosition(
+        renderBox.localToGlobal(renderBox.size.bottomLeft(.zero)),
+      ),
+      items: [
+        PopupMenuItem(
+          onTap: _onUpdateDm,
+          child: Text('download.update_danmaku'.tr),
+        ),
+        PopupMenuItem(
+          onTap: _onUpdateSeg,
+          child: Text('download.update_segment_action'.tr),
+        ),
+      ],
+    );
+  }
+
+  Widget updateBtn() {
+    return Builder(
+      builder: (context) => TextButton(
+        style: TextButton.styleFrom(visualDensity: .compact),
+        onPressed: () => _showUpdateMenu(context),
+        child: Text(
+          'download.update'.tr,
+          style: TextStyle(color: colorScheme.onSurface),
+        ),
+      ),
+    );
+  }
+}

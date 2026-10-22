@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/flutter/live_list_view.dart';
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/common/widgets/gesture/tap_gesture_recognizer.dart';
@@ -91,6 +92,17 @@ class LiveRoomChatPanel extends StatelessWidget {
                         child: Text.rich(
                           TextSpan(
                             children: [
+                              if (item.extra.mid == liveRoomController.ruid)
+                                WidgetSpan(
+                                  child: Padding(
+                                    padding: const .only(right: 4),
+                                    child: PBadge(
+                                      text: 'live.broadcaster'.tr,
+                                      isStack: false,
+                                      type: .line_primary,
+                                    ),
+                                  ),
+                                ),
                               ?medal,
                               TextSpan(
                                 text: '${item.name}: ',
@@ -332,7 +344,7 @@ class LiveRoomChatPanel extends StatelessWidget {
           onTap: () => Utils.copyText(Utils.jsonEncoder.convert(item.toJson())),
           child: Text(
             'live_room.copy_barrage_information'.tr,
-            style: TextStyle(fontSize: 13),
+            style: const TextStyle(fontSize: 13),
           ),
         ),
         PopupMenuItem(
@@ -340,7 +352,7 @@ class LiveRoomChatPanel extends StatelessWidget {
           onTap: () => Get.toNamed('/member?mid=${item.extra.mid}'),
           child: Text(
             'live_room.go_to_tas_personal_space'.tr,
-            style: TextStyle(fontSize: 13),
+            style: const TextStyle(fontSize: 13),
           ),
         ),
         if (liveRoomController.isLogin) ...[
@@ -365,7 +377,7 @@ class LiveRoomChatPanel extends StatelessWidget {
             },
             child: Text(
               'live_room.block_sender'.tr,
-              style: TextStyle(fontSize: 13),
+              style: const TextStyle(fontSize: 13),
             ),
           ),
           PopupMenuItem(
@@ -378,7 +390,7 @@ class LiveRoomChatPanel extends StatelessWidget {
             ),
             child: Text(
               'live_room.report_selected_barrage'.tr,
-              style: TextStyle(fontSize: 13),
+              style: const TextStyle(fontSize: 13),
             ),
           ),
         ],

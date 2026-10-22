@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:PiliPlus/models/model_owner.dart';
 import 'package:PiliPlus/models_new/fav/fav_detail/cnt_info.dart';
 
@@ -19,6 +20,12 @@ class SubItemModel {
   int? viewCount;
   int? type;
   CntInfo? cntInfo;
+
+  String get type2Label => switch (type) {
+    11 => 'member.collections'.tr,
+    21 => 'video.collection'.tr,
+    _ => 'subscription.others'.trParams({'var0': (type).toString()}),
+  };
 
   SubItemModel({
     this.id,

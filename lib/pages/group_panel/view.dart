@@ -103,6 +103,7 @@ class _GroupPanelState extends State<GroupPanel> {
                       : null,
                   trailing: Transform.scale(
                     scale: 0.9,
+                    alignment: .centerRight,
                     child: Checkbox(
                       value: tags.contains(item.tagid),
                       onChanged: (_) => onTap(),
@@ -166,7 +167,13 @@ class _GroupPanelState extends State<GroupPanel> {
           child: FilledButton.tonal(
             onPressed: onSave,
             style: const ButtonStyle(visualDensity: .compact),
-            child: Obx(() => Text(showDefaultBtn.value ? 'group_panel.save_to_default_group'.tr : 'group_panel.save'.tr)),
+            child: Obx(
+              () => Text(
+                showDefaultBtn.value
+                    ? 'group_panel.save_to_default_group'.tr
+                    : 'group_panel.save'.tr,
+              ),
+            ),
           ),
         ),
       ],

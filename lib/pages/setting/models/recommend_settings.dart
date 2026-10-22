@@ -5,7 +5,7 @@ import 'package:PiliPlus/utils/recommend_filter.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 
 List<SettingsModel> get recommendSettings => [
   SwitchModel(
@@ -54,6 +54,7 @@ List<SettingsModel> get recommendSettings => [
     key: SettingBoxKey.minLikeRatioForRecommend,
     values: [0, 1, 2, 3, 4],
     onChanged: (value) => RecommendFilter.minLikeRatioForRecommend = value,
+    filterScope: 'setting.filter.scope_web'.tr,
   ),
   getBanWordModel(
     title: 'setting.recommend.title_kw_filter'.tr,
@@ -62,14 +63,16 @@ List<SettingsModel> get recommendSettings => [
       RecommendFilter.rcmdRegExp = value;
       RecommendFilter.enableFilter = value.pattern.isNotEmpty;
     },
+    banScope: 'setting.filter.scope_all'.tr,
   ),
   getBanWordModel(
-    title: 'setting.recommend.zone_kw_filter'.tr,
+    title: 'setting.filter.zone_keywords'.tr,
     key: SettingBoxKey.banWordForZone,
     onChanged: (value) {
       VideoHttp.zoneRegExp = value;
       VideoHttp.enableFilter = value.pattern.isNotEmpty;
     },
+    banScope: 'setting.filter.scope_app'.tr,
   ),
   getVideoFilterSelectModel(
     title: 'setting.recommend.duration'.tr,
@@ -77,12 +80,14 @@ List<SettingsModel> get recommendSettings => [
     key: SettingBoxKey.minDurationForRcmd,
     values: [0, 30, 60, 90, 120],
     onChanged: (value) => RecommendFilter.minDurationForRcmd = value,
+    filterScope: 'setting.filter.scope_related'.tr,
   ),
   getVideoFilterSelectModel(
     title: 'setting.recommend.play_count'.tr,
     key: SettingBoxKey.minPlayForRcmd,
     values: [0, 50, 100, 500, 1000],
     onChanged: (value) => RecommendFilter.minPlayForRcmd = value,
+    filterScope: 'setting.filter.scope_all'.tr,
   ),
   SwitchModel(
     title: 'setting.recommend.exempt_followed'.tr,

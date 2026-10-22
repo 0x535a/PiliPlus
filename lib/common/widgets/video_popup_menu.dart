@@ -297,9 +297,17 @@ class VideoPopupMenu extends StatelessWidget {
                           ),
                           actions: [
                             TextButton(
+                              onPressed: () {
+                                Get.back();
+                                Pref.setBlackMid(videoItem.owner.mid!);
+                                onRemove?.call();
+                              },
+                              child: Text('blocklist.block_locally'.tr),
+                            ),
+                            TextButton(
                               onPressed: Get.back,
                               child: Text(
-                                'video_menu.misclick'.tr,
+                                'common.cancel'.tr,
                                 style: TextStyle(
                                   color: ColorScheme.of(context).outline,
                                 ),

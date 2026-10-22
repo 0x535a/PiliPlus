@@ -5,8 +5,6 @@ import 'package:PiliPlus/models/common/enum_with_label.dart';
 
 enum SearchType implements EnumWithLabel {
   all('enum.search_type.all', api: Api.searchAll),
-  // 视频：video
-  video('enum.search_type.video'),
   // 番剧：media_bangumi,
   media_bangumi('enum.search_type.media_bangumi'),
   // 影视：media_ft
@@ -23,6 +21,8 @@ enum SearchType implements EnumWithLabel {
   bili_user('enum.search_type.bili_user'),
   // 专栏：article
   article('enum.search_type.article'),
+  // 视频：video
+  video('enum.search_type.video'),
   ;
 
   // 相簿：photo
@@ -33,4 +33,13 @@ enum SearchType implements EnumWithLabel {
   String get label => _labelKey.tr;
   final String api;
   const SearchType(this._labelKey, {this.api = Api.searchByType});
+
+  static const List<SearchType> actives = [
+    .all,
+    .media_bangumi,
+    .media_ft,
+    .live_room,
+    .bili_user,
+    .article,
+  ];
 }

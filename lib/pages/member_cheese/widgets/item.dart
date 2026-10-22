@@ -45,7 +45,10 @@ class MemberCheeseItem extends StatelessWidget {
         if (item.ctime != null) ...[
           const Spacer(),
           Text(
-            'member_cheese.collected_by'.trParams({'var0': (DateFormatUtils.dateFormat(int.parse(item.ctime!))).toString()}),
+            'member_cheese.collected_by'.trParams({
+              'var0': (DateFormatUtils.dateFormat(int.parse(item.ctime!)))
+                  .toString(),
+            }),
             style: TextStyle(
               fontSize: 12,
               color: theme.colorScheme.outline,
@@ -95,9 +98,6 @@ class MemberCheeseItem extends StatelessWidget {
                       src: item.cover,
                       width: boxConstraints.maxWidth,
                       height: boxConstraints.maxHeight,
-                      borderRadius: const BorderRadius.all(
-                        Radius.circular(4),
-                      ),
                     );
                     if (item.marks?.isNotEmpty == true) {
                       return Stack(

@@ -1,13 +1,20 @@
-import 'package:get/get.dart';
+import 'package:PiliPlus/common/widgets/badge.dart';
+import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
+import 'package:PiliPlus/models_new/download/download_info.dart';
+import 'package:PiliPlus/models_new/sponsor_block/segment_item.dart';
 import 'package:PiliPlus/pages/common/multi_select/base.dart'
     show MultiSelectData;
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
-import 'package:get/route_manager.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+
+int downloadEntrySort(BiliDownloadEntryInfo a, BiliDownloadEntryInfo b) {
+  return a.sortKey.compareTo(b.sortKey);
+}
 
 class BiliDownloadEntryInfo with MultiSelectData {
   int mediaType;
@@ -20,6 +27,9 @@ class BiliDownloadEntryInfo with MultiSelectData {
   final String cover;
   int? videoQuality;
   int preferedVideoQuality;
+
+  /// 缓存时选择的音质，null 表示跟随设置中的默认音质
+  int? preferedAudioQuality;
   String qualityPithyDescription;
   final int guessedTotalBytes;
   int totalTimeMilli;
@@ -34,9 +44,11 @@ class BiliDownloadEntryInfo with MultiSelectData {
   final int? ownerId;
   final String? ownerName;
   PageInfo? pageData;
-  final String? seasonId;
+  final String? seasonId; // pgc
   final SourceInfo? source;
   EpInfo? ep;
+  List<SegmentItemModel>? segments;
+  SeasonInfo? seasonInfo;
 
   late String pageDirPath;
   late String entryDirPath;
@@ -58,6 +70,27 @@ class BiliDownloadEntryInfo with MultiSelectData {
     return title;
   }
 
+  Widget get qaBadge => PBadge(
+    text: videoQuality != null
+        ? VideoQuality.safeFromCode(videoQuality!)?.shortDesc ??
+              qualityPithyDescription
+        : qualityPithyDescription,
+    right: 6.0,
+    top: 6.0,
+    type: .gray,
+  );
+
+  DownloadPageInfo toDownloadPageInfo(String pageId, {int? sortKey}) =>
+      DownloadPageInfo(
+        pageId: pageId,
+        dirPath: pageDirPath,
+        title: title,
+        cover: cover,
+        sortKey: sortKey ?? this.sortKey,
+        seasonType: ep?.seasonType,
+        entries: [this],
+      );
+
   Widget moreBtn(ColorScheme colorScheme) => SizedBox(
     width: 29,
     height: 29,
@@ -74,7 +107,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
           height: 38,
           child: Text(
             'download.view_details'.tr,
-            style: TextStyle(fontSize: 13),
+            style: const TextStyle(fontSize: 13),
           ),
           onTap: () {
             if (ep case final ep?) {
@@ -107,7 +140,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
             height: 38,
             child: Text(
               'download.open_folder'.tr,
-              style: TextStyle(fontSize: 13),
+              style: const TextStyle(fontSize: 13),
             ),
             onTap: () => PathUtils.openDir(entryDirPath),
           )
@@ -116,7 +149,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
             height: 38,
             child: Text(
               'download.copy_cache_path'.tr,
-              style: TextStyle(fontSize: 13),
+              style: const TextStyle(fontSize: 13),
             ),
             onTap: () => Utils.copyText(entryDirPath),
           ),
@@ -150,6 +183,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
     required this.cover,
     this.videoQuality,
     required this.preferedVideoQuality,
+    this.preferedAudioQuality,
     this.qualityPithyDescription = '',
     required this.guessedTotalBytes,
     required this.totalTimeMilli,
@@ -167,6 +201,8 @@ class BiliDownloadEntryInfo with MultiSelectData {
     this.seasonId,
     this.source,
     this.ep,
+    this.segments,
+    this.seasonInfo,
   });
 
   factory BiliDownloadEntryInfo.fromJson(Map<String, dynamic> json) =>
@@ -181,6 +217,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
         cover: json['cover'] as String,
         videoQuality: json['video_quality'] as int?,
         preferedVideoQuality: json['prefered_video_quality'] as int,
+        preferedAudioQuality: json['prefered_audio_quality'] as int?,
         qualityPithyDescription: json['quality_pithy_description'] as String,
         guessedTotalBytes: json['guessed_total_bytes'] as int,
         totalTimeMilli: json['total_time_milli'] as int,
@@ -205,6 +242,10 @@ class BiliDownloadEntryInfo with MultiSelectData {
         ep: json['ep'] != null
             ? EpInfo.fromJson(json['ep'] as Map<String, dynamic>)
             : null,
+        segments: SegmentItemModel.fromCache(json['segments']),
+        seasonInfo: json['season_info'] != null
+            ? SeasonInfo.fromJson(json['season_info'] as Map<String, dynamic>)
+            : null,
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -218,6 +259,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
     'cover': cover,
     'video_quality': ?videoQuality,
     'prefered_video_quality': preferedVideoQuality,
+    'prefered_audio_quality': ?preferedAudioQuality,
     'quality_pithy_description': qualityPithyDescription,
     'guessed_total_bytes': guessedTotalBytes,
     'total_time_milli': totalTimeMilli,
@@ -235,6 +277,8 @@ class BiliDownloadEntryInfo with MultiSelectData {
     'season_id': ?seasonId,
     'source': ?source?.toJson(),
     'ep': ?ep?.toJson(),
+    'segments': ?segments?.map((e) => e.toJson()).toList(),
+    'season_info': ?seasonInfo?.toJson(),
   };
 
   @override
@@ -250,6 +294,56 @@ class BiliDownloadEntryInfo with MultiSelectData {
 
   @override
   int get hashCode => cid.hashCode;
+}
+
+class SeasonInfo {
+  final int index;
+  final int id;
+  final String title;
+  final String cover;
+  final int mid;
+  final String uname;
+
+  SeasonInfo({
+    required this.index,
+    required this.id,
+    required this.title,
+    required this.cover,
+    required this.mid,
+    required this.uname,
+  });
+
+  factory SeasonInfo.fromJson(Map<String, dynamic> json) => SeasonInfo(
+    index: json['index'] as int,
+    id: json['id'] as int,
+    title: json['title'] as String,
+    cover: json['cover'] as String,
+    mid: json['mid'] as int,
+    uname: json['uname'] as String,
+  );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'index': index,
+    'id': id,
+    'title': title,
+    'cover': cover,
+    'mid': mid,
+    'uname': uname,
+  };
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is SeasonInfo) {
+      return id == other.id;
+    }
+    return false;
+  }
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
 class PageInfo {

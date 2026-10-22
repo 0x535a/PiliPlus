@@ -1,30 +1,70 @@
-import 'package:get/get.dart';
+part of 'base_quality.dart';
 
-enum VideoQuality {
-  hdrVivid(129, 'HDR Vivid', 'HDR Vivid'),
-  super8k(127, 'enum.video_quality.super8k', '8K'),
-  dolbyVision(126, 'enum.video_quality.dolby_vision', 'Dolby'),
-  hdr(125, 'enum.video_quality.hdr', 'HDR'),
-  super4K(120, 'enum.video_quality.super4k', '4K'),
-  high108060(116, 'enum.video_quality.high1080_60', '1080P60'),
-  high1080plus(112, 'enum.video_quality.high1080_plus', '1080P+'),
-  high1080(80, 'enum.video_quality.high1080', '1080P'),
-  high72060(74, 'enum.video_quality.high720_60', '720P60'),
-  high720(64, 'enum.video_quality.high720', '720P'),
-  clear480(32, 'enum.video_quality.clear480', '480P'),
-  fluent360(16, 'enum.video_quality.fluent360', '360P'),
-  speed240(6, 'enum.video_quality.speed240', '240P'),
-  ;
+final class VideoQuality extends BaseQuality {
+  final String _shortDesc;
 
-  final int code;
-  final String _descKey;
-  final String shortDesc;
+  String get shortDesc =>
+      BaseQuality._descriptionKeys[_shortDesc]?.tr ?? _shortDesc;
 
-  const VideoQuality(this.code, this._descKey, this.shortDesc);
+  const VideoQuality(super.code, super._description, this._shortDesc);
 
-  String get desc => _descKey.startsWith('enum.') ? _descKey.tr : _descKey;
+  @override
+  String toString() => '${super.toString()}, shortDesc: $shortDesc';
+
+  static const VideoQuality hdrVivid = .new(129, 'HDR Vivid', 'HDR Vivid');
+  static const VideoQuality super8k = .new(127, '8K 超高清', '8K');
+  static const VideoQuality dolbyVision = .new(126, '杜比视界', '杜比');
+  static const VideoQuality hdr = .new(125, 'HDR 真彩', 'HDR');
+  static const VideoQuality super4K = .new(120, '4K 超高清', '4K');
+  static const VideoQuality high108060 = .new(116, '1080P 60帧', '1080P60');
+  static const VideoQuality high1080plus = .new(112, '1080P 高码率', '1080P+');
+  static const VideoQuality superResolution = .new(100, '智能修复', '智能修复');
+  static const VideoQuality high1080 = .new(80, '1080P 高清', '1080P');
+  static const VideoQuality high72060 = .new(74, '720P 60帧', '720P60');
+  static const VideoQuality high720 = .new(64, '720P 准高清', '720P');
+  static const VideoQuality clear480 = .new(32, '480P 标清', '480P');
+  static const VideoQuality fluent360 = .new(16, '360P 流畅', '360P');
+  static const VideoQuality speed240 = .new(6, '240P 极速', '240P');
+
+  static const List<VideoQuality> values = [
+    hdrVivid,
+    super8k,
+    dolbyVision,
+    hdr,
+    super4K,
+    high108060,
+    high1080plus,
+    superResolution,
+    high1080,
+    high72060,
+    high720,
+    clear480,
+    fluent360,
+    speed240,
+  ];
 
   static final _codeMap = {for (final i in values) i.code: i};
 
-  static VideoQuality fromCode(int code) => _codeMap[code]!;
+  VideoQuality.fromId(super.id, super.idStr) : _shortDesc = idStr;
+
+  factory VideoQuality.fromCode(int code) =>
+      _codeMap[code] ?? .fromId(code, code.toString());
+
+  static VideoQuality? safeFromCode(int code) => _codeMap[code];
+
+  factory VideoQuality.fromFormat(int code, List<FormatItem>? formats) {
+    if (formats != null && formats.isNotEmpty) {
+      for (final format in formats) {
+        if (format.quality == code) {
+          return VideoQuality(
+            code,
+            format.newDesc ?? format.displayDesc ?? code.toString(),
+            format.displayDesc ?? format.newDesc ?? code.toString(),
+          );
+        }
+      }
+    }
+
+    return .fromCode(code);
+  }
 }

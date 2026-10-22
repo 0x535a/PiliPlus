@@ -69,7 +69,7 @@ class _CreateVotePageState extends State<CreateVotePage> {
         children: [
           Text(
             'dynamics_create_vote.voting_type'.tr,
-            style: TextStyle(fontSize: 14),
+            style: const TextStyle(fontSize: 14),
           ),
           const SizedBox(height: 12),
           _buildType(theme),
@@ -163,10 +163,10 @@ class _CreateVotePageState extends State<CreateVotePage> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.add, size: 16),
+                          const Icon(Icons.add, size: 16),
                           Text(
                             'dynamics_create_vote.add_options'.tr,
-                            style: TextStyle(fontSize: 13),
+                            style: const TextStyle(fontSize: 13),
                           ),
                         ],
                       ),
@@ -444,29 +444,23 @@ class _CreateVotePageState extends State<CreateVotePage> {
     },
   );
 
-  void _onPickImg(int index) {
-    EasyThrottle.throttle(
-      'imagePicker',
-      const Duration(milliseconds: 500),
-      () async {
-        try {
-          final pickedFile = await imagePicker.pickImage(
-            imageQuality: 100,
-            source: ImageSource.gallery,
-            requestFullMetadata: false,
-          );
-          if (pickedFile != null) {
-            final path = pickedFile.path;
-            _controller.onUpload(index, path).whenComplete(() {
-              if (PlatformUtils.isMobile) {
-                File(path).tryDel();
-              }
-            });
+  Future<void> _onPickImg(int index) async {
+    try {
+      final pickedFile = await imagePicker.pickImage(
+        imageQuality: 100,
+        source: ImageSource.gallery,
+        requestFullMetadata: false,
+      );
+      if (pickedFile != null) {
+        final path = pickedFile.path;
+        _controller.onUpload(index, path).whenComplete(() {
+          if (PlatformUtils.isMobile) {
+            File(path).tryDel();
           }
-        } catch (e) {
-          SmartDialog.showToast(e.toString());
-        }
-      },
-    );
+        });
+      }
+    } catch (e) {
+      SmartDialog.showToast(e.toString());
+    }
   }
 }

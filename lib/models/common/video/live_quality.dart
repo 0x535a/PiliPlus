@@ -1,29 +1,48 @@
-import 'package:get/get.dart';
+part of 'base_quality.dart';
 
-enum LiveQuality {
-  dolby(30000, 'enum.live_quality.dolby'),
-  origin4K(25000, 'enum.live_quality.origin4k'),
-  super4K(20000, 'enum.live_quality.super4k'),
-  super2K(15000, 'enum.live_quality.super2k'),
-  origin(10000, 'enum.live_quality.origin'),
-  bluRay(400, 'enum.live_quality.blu_ray'),
-  superHD(250, 'enum.live_quality.super_hd'),
-  smooth(150, 'enum.live_quality.smooth'),
-  flunt(80, 'enum.live_quality.fluent'),
-  ;
+class LiveQuality extends BaseQuality {
+  const LiveQuality(super.code, super._description);
 
-  final int code;
-  final String _descKey;
-  const LiveQuality(this.code, this._descKey);
+  static const LiveQuality dolby = .new(30000, '杜比');
+  static const LiveQuality origin4K = .new(25000, '4K 原画');
+  static const LiveQuality super4K = .new(20000, '4K');
+  static const LiveQuality super2K = .new(15000, '2K');
+  static const LiveQuality origin = .new(10000, '原画');
+  static const LiveQuality bluRay = .new(400, '蓝光');
+  static const LiveQuality superHD = .new(250, '超清');
+  static const LiveQuality smooth = .new(150, '高清');
+  static const LiveQuality flunt = .new(80, '流畅');
 
-  String get desc => _descKey.tr;
+  static const List<LiveQuality> values = [
+    dolby,
+    origin4K,
+    super4K,
+    super2K,
+    origin,
+    bluRay,
+    superHD,
+    smooth,
+    flunt,
+  ];
 
-  static LiveQuality? fromCode(int? code) {
-    for (final e in LiveQuality.values) {
-      if (e.code == code) {
-        return e;
+  static final _codeMap = {for (final i in values) i.code: i};
+
+  LiveQuality.fromId(super.code) : super.fromId();
+
+  factory LiveQuality.fromCode(int code) => _codeMap[code] ?? .fromId(code);
+
+  LiveQuality.fromJson(Map<String, dynamic> json)
+    : super(json['qn'] ?? -1, json['desc'] ?? json['qn'].toString());
+
+  factory LiveQuality.fromFormat(int code, List<LiveQuality>? liveQn) {
+    if (liveQn != null && liveQn.isNotEmpty) {
+      for (final qn in liveQn) {
+        if (qn.code == code) {
+          return qn;
+        }
       }
     }
-    return null;
+
+    return .fromCode(code);
   }
 }

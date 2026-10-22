@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -37,49 +38,64 @@ class SettingPage extends StatefulWidget {
 }
 
 class _SettingPageState extends State<SettingPage> {
-  late SettingType _type = SettingType.privacySetting;
+  late SettingType _type = .privacySetting;
   final RxBool _noAccount = Accounts.account.isEmpty.obs;
   late bool _isPortrait;
   late ThemeData theme;
 
-  static const List<_SettingsModel> _items = [
+  static final List<_SettingsModel> _items = [
     _SettingsModel(
-      type: SettingType.privacySetting,
-      subtitle: 'setting.privacy.subtitle',
-      icon: Icon(Icons.privacy_tip_outlined),
+      type: .privacySetting,
+      subtitle: 'setting.privacy.subtitle_v2'.tr,
+      icon: const Icon(Icons.privacy_tip_outlined),
     ),
     _SettingsModel(
-      type: SettingType.recommendSetting,
-      subtitle: 'setting.recommend.subtitle',
-      icon: Icon(Icons.explore_outlined),
+      type: .recommendSetting,
+      subtitle: 'setting.recommend.subtitle'.tr,
+      icon: const Icon(Icons.explore_outlined),
     ),
     _SettingsModel(
-      type: SettingType.videoSetting,
-      subtitle: 'setting.video.subtitle',
-      icon: Icon(Icons.video_settings_outlined),
+      type: .videoSetting,
+      subtitle: 'setting.video.subtitle'.tr,
+      icon: const Icon(Icons.video_settings_outlined),
     ),
     _SettingsModel(
-      type: SettingType.playSetting,
-      subtitle: 'setting.play.subtitle',
-      icon: Icon(Icons.touch_app_outlined),
+      type: .playSetting,
+      subtitle: 'setting.play.subtitle'.tr,
+      icon: const Icon(Icons.touch_app_outlined),
     ),
     _SettingsModel(
-      type: SettingType.styleSetting,
-      subtitle: 'setting.style.subtitle',
-      icon: Icon(Icons.style_outlined),
+      type: .dmSetting,
+      subtitle: 'setting.danmaku.subtitle'.tr,
+      icon: const Icon(CustomIcons.dm_settings),
     ),
     _SettingsModel(
-      type: SettingType.extraSetting,
-      subtitle: 'setting.extra.subtitle',
-      icon: Icon(Icons.extension_outlined),
+      type: .replySetting,
+      subtitle: 'setting.reply.subtitle'.tr,
+      icon: const Icon(Icons.comment_outlined),
     ),
     _SettingsModel(
-      type: SettingType.webdavSetting,
-      icon: Icon(MdiIcons.databaseCogOutline),
+      type: .dynSetting,
+      subtitle: 'setting.dynamic.subtitle'.tr,
+      icon: const Icon(CustomIcons.motion_photos_on_outlined),
     ),
     _SettingsModel(
-      type: SettingType.about,
-      icon: Icon(Icons.info_outline),
+      type: .styleSetting,
+      subtitle: 'setting.style.subtitle'.tr,
+      icon: const Icon(Icons.style_outlined),
+    ),
+    _SettingsModel(
+      type: .extraSetting,
+      subtitle: 'setting.extra.subtitle'.tr,
+      icon: const Icon(Icons.extension_outlined),
+    ),
+    const _SettingsModel(
+      type: .webdavSetting,
+      icon: const Icon(MdiIcons.databaseCogOutline),
+    ),
+    const _SettingsModel(
+      type: .about,
+      icon: const Icon(Icons.info_outline),
     ),
   ];
 
@@ -114,19 +130,11 @@ class _SettingPageState extends State<SettingPage> {
                   Expanded(
                     flex: 6,
                     child: switch (_type) {
-                      .privacySetting ||
-                      .recommendSetting ||
-                      .videoSetting ||
-                      .playSetting ||
-                      .styleSetting ||
-                      .extraSetting => CommonSetting(
-                        settingType: _type,
-                        showAppBar: false,
-                      ),
                       .webdavSetting => const WebDavSettingPage(
                         showAppBar: false,
                       ),
                       .about => const AboutPage(showAppBar: false),
+                      _ => CommonSetting(settingType: _type, showAppBar: false),
                     },
                   ),
                 ],
@@ -145,14 +153,9 @@ class _SettingPageState extends State<SettingPage> {
     if (_isPortrait) {
       Get.to(
         () => switch (type) {
-          .privacySetting ||
-          .recommendSetting ||
-          .videoSetting ||
-          .playSetting ||
-          .styleSetting ||
-          .extraSetting => CommonSetting(settingType: type),
           .webdavSetting => const WebDavSettingPage(),
           .about => const AboutPage(),
+          _ => CommonSetting(settingType: type),
         },
       );
     } else {

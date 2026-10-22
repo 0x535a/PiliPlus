@@ -18,10 +18,7 @@ import 'package:material_ui/material_ui.dart';
 class VideoCardVMemberHome extends StatelessWidget {
   final SpaceArchiveItem videoItem;
 
-  const VideoCardVMemberHome({
-    super.key,
-    required this.videoItem,
-  });
+  const VideoCardVMemberHome(this.videoItem, {super.key});
 
   Future<void> onPushDetail() async {
     String? goto = videoItem.goto;
@@ -121,7 +118,9 @@ class VideoCardVMemberHome extends StatelessWidget {
                               .join('|'),
                           top: 6,
                           right: 6,
-                          type: videoItem.badges!.first.text == 'common.exclusive_for_charging'.tr
+                          type:
+                              videoItem.badges!.first.text ==
+                                  'common.exclusive_for_charging'.tr
                               ? PBadgeType.error
                               : PBadgeType.primary,
                         )

@@ -217,30 +217,25 @@ class ReplyItemGrpc extends StatelessWidget {
                       ),
                   ],
                 ),
-                Row(
-                  mainAxisSize: .min,
-                  children: [
-                    Text(
-                      replyLevel == 0
-                          ? DateFormatUtils.format(
-                              replyItem.ctime.toInt(),
-                              format: DateFormatUtils.longFormatDs,
-                            )
-                          : DateFormatUtils.dateFormat(replyItem.ctime.toInt()),
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: colorScheme.outline,
-                      ),
-                    ),
-                    if (replyItem.replyControl.hasLocation())
-                      Text(
-                        ' • ${replyItem.replyControl.location}',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: colorScheme.outline,
-                        ),
-                      ),
-                  ],
+                Text.rich(
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: TextStyle(fontSize: 11, color: colorScheme.outline),
+                  TextSpan(
+                    text: replyLevel == 0
+                        ? DateFormatUtils.format(
+                            replyItem.ctime.toInt(),
+                            format: DateFormatUtils.longFormatDs,
+                          )
+                        : DateFormatUtils.dateFormat(replyItem.ctime.toInt()),
+                    children: replyItem.replyControl.hasLocation()
+                        ? [
+                            TextSpan(
+                              text: ' • ${replyItem.replyControl.location}',
+                            ),
+                          ]
+                        : null,
+                  ),
                 ),
               ],
             ),
@@ -660,13 +655,10 @@ class ReplyItemGrpc extends StatelessWidget {
                             ),
                             const TextSpan(text: ' '),
                           ],
-                          TextSpan(
-                            text: childReply.root == childReply.parent
-                                ? ': '
-                                : childReply.mid == upMid
-                                ? ''
-                                : ' ',
-                          ),
+                          if (childReply.root == childReply.parent)
+                            const TextSpan(text: ': ')
+                          else if (childReply.mid != upMid)
+                            const TextSpan(text: ' '),
                           _buildMessage(
                             context,
                             colorScheme,
@@ -1112,9 +1104,8 @@ class ReplyItemGrpc extends StatelessWidget {
                         TextSpan(
                           children: [
                             TextSpan(
-                              text:
-                                  'video.are_you_sure_to_delete_this_comment_n_n'
-                                      .tr,
+                              text: 'video.are_you_sure_to_delete_this_comment_n_n'
+                                  .tr,
                             ),
                             if (ownerMid != item.member.mid.toInt()) ...[
                               TextSpan(
@@ -1173,7 +1164,23 @@ class ReplyItemGrpc extends StatelessWidget {
                 style: style.copyWith(color: errorColor),
               ),
             ),
-          if (ownerMid != Int64.ZERO)
+          if (ownerMid == Int64.ZERO)
+            ListTile(
+              onTap: () {
+                Get.back();
+                Pref.setBlackMid(item.mid.toInt());
+                onDelete();
+                SmartDialog.showToast('live_room.blocked_successfully'.tr);
+                return;
+              },
+              minLeadingWidth: 0,
+              leading: Icon(Icons.error_outline, color: errorColor, size: 19),
+              title: Text(
+                'live_room.shield'.tr,
+                style: TextStyle(fontSize: 14, color: errorColor),
+              ),
+            )
+          else
             ListTile(
               onTap: () {
                 Get.back();
@@ -1183,6 +1190,8 @@ class ReplyItemGrpc extends StatelessWidget {
 
                 autoWrapReportDialog(
                   context,
+                  onRemove: onDelete,
+                  mid: () => item.mid.toInt(),
                   ReportOptions.commentReport,
                   withContent: ReportOptions.withContentReply,
                   contentRequired: ReportOptions.contentRequiredReply,

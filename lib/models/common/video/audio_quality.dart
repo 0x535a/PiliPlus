@@ -1,26 +1,30 @@
-import 'package:get/get.dart';
+part of 'base_quality.dart';
 
-enum AudioQuality {
-  u_100010(100010, '100010', '100010'),
-  u_100009(100009, '100009', '100009'),
-  u_100008(100008, '100008', '100008'),
-  hiRes(30251, 'enum.audio_quality.hi_res', 'Hi-Res'),
-  dolby_30250(30250, 'enum.audio_quality.dolby', 'Dolby'),
-  dolby_30255(30255, 'enum.audio_quality.dolby', 'Dolby'),
-  k192(30280, '192K', '192K'),
-  k132(30232, '132K', '132K'),
-  k64(30216, '64K', '64K'),
-  ;
+class AudioQuality extends BaseQuality {
+  /// 音质优先级，数值越大音质越高。未知音质为 0。
+  final int rank;
 
-  final int code;
-  final String _descKey;
-  final String shortDesc;
+  const AudioQuality(super.code, super._description, {this.rank = 0});
 
-  const AudioQuality(this.code, this._descKey, this.shortDesc);
+  static const AudioQuality hiRes = .new(30251, 'Hi-Res无损', rank: 60);
+  static const AudioQuality dolby_30255 = .new(30255, '杜比全景声', rank: 50);
+  static const AudioQuality dolby_30250 = .new(30250, '杜比全景声', rank: 50);
+  static const AudioQuality k192 = .new(30280, '192K', rank: 40);
+  static const AudioQuality k132 = .new(30232, '132K', rank: 30);
+  static const AudioQuality k64 = .new(30216, '64K', rank: 20);
 
-  String get desc => _descKey.startsWith('enum.') ? _descKey.tr : _descKey;
+  static const List<AudioQuality> values = [
+    hiRes,
+    dolby_30255,
+    dolby_30250,
+    k192,
+    k132,
+    k64,
+  ];
 
   static final _codeMap = {for (final i in values) i.code: i};
 
-  static AudioQuality fromCode(int code) => _codeMap[code]!;
+  AudioQuality.fromId(super.code) : rank = 0, super.fromId();
+
+  factory AudioQuality.fromCode(int code) => _codeMap[code] ?? .fromId(code);
 }

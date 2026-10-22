@@ -1,143 +1,149 @@
 import 'dart:async';
 
-import 'package:PiliPlus/utils/pip/pili_ios_pip.dart';
+import 'package:PiliPlus/utils/ios/pip_helper.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.piliplus/ios_pip');
+  const channel = MethodChannel('com.example.piliplus/pip');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   final calls = <MethodCall>[];
+  var available = true;
 
-  Future<void> nativeCall(String method, Map<String, Object?> values) {
-    final done = Completer<void>();
+  Future<void> nativeEvent(Map<String, Object?> values) async {
+    final reply = Completer<void>();
     messenger.handlePlatformMessage(
       channel.name,
-      const StandardMethodCodec().encodeMethodCall(MethodCall(method, values)),
-      (reply) {
+      const StandardMethodCodec().encodeMethodCall(
+        MethodCall('onStateChanged', values),
+      ),
+      (bytes) {
         try {
-          const StandardMethodCodec().decodeEnvelope(reply!);
-          done.complete();
+          const StandardMethodCodec().decodeEnvelope(bytes!);
+          reply.complete();
         } catch (error, stack) {
-          done.completeError(error, stack);
+          reply.completeError(error, stack);
         }
       },
     );
-    return done.future;
+    await reply.future;
   }
 
-  setUp(() {
+  setUp(() async {
     calls.clear();
+    available = true;
     messenger.setMockMethodCallHandler(channel, (call) async {
       calls.add(call);
-      return true;
+      return call.method == 'isAvailable' ? available : null;
     });
+    await IOSPipHelper.init();
+    await nativeEvent({'active': false});
   });
 
-  tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+  tearDown(() async {
+    await nativeEvent({'active': false});
+    IOSPipHelper.dispose();
+    await Future<void>.delayed(Duration.zero);
+    messenger.setMockMethodCallHandler(channel, null);
+  });
 
-  test(
-    'arms native automatic entry without requesting an immediate start',
-    () async {
-      final pip = PiliIosPip(
-        handle: 42,
-        onAction: (_, _) async {},
-        onError: fail,
-      );
-      addTearDown(pip.dispose);
-      await pip.configure(
-        automatic: true,
-        eligible: true,
-        playing: true,
-        live: false,
-        continueInBackground: false,
-        position: const Duration(milliseconds: 1250),
-        duration: const Duration(seconds: 90),
-        speed: 1.5,
-      );
-      expect(calls.map((call) => call.method), ['configure']);
-      expect(calls.single.arguments, {
-        'handle': '42',
-        'automatic': true,
-        'eligible': true,
-        'playing': true,
-        'live': false,
-        'continueInBackground': false,
-        'position': 1.25,
-        'duration': 90.0,
+  test('capability comes from the main native plugin', () async {
+    expect(IOSPipHelper.isAvailable, isTrue);
+    available = false;
+    await IOSPipHelper.init();
+    expect(IOSPipHelper.isAvailable, isFalse);
+  });
+
+  test('manual entry passes the active texture and playback state', () async {
+    IOSPipHelper.enter(
+      123,
+      width: 1920,
+      height: 1080,
+      autoEnter: false,
+      state: {
+        'isPlaying': true,
+        'position': 1250,
+        'duration': 90000,
         'speed': 1.5,
-      });
-      expect(await pip.start(), isTrue);
-      expect(calls.last.method, 'start');
-    },
-  );
+      },
+    );
+    await Future<void>.delayed(Duration.zero);
+    final enter = calls.last;
+    expect(enter.method, 'enter');
+    expect(enter.arguments, {
+      'textureId': 123,
+      'width': 1920,
+      'height': 1080,
+      'autoEnter': false,
+      'isPlaying': true,
+      'position': 1250,
+      'duration': 90000,
+      'speed': 1.5,
+    });
+    // A request does not establish that AVKit successfully entered PiP.
+    expect(IOSPipHelper.isActive, isFalse);
+  });
 
   test(
-    'native commands reach the matching player and await completion',
+    'automatic entry stays synchronized until explicitly disabled',
     () async {
-      final completed = Completer<void>();
-      final actions = <String>[];
-      final pip = PiliIosPip(
-        handle: 43,
-        onAction: (action, values) async {
-          actions.add(action);
-          expect(values['seconds'], 10.0);
-          await completed.future;
-        },
-        onError: fail,
+      IOSPipHelper.enter(
+        7,
+        width: null,
+        height: null,
+        autoEnter: true,
+        state: {'isLive': true},
       );
-      addTearDown(pip.dispose);
-      var replied = false;
-      final pending = nativeCall('action', {
-        'handle': '43',
-        'action': 'skip',
-        'seconds': 10.0,
-      }).then((_) => replied = true);
+      expect(IOSPipHelper.needsUpdate, isTrue);
+      IOSPipHelper.update({'isPlaying': false, 'position': 0});
+      IOSPipHelper.disableAutoEnter();
       await Future<void>.delayed(Duration.zero);
-      expect(actions, ['skip']);
-      expect(replied, isFalse);
-      completed.complete();
-      await pending;
-      expect(replied, isTrue);
+      expect(IOSPipHelper.needsUpdate, isFalse);
+      expect(calls.map((call) => call.method), [
+        'isAvailable',
+        'enter',
+        'update',
+        'disableAutoEnter',
+      ]);
     },
   );
 
   test(
-    'active state comes from native callbacks, not a start request',
+    'active PiP keeps receiving updates after automatic entry is disabled',
     () async {
-      final pip = PiliIosPip(
-        handle: 44,
-        onAction: (_, _) async {},
-        onError: fail,
+      IOSPipHelper.enter(
+        9,
+        width: 1280,
+        height: 720,
+        autoEnter: true,
+        state: {},
       );
-      addTearDown(pip.dispose);
-      await pip.start();
-      expect(pip.active, isFalse);
-      await nativeCall('event', {
-        'handle': '44',
-        'event': 'state',
-        'active': true,
-        'starting': false,
-        'possible': true,
-      });
-      expect(pip.active, isTrue);
-      expect(pip.possible, isTrue);
+      await nativeEvent({'active': true});
+      IOSPipHelper.disableAutoEnter();
+      expect(IOSPipHelper.isActive, isTrue);
+      expect(IOSPipHelper.needsUpdate, isTrue);
+      await nativeEvent({'active': false, 'closed': true});
+      expect(IOSPipHelper.isActive, isFalse);
+      expect(IOSPipHelper.needsUpdate, isFalse);
     },
   );
 
   test(
-    'disposed player ignores delayed AVKit commands and stops native writes',
+    'disposal clears automatic entry and releases the main native session',
     () async {
-      final pip = PiliIosPip(
-        handle: 45,
-        onAction: (_, _) async => fail('stale command'),
-        onError: fail,
-      )..dispose();
-      await nativeCall('action', {'handle': '45', 'action': 'play'});
-      expect(await pip.start(), isFalse);
-      expect(calls, isEmpty);
+      IOSPipHelper.enter(
+        10,
+        width: 640,
+        height: 360,
+        autoEnter: true,
+        state: {},
+      );
+      IOSPipHelper.dispose();
+      await Future<void>.delayed(Duration.zero);
+      expect(IOSPipHelper.needsUpdate, isFalse);
+      expect(calls.last.method, 'dispose');
     },
   );
 }

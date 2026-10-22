@@ -1,4 +1,5 @@
-import 'dart:async';
+import 'dart:async' show StreamSubscription;
+import 'dart:math';
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/episode.dart';
@@ -17,7 +18,7 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PgcPanel extends StatefulWidget {
-  PgcPanel({
+  const PgcPanel({
     super.key,
     required this.pages,
     this.cid,
@@ -47,11 +48,15 @@ class _PgcPanelState extends State<PgcPanel> {
   late final VideoDetailController videoDetailCtr;
   late final StreamSubscription<int> _listener;
 
+  void _updateIndex() {
+    currentIndex = max(0, widget.pages.indexWhere((e) => e.cid == cid));
+  }
+
   @override
   void initState() {
     super.initState();
     cid = widget.cid!;
-    currentIndex = widget.pages.indexWhere((e) => e.cid == cid);
+    _updateIndex();
     listViewScrollCtr = ScrollController(
       initialScrollOffset: currentIndex * 150.0,
     );
@@ -62,7 +67,7 @@ class _PgcPanelState extends State<PgcPanel> {
 
     _listener = videoDetailCtr.cid.listen((int p0) {
       cid = p0;
-      currentIndex = widget.pages.indexWhere((EpisodeItem e) => e.cid == cid);
+      _updateIndex();
       if (!mounted) return;
       setState(() {});
       scrollToIndex();
@@ -83,7 +88,7 @@ class _PgcPanelState extends State<PgcPanel> {
           listViewScrollCtr.position.minScrollExtent,
           listViewScrollCtr.position.maxScrollExtent,
         ),
-        duration: Duration(milliseconds: 500),
+        duration: const Duration(milliseconds: 500),
         curve: Curves.easeInOut,
       );
     });
@@ -97,7 +102,7 @@ class _PgcPanelState extends State<PgcPanel> {
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.only(top: 5, bottom: 3),
+          padding: const EdgeInsets.only(top: 5, bottom: 3),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -112,12 +117,12 @@ class _PgcPanelState extends State<PgcPanel> {
                   style: TextStyle(fontSize: 12, color: theme.outline),
                 ),
               ),
-              SizedBox(width: 10),
+              const SizedBox(width: 10),
               SizedBox(
                 height: 34,
                 child: TextButton(
-                  style: ButtonStyle(
-                    padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                  style: const ButtonStyle(
+                    padding: const WidgetStatePropertyAll(EdgeInsets.zero),
                   ),
                   onPressed: () => widget.showEpisodes(
                     null,
@@ -138,7 +143,7 @@ class _PgcPanelState extends State<PgcPanel> {
                                   'title': widget.newEp!.title!,
                                 }))
                         : widget.newEp?.desc ?? 'common.view_all'.tr,
-                    style: TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: 13),
                   ),
                 ),
               ),
@@ -148,12 +153,13 @@ class _PgcPanelState extends State<PgcPanel> {
         SizedBox(
           height: 60,
           child: ListView.builder(
-            key: PageStorageKey(_PgcPanelState),
-            padding: EdgeInsets.zero,
-            controller: listViewScrollCtr,
-            scrollDirection: Axis.horizontal,
-            itemCount: widget.pages.length,
+            padding: .zero,
             itemExtent: 150,
+            scrollDirection: .horizontal,
+            controller: listViewScrollCtr,
+            itemCount: widget.pages.length,
+            key: const PageStorageKey(_PgcPanelState),
+            physics: const AlwaysScrollableScrollPhysics(),
             itemBuilder: (BuildContext context, int index) =>
                 _buildItem(theme, isPugv, index),
           ),
@@ -170,13 +176,13 @@ class _PgcPanelState extends State<PgcPanel> {
       width: 150,
       height: 60,
       margin: index != widget.pages.length - 1
-          ? EdgeInsets.only(right: 10)
+          ? const EdgeInsets.only(right: 10)
           : null,
       child: Material(
         color: theme.onInverseSurface,
-        borderRadius: BorderRadius.all(Radius.circular(6)),
+        borderRadius: const BorderRadius.all(Radius.circular(6)),
         child: InkWell(
-          borderRadius: BorderRadius.all(Radius.circular(6)),
+          borderRadius: const BorderRadius.all(Radius.circular(6)),
           onTap: () {
             if (item.badge == 'common.member'.tr &&
                 Accounts.mainEqVideo &&
@@ -186,7 +192,7 @@ class _PgcPanelState extends State<PgcPanel> {
             widget.onChangeEpisode(item);
           },
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
             child: Column(
               spacing: 3,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +208,7 @@ class _PgcPanelState extends State<PgcPanel> {
                               WidgetSpan(
                                 alignment: PlaceholderAlignment.middle,
                                 child: Padding(
-                                  padding: EdgeInsets.only(right: 6),
+                                  padding: const EdgeInsets.only(right: 6),
                                   child: Image.asset(
                                     Assets.livingStatic,
                                     color: theme.primary,

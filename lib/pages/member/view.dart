@@ -121,6 +121,7 @@ class _MemberPageState extends State<MemberPage> {
                         chargeCount: _userController.chargeCount,
                         guards: _userController.guards,
                         guardCount: _userController.guardCount,
+                        hasMedal: _userController.medal == 1,
                       ),
                     ),
                   ),
@@ -353,8 +354,7 @@ class _MemberPageState extends State<MemberPage> {
     PopupMenuButton(
       icon: const Icon(Icons.more_vert),
       itemBuilder: (_) => <PopupMenuEntry>[
-        if (_userController.account.isLogin &&
-            _userController.account.mid != _mid) ...[
+        if (_userController.account.mid != _mid) ...[
           PopupMenuItem(
             onTap: () => _userController.blockUser(context),
             child: Row(
@@ -370,14 +370,15 @@ class _MemberPageState extends State<MemberPage> {
               ],
             ),
           ),
-          if (_userController.isFollowed == 1)
+          if (_userController.account.isLogin &&
+              _userController.isFollowed == 1)
             PopupMenuItem(
               onTap: _userController.onRemoveFan,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.remove_circle_outline_outlined, size: 19),
-                  SizedBox(width: 10),
+                  const Icon(Icons.remove_circle_outline_outlined, size: 19),
+                  const SizedBox(width: 10),
                   Text('member.remove_fan'.tr),
                 ],
               ),
@@ -404,8 +405,8 @@ class _MemberPageState extends State<MemberPage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.add_box_outlined, size: 19),
-                SizedBox(width: 10),
+                const Icon(Icons.add_box_outlined, size: 19),
+                const SizedBox(width: 10),
                 Text('common.add_to_desktop'.tr),
               ],
             ),
@@ -448,8 +449,8 @@ class _MemberPageState extends State<MemberPage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.extension_outlined, size: 19),
-                SizedBox(width: 10),
+                const Icon(Icons.extension_outlined, size: 19),
+                const SizedBox(width: 10),
                 Text('member.web_upload'.tr),
               ],
             ),
@@ -470,8 +471,8 @@ class _MemberPageState extends State<MemberPage> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.upcoming_outlined, size: 19),
-                    SizedBox(width: 10),
+                    const Icon(Icons.upcoming_outlined, size: 19),
+                    const SizedBox(width: 10),
                     Text('member.vip_exp'.tr),
                   ],
                 ),
@@ -495,8 +496,8 @@ class _MemberPageState extends State<MemberPage> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.login, size: 18),
-                  SizedBox(width: 10),
+                  const Icon(Icons.login, size: 18),
+                  const SizedBox(width: 10),
                   Text('member.login_records'.tr),
                 ],
               ),
@@ -509,8 +510,8 @@ class _MemberPageState extends State<MemberPage> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(FontAwesomeIcons.b, size: 16),
-                  SizedBox(width: 10),
+                  const Icon(FontAwesomeIcons.b, size: 16),
+                  const SizedBox(width: 10),
                   Text('coin.coin_records'.tr),
                 ],
               ),
@@ -523,8 +524,8 @@ class _MemberPageState extends State<MemberPage> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.linear_scale, size: 18),
-                  SizedBox(width: 10),
+                  const Icon(Icons.linear_scale, size: 18),
+                  const SizedBox(width: 10),
                   Text('exp_log.experience_log'.tr),
                 ],
               ),
@@ -534,8 +535,8 @@ class _MemberPageState extends State<MemberPage> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.settings_outlined, size: 19),
-                  SizedBox(width: 10),
+                  const Icon(Icons.settings_outlined, size: 19),
+                  const SizedBox(width: 10),
                   Text('member.space_settings'.tr),
                 ],
               ),
@@ -547,8 +548,8 @@ class _MemberPageState extends State<MemberPage> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.more_time_outlined, size: 19),
-                    SizedBox(width: 10),
+                    const Icon(Icons.more_time_outlined, size: 19),
+                    const SizedBox(width: 10),
                     Text('member.follow_time'.tr),
                   ],
                 ),

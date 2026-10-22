@@ -16,7 +16,7 @@ SDK_PATCHES = (
     "NavigationDrawer", "PopupMenu", "FAB", "NullSafetySelectableRegion",
     "SelectableRegion", "EditableText", "TextField", "ScrollPosition",
     "Scrollable", "ScrollableGesture", "DraggableScrollableSheet", "Scaffold",
-    "Text", "TextPainter", "Sliver", "RefreshIndicator", "ScrollView",
+    "Text", "TextPainter", "Sliver", "RefreshIndicator", "DoubleTapGesture", "ScrollView",
     "BottomSheetIOSFlutter", "Navigator",
 )
 MATERIAL_PATCHES = (

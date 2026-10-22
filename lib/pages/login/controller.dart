@@ -16,6 +16,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -185,7 +186,9 @@ class LoginPageController extends GetxController
           SmartDialog.showToast('login.success'.tr);
           Get.back();
         } catch (e) {
-          SmartDialog.showToast('login.login_failed'.trParams({'var0': (e).toString()}));
+          SmartDialog.showToast(
+            'login.login_failed'.trParams({'var0': (e).toString()}),
+          );
         }
       } else {
         SmartDialog.showToast('login.bilibili_login_has_expired_please'.tr);
@@ -224,7 +227,11 @@ class LoginPageController extends GetxController
     if (res['status']) {
       final data = res['data'];
       if (data == null) {
-        SmartDialog.showToast('login.login_exception_the_interface_did'.trParams({'var0': (res["msg"]).toString()}));
+        SmartDialog.showToast(
+          'login.login_exception_the_interface_did'.trParams({
+            'var0': (res["msg"]).toString(),
+          }),
+        );
         return;
       }
       if (data['status'] == 2) {
@@ -239,8 +246,8 @@ class LoginPageController extends GetxController
         //{"code":0,"message":"0","ttl":1,"data":{"account_info":{"hide_tel":"111*****111","hide_mail":"aaa*****aaaa.aaa","bind_mail":true,"bind_tel":true,"tel_verify":true,"mail_verify":true,"unneeded_check":false,"bind_safe_question":false,"mid":1111111},"member_info":{"nickname":"xxxxxxx","face":"https://i0.hdslb.com/bfs/face/xxxxxxx.jpg","realname_status":false},"sns_info":{"bind_google":false,"bind_fb":false,"bind_apple":false,"bind_qq":true,"bind_weibo":true,"bind_wechat":false},"account_safe":{"score":80}}}
         if (!safeCenterRes['status']) {
           SmartDialog.showToast(
-            'login.failed_to_obtain_security_verification'.tr + 
-            "(${safeCenterRes['code']}) ${safeCenterRes['msg']}",
+            'login.failed_to_obtain_security_verification'.tr +
+                "(${safeCenterRes['code']}) ${safeCenterRes['msg']}",
           );
           return;
         }
@@ -258,26 +265,19 @@ class LoginPageController extends GetxController
         showDialog(
           context: Get.context!,
           builder: (context) => AlertDialog(
-            titlePadding: const EdgeInsets.only(
-              left: 16,
-              top: 18,
-              right: 16,
-              bottom: 12,
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-            actionsPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
-            ),
+            titlePadding: const .only(left: 16, top: 18, right: 16, bottom: 12),
+            contentPadding: const .symmetric(horizontal: 16),
+            actionsPadding: const .symmetric(horizontal: 16, vertical: 12),
             title: Text(
               'login.this_login_requires_verification_of'.tr,
-              textAlign: TextAlign.center,
+              textAlign: .center,
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  accountInfo['hindTel'] ?? 'login.unable_to_obtain_mobile_phone'.tr,
+                  accountInfo['hindTel'] ??
+                      'login.unable_to_obtain_mobile_phone'.tr,
                   style: const TextStyle(fontSize: 18),
                 ),
                 // 带有清空按钮的输入框
@@ -309,8 +309,8 @@ class LoginPageController extends GetxController
                   if (!preCaptureRes['status'] ||
                       preCaptureRes['data'] == null) {
                     SmartDialog.showToast(
-                      'login.failed_to_obtain_verification_code'.tr + 
-                      "(${preCaptureRes['code']}) ${preCaptureRes['msg']} ${preCaptureRes['data']}",
+                      'login.failed_to_obtain_verification_code'.tr +
+                          "(${preCaptureRes['code']}) ${preCaptureRes['msg']} ${preCaptureRes['data']}",
                     );
                   }
                   String geeGt = preCaptureRes['data']['gee_gt'];
@@ -318,8 +318,8 @@ class LoginPageController extends GetxController
                   captchaData.token = preCaptureRes['data']['recaptcha_token'];
                   if (!isGeeArgumentValid(geeGt, geeChallenge)) {
                     SmartDialog.showToast(
-                      'login.the_obtained_parameters_are_empty'.tr + 
-                      "(${preCaptureRes['code']}) ${preCaptureRes['msg']} ${preCaptureRes['data']}",
+                      'login.the_obtained_parameters_are_empty'.tr +
+                          "(${preCaptureRes['code']}) ${preCaptureRes['msg']} ${preCaptureRes['data']}",
                     );
                     return;
                   }
@@ -339,12 +339,14 @@ class LoginPageController extends GetxController
                           );
                       if (!safeCenterSendSmsCodeRes['status']) {
                         SmartDialog.showToast(
-                          'login.failed_to_send_sms_verification'.tr + 
-                          "(${safeCenterSendSmsCodeRes['code']}) ${safeCenterSendSmsCodeRes['msg']}",
+                          'login.failed_to_send_sms_verification'.tr +
+                              "(${safeCenterSendSmsCodeRes['code']}) ${safeCenterSendSmsCodeRes['msg']}",
                         );
                         return;
                       }
-                      SmartDialog.showToast('login.sms_verification_code_has_been'.tr);
+                      SmartDialog.showToast(
+                        'login.sms_verification_code_has_been'.tr,
+                      );
                       captchaKey =
                           safeCenterSendSmsCodeRes['data']['captcha_key'];
                     },
@@ -362,7 +364,9 @@ class LoginPageController extends GetxController
                 onPressed: () async {
                   String? code = textFieldController.text;
                   if (code.isEmpty) {
-                    SmartDialog.showToast('login.please_enter_the_sms_verification'.tr);
+                    SmartDialog.showToast(
+                      'login.please_enter_the_sms_verification'.tr,
+                    );
                     return;
                   }
                   final safeCenterSmsVerifyRes =
@@ -376,20 +380,22 @@ class LoginPageController extends GetxController
                       );
                   if (!safeCenterSmsVerifyRes['status']) {
                     SmartDialog.showToast(
-                      'login.verification_of_sms_verification_code'.tr + 
-                      "(${safeCenterSmsVerifyRes['code']}) ${safeCenterSmsVerifyRes['msg']}",
+                      'login.verification_of_sms_verification_code'.tr +
+                          "(${safeCenterSmsVerifyRes['code']}) ${safeCenterSmsVerifyRes['msg']}",
                     );
                     return;
                   }
-                  SmartDialog.showToast('login.verification_successful_logging_in'.tr);
+                  SmartDialog.showToast(
+                    'login.verification_successful_logging_in'.tr,
+                  );
                   final oauth2AccessTokenRes =
                       await LoginHttp.oauth2AccessToken(
                         code: safeCenterSmsVerifyRes['data']['code'],
                       );
                   if (!oauth2AccessTokenRes['status']) {
                     SmartDialog.showToast(
-                      'login.login_failed_please_try_other'.tr + 
-                      "(${oauth2AccessTokenRes['code']}) ${oauth2AccessTokenRes['msg']}",
+                      'login.login_failed_please_try_other'.tr +
+                          "(${oauth2AccessTokenRes['code']}) ${oauth2AccessTokenRes['msg']}",
                     );
                     return;
                   }
@@ -397,18 +403,21 @@ class LoginPageController extends GetxController
                   if (data['token_info'] == null ||
                       data['cookie_info'] == null) {
                     SmartDialog.showToast(
-                      'login.the_login_is_abnormal_and_1'.trParams({'var0': (oauth2AccessTokenRes["msg"]).toString(), 'var1': (data).toString()}),
+                      'login.the_login_is_abnormal_and_1'.trParams({
+                        'var0': (oauth2AccessTokenRes["msg"]).toString(),
+                        'var1': (data).toString(),
+                      }),
                     );
                     return;
                   }
+                  Get.back();
                   SmartDialog.showToast('login.saving'.tr);
+                  TextInput.finishAutofillContext();
                   await setAccount(
                     data['token_info'],
                     data['cookie_info']['cookies'],
                   );
-                  Get
-                    ..back()
-                    ..back();
+                  Get.back();
                 },
                 child: Text('common.confirm'.tr),
               ),
@@ -420,11 +429,15 @@ class LoginPageController extends GetxController
       }
       if (data['token_info'] == null || data['cookie_info'] == null) {
         SmartDialog.showToast(
-          'login.the_login_is_abnormal_and_1'.trParams({'var0': (res["msg"]).toString(), 'var1': (data).toString()}),
+          'login.the_login_is_abnormal_and_1'.trParams({
+            'var0': (res["msg"]).toString(),
+            'var1': (data).toString(),
+          }),
         );
         return;
       }
       SmartDialog.showToast('login.saving'.tr);
+      TextInput.finishAutofillContext();
       await setAccount(data['token_info'], data['cookie_info']['cookies']);
       Get.back();
     } else {
@@ -582,14 +595,19 @@ class LoginPageController extends GetxController
           if (!isGeeArgumentValid(geeGt, geeChallenge)) {
             if (kDebugMode) {
               debugPrint(
-                'login.verification_information_error_nreturn_content'.trParams({'var0': (res["msg"]).toString(), 'var1': (res["data"]).toString()}),
+                'login.verification_information_error_nreturn_content'.trParams(
+                  {
+                    'var0': (res["msg"]).toString(),
+                    'var1': (res["data"]).toString(),
+                  },
+                ),
               );
             }
             final preCaptureRes = await LoginHttp.preCapture();
             if (!preCaptureRes['status'] || preCaptureRes['data'] == null) {
               SmartDialog.showToast(
-                'login.failed_to_obtain_verification_code'.tr + 
-                "(${preCaptureRes['code']}) ${preCaptureRes['msg']} ${preCaptureRes['data']}",
+                'login.failed_to_obtain_verification_code'.tr +
+                    "(${preCaptureRes['code']}) ${preCaptureRes['msg']} ${preCaptureRes['data']}",
               );
               return;
             }
@@ -599,7 +617,9 @@ class LoginPageController extends GetxController
           }
 
           if (!isGeeArgumentValid(geeGt, geeChallenge)) {
-            SmartDialog.showToast('login.failed_to_obtain_verification_code'.tr);
+            SmartDialog.showToast(
+              'login.failed_to_obtain_verification_code'.tr,
+            );
             return;
           }
 
@@ -638,12 +658,11 @@ class LoginPageController extends GetxController
     }
   }
 
-  static Future<void>? switchAccountDialog(BuildContext context) {
-    if (Accounts.account.isEmpty) {
-      SmartDialog.showToast('music.not_logged_in'.tr);
-      return Get.toNamed('/loginPage');
-    }
-    final colorScheme = ColorScheme.of(context);
+  static Future<void>? switchAccountDialog(BuildContext parentContext) {
+    // if (Accounts.account.isEmpty) {
+    //   SmartDialog.showToast('请先登录');
+    //   return Get.toNamed('/loginPage');
+    // }
     final selectAccount = List.of(Accounts.accountMode);
     final options = {
       AnonymousAccount(): '0',
@@ -653,117 +672,142 @@ class LoginPageController extends GetxController
     };
     bool quickSelect = selectAccount.every((e) => e == selectAccount.first);
     return showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          crossAxisAlignment: .start,
-          mainAxisAlignment: .spaceBetween,
-          children: [
-            Text.rich(
-              style: const TextStyle(height: 1.5),
-              TextSpan(
-                children: [
-                  TextSpan(text: 'login.account_switch'.tr),
-                  TextSpan(
-                    text: 'login.nwhen_mid_is_0_use'.tr,
-                    style: TextStyle(fontSize: 14, color: colorScheme.outline),
-                  ),
-                ],
+      context: parentContext,
+      builder: (context) {
+        final colorScheme = ColorScheme.of(context);
+        return AlertDialog(
+          title: Row(
+            crossAxisAlignment: .start,
+            children: [
+              Text.rich(
+                style: const TextStyle(height: 1.5),
+                TextSpan(
+                  children: [
+                    TextSpan(text: 'login.account_switch'.tr),
+                    TextSpan(
+                      text: 'login.anonymous_mid_hint'.tr,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: colorScheme.outline,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              TextButton(
+                style: TextButton.styleFrom(
+                  visualDensity: .compact,
+                  tapTargetSize: .shrinkWrap,
+                ),
+                onPressed: () {
+                  quickSelect = !quickSelect;
+                  (context as Element).markNeedsBuild();
+                },
+                child: Text(
+                  quickSelect ? 'login.detailed'.tr : 'login.fast'.tr,
+                ),
+              ),
+              IconButton(
+                visualDensity: .compact,
+                tooltip: 'login.login'.tr,
+                onPressed: () async {
+                  Get.back();
+                  await Get.toNamed('/loginPage');
+                  if (parentContext.mounted) {
+                    switchAccountDialog(parentContext);
+                  }
+                },
+                iconSize: 18,
+                icon: Icon(Icons.login_outlined, color: colorScheme.secondary),
+              ),
+            ],
+          ),
+          titlePadding: const .only(left: 22, top: 16, right: 22, bottom: 3),
+          contentPadding: const .symmetric(vertical: 5),
+          actionsPadding: const .only(left: 16, right: 16, bottom: 10),
+          content: SingleChildScrollView(
+            child: AnimatedSize(
+              curve: Curves.easeIn,
+              alignment: .topCenter,
+              duration: const Duration(milliseconds: 200),
+              child: quickSelect
+                  ? Builder(
+                      builder: (context) => RadioGroup<Account>(
+                        groupValue: selectAccount[0],
+                        onChanged: (v) {
+                          selectAccount.fillRange(0, selectAccount.length, v);
+                          (context as Element).markNeedsBuild();
+                        },
+                        child: Column(
+                          crossAxisAlignment: .start,
+                          children: options.entries
+                              .map(
+                                (entry) => RadioWidget<Account>(
+                                  value: entry.key,
+                                  title: entry.value,
+                                  mainAxisSize: .max,
+                                  padding: PlatformUtils.isDesktop
+                                      ? const .only(left: 12)
+                                      : const .only(
+                                          left: 12,
+                                          top: 2,
+                                          bottom: 2,
+                                        ),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ),
+                    )
+                  : Column(
+                      crossAxisAlignment: .start,
+                      children: AccountType.values
+                          .map(
+                            (e) => Builder(
+                              builder: (context) => RadioGroup<Account>(
+                                groupValue: selectAccount[e.index],
+                                onChanged: (v) {
+                                  selectAccount[e.index] = v!;
+                                  (context as Element).markNeedsBuild();
+                                },
+                                child: WrapRadioOptionsGroup<Account>(
+                                  groupTitle: e.title,
+                                  options: options,
+                                ),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: Get.back,
+              child: Text(
+                'common.cancel'.tr,
+                style: TextStyle(color: colorScheme.outline),
               ),
             ),
             TextButton(
-              style: TextButton.styleFrom(
-                visualDensity: .compact,
-                tapTargetSize: .shrinkWrap,
-              ),
               onPressed: () {
-                quickSelect = !quickSelect;
-                (context as Element).markNeedsBuild();
+                Get.back();
+                for (final type in AccountType.values) {
+                  final index = type.index;
+                  final account = quickSelect
+                      ? selectAccount.first
+                      : selectAccount[index];
+                  if (account != Accounts.accountMode[index]) {
+                    Accounts.set(type, account);
+                  }
+                }
               },
-              child: Text(quickSelect ? 'login.detailed'.tr : 'login.fast'.tr),
+              child: Text('common.confirm'.tr),
             ),
           ],
-        ),
-        titlePadding: const .only(left: 22, top: 16, right: 22, bottom: 3),
-        contentPadding: const .symmetric(vertical: 5),
-        actionsPadding: const .only(left: 16, right: 16, bottom: 10),
-        content: SingleChildScrollView(
-          child: AnimatedSize(
-            curve: Curves.easeIn,
-            alignment: .topCenter,
-            duration: const Duration(milliseconds: 200),
-            child: quickSelect
-                ? Builder(
-                    builder: (context) => RadioGroup<Account>(
-                      groupValue: selectAccount[0],
-                      onChanged: (v) {
-                        selectAccount.fillRange(0, selectAccount.length, v);
-                        (context as Element).markNeedsBuild();
-                      },
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        children: options.entries
-                            .map(
-                              (entry) => RadioWidget<Account>(
-                                value: entry.key,
-                                title: entry.value,
-                                mainAxisSize: .max,
-                                padding: PlatformUtils.isDesktop
-                                    ? const .only(left: 12)
-                                    : const .only(left: 12, top: 2, bottom: 2),
-                              ),
-                            )
-                            .toList(),
-                      ),
-                    ),
-                  )
-                : Column(
-                    crossAxisAlignment: .start,
-                    children: AccountType.values
-                        .map(
-                          (e) => Builder(
-                            builder: (context) => RadioGroup<Account>(
-                              groupValue: selectAccount[e.index],
-                              onChanged: (v) {
-                                selectAccount[e.index] = v!;
-                                (context as Element).markNeedsBuild();
-                              },
-                              child: WrapRadioOptionsGroup<Account>(
-                                groupTitle: e.title,
-                                options: options,
-                              ),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: Get.back,
-            child: Text(
-              'common.cancel'.tr,
-              style: TextStyle(color: colorScheme.outline),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              Get.back();
-              for (final type in AccountType.values) {
-                final index = type.index;
-                final account = quickSelect
-                    ? selectAccount.first
-                    : selectAccount[index];
-                if (account != Accounts.accountMode[index]) {
-                  Accounts.set(type, account);
-                }
-              }
-            },
-            child: Text('dialog.confirm'.tr),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

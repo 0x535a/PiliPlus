@@ -19,42 +19,16 @@ class SubItem extends StatelessWidget {
     required this.cancelSub,
   });
 
+  void onLongPress() => imageSaveDialog(title: item.title, cover: item.cover);
+
   @override
   Widget build(BuildContext context) {
     String heroTag = Utils.makeHeroTag(item.id);
-    final type = switch (item.type) {
-      11 => 'subscription.favorites'.tr,
-      21 => 'subscription.collection'.tr,
-      _ => 'subscription.others'.trParams({'var0': (item.type).toString()}),
-    };
-    void onLongPress() => imageSaveDialog(
-      title: item.title,
-      cover: item.cover,
-    );
+    final label = item.type2Label;
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: () {
-          if (item.state == 1) {
-            SmartDialog.showToast('subscription.this_has_expired'.trParams({'var0': (type).toString()}));
-            return;
-          }
-          if (item.type == 11) {
-            Get.toNamed(
-              '/favDetail',
-              parameters: {
-                'mediaId': item.id!.toString(),
-                'heroTag': heroTag,
-              },
-            );
-          } else {
-            SubDetailPage.toSubDetailPage(
-              item.id!,
-              heroTag: heroTag,
-              subInfo: item,
-            );
-          }
-        },
+        onTap: () => onPushSub(label, heroTag, item),
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
         child: Padding(
@@ -82,7 +56,7 @@ class SubItem extends StatelessWidget {
                         PBadge(
                           right: 6,
                           top: 6,
-                          text: type,
+                          text: label,
                         ),
                       ],
                     );
@@ -123,7 +97,9 @@ class SubItem extends StatelessWidget {
                 ),
               ),
               Text(
-                'subscription.up_owner'.trParams({'var0': (item.upper!.name!).toString()}),
+                'subscription.up_owner'.trParams({
+                  'var0': (item.upper!.name!).toString(),
+                }),
                 textAlign: TextAlign.start,
                 style: style,
                 maxLines: 1,
@@ -131,7 +107,9 @@ class SubItem extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'subscription.videos'.trParams({'var0': (item.mediaCount).toString()}),
+                'subscription.videos'.trParams({
+                  'var0': (item.mediaCount).toString(),
+                }),
                 textAlign: TextAlign.start,
                 style: style,
               ),
@@ -153,6 +131,30 @@ class SubItem extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+Future<void>? onPushSub(String label, String heroTag, SubItemModel item) {
+  if (item.state == 1) {
+    SmartDialog.showToast(
+      'subscription.this_has_expired'.trParams({'var0': (label).toString()}),
+    );
+    return null;
+  }
+  if (item.type == 11) {
+    return Get.toNamed(
+      '/favDetail',
+      parameters: {
+        'mediaId': item.id!.toString(),
+        'heroTag': heroTag,
+      },
+    );
+  } else {
+    return SubDetailPage.toSubDetailPage(
+      item.id!,
+      heroTag: heroTag,
+      subInfo: item,
     );
   }
 }

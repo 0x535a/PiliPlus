@@ -21,6 +21,13 @@ abstract final class BiliUtils {
     return (attr & 1) == 0;
   }
 
+  static bool isFavFolderFull(int attr, int count) {
+    if (isDefaultFav(attr)) {
+      return count >= 50000;
+    }
+    return count >= 1000;
+  }
+
   static bool isCustomFollowTag(int? tagid) {
     return tagid != null && tagid != 0 && tagid != -10 && tagid != -2;
   }
@@ -46,5 +53,23 @@ abstract final class BiliUtils {
     2 => _liveGuard2,
     3 => _liveGuard3,
     _ => null,
+  };
+
+  static String? pgcType2Label(int? pgcType) => switch (pgcType) {
+    -1 => 'download.course'.tr,
+    1 => 'enum.rank.anime'.tr,
+    2 => 'enum.rank.movie'.tr,
+    3 => 'download.documentary'.tr,
+    4 => 'enum.rank.guochuang'.tr,
+    5 => 'download.tv_series'.tr,
+    6 => 'member_home.comics'.tr,
+    7 => 'enum.rank.variety'.tr,
+    _ => null,
+  };
+
+  static bool isDynOrArticle(Object? type) => switch (type) {
+    String() => type == '11' || type == '17' || type == '12',
+    int() => type == 11 || type == 17 || type == 12,
+    _ => false,
   };
 }

@@ -248,7 +248,7 @@ mixin FavMixin on TripleMixin {
                   : 'video.favorited_successfully'.trParams({'var0': ''}),
             );
           } else {
-            res.toast();
+            result.toast();
           }
         } else {
           SmartDialog.dismiss();
