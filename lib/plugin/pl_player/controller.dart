@@ -841,8 +841,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     assert(_videoPlayerController == null);
     final opt = {
       'video-sync': Pref.videoSync,
-      // Avoid scaletempo2 crashes when seeking during speed-adjusted playback.
-      'af': 'scaletempo',
+      // Preserve the previous macOS sound with the patched scaletempo2 engine.
+      if (Platform.isMacOS)
+        'af': 'scaletempo2=window-size=20:search-interval=30',
       if (Platform.isAndroid) 'ao': Pref.audioOutput,
       'volume':
           (PlatformUtils.isMobile ? Pref.playerVolume : volume.value * 100)
