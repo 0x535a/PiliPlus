@@ -7,9 +7,10 @@ import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart'
-    show ReplyInfo;
+    show ReplyInfo, MainListReply;
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/pages/common/fab_mixin.dart';
+import 'package:PiliPlus/pages/common/reply/reply_footer_mixin.dart';
 import 'package:PiliPlus/pages/main_reply/controller.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:PiliPlus/pages/video/reply_reply/view.dart';
@@ -27,54 +28,46 @@ class MainReplyPage extends StatefulWidget {
   @override
   State<MainReplyPage> createState() => _MainReplyPageState();
 
-  static void toMainReplyPage({
-    required int oid,
-    required int replyType,
-  }) {
-    Get.toNamed(
-      '/mainReply',
-      arguments: {
-        'oid': oid,
-        'replyType': replyType,
-      },
-    );
+  static void toMainReplyPage({required int oid, required int replyType}) {
+    Get.toNamed('/mainReply', arguments: {'oid': oid, 'replyType': replyType});
   }
 }
 
 class _MainReplyPageState extends State<MainReplyPage>
-    with SingleTickerProviderStateMixin, BaseFabMixin, FabMixin {
-  final _controller = Get.put(
+    with
+        SingleTickerProviderStateMixin,
+        BaseFabMixin,
+        FabMixin,
+        ReplyFooterMixin<MainReplyPage, MainListReply> {
+  @override
+  final MainReplyController controller = Get.put(
     MainReplyController(),
     tag: Utils.generateRandomString(8),
   );
 
-  late EdgeInsets padding;
+  @override
   late ColorScheme colorScheme;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    padding = MediaQuery.viewPaddingOf(context);
     colorScheme = ColorScheme.of(context);
   }
 
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
-      appBar: AppBar(title: Text('main_reply.view_comments'.tr)),
+      appBar: AppBar(title: Text('comment.view_comments'.tr)),
       body: fabAnimWrapper(
         child: refreshIndicator(
-          onRefresh: _controller.onRefresh,
+          onRefresh: controller.onRefresh,
           child: Padding(
-            padding: EdgeInsets.only(
-              left: padding.left,
-              right: padding.right,
-            ),
+            padding: EdgeInsets.only(left: padding.left, right: padding.right),
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 buildReplyHeader(),
-                Obx(() => _buildBody(_controller.loadingState.value)),
+                Obx(() => _buildBody(controller.loadingState.value)),
               ],
             ),
           ),
@@ -92,14 +85,14 @@ class _MainReplyPageState extends State<MainReplyPage>
             onPressed: () {
               try {
                 feedBack();
-                _controller.onReply(
+                controller.onReply(
                   null,
-                  oid: _controller.oid,
-                  replyType: _controller.replyType,
+                  oid: controller.oid,
+                  replyType: controller.replyType,
                 );
               } catch (_) {}
             },
-            tooltip: 'video.reply_count'.tr,
+            tooltip: 'dyn.tab_reply'.tr,
             child: const Icon(Icons.reply),
           ),
         ),
@@ -122,48 +115,31 @@ class _MainReplyPageState extends State<MainReplyPage>
                 itemCount: response.length + 1,
                 itemBuilder: (context, index) {
                   if (index == response.length) {
-                    _controller.onLoadMore();
-                    return Container(
-                      alignment: Alignment.center,
-                      margin: EdgeInsets.only(bottom: padding.bottom),
-                      height: 125,
-                      child: Text(
-                        _controller.isEnd
-                            ? 'common.no_more'.tr
-                            : 'common.loading'.tr,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colorScheme.outline,
-                        ),
-                      ),
-                    );
-                  } else {
-                    return ReplyItemGrpc(
-                      replyItem: response[index],
-                      replyLevel: 1,
-                      replyReply: throttleReplyReply,
-                      onReply: _controller.onReply,
-                      onDelete: (item, subIndex) =>
-                          _controller.onRemove(index, item, subIndex),
-                      upMid: _controller.upMid,
-                      onCheckReply: _controller.onCheckReply,
-                      onToggleTop: (item) => _controller.onToggleTop(
-                        item,
-                        index,
-                        _controller.oid,
-                        _controller.replyType,
-                      ),
-                    );
+                    return buildFooter();
                   }
+
+                  return ReplyItemGrpc(
+                    replyItem: response[index],
+                    replyLevel: 1,
+                    replyReply: throttleReplyReply,
+                    onReply: controller.onReply,
+                    onDelete: (item, subIndex) =>
+                        controller.onRemove(index, item, subIndex),
+                    upMid: controller.upMid,
+                    onCheckReply: controller.onCheckReply,
+                    onToggleTop: (item) => controller.onToggleTop(
+                      item,
+                      index,
+                      controller.oid,
+                      controller.replyType,
+                    ),
+                  );
                 },
               )
-            : HttpError(
-                errMsg: 'common.no_comments'.tr,
-                onReload: _controller.onReload,
-              ),
+            : emptyWidget(),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
-        onReload: _controller.onReload,
+        onReload: controller.onReload,
       ),
     };
   }
@@ -177,24 +153,21 @@ class _MainReplyPageState extends State<MainReplyPage>
         child: Row(
           mainAxisAlignment: .spaceBetween,
           children: [
-            Obx(
-              () {
-                final count = _controller.count.value;
-                return Text(
-                  'common.replies'.trParams({
-                    'var0': (count == -1 ? 0 : NumUtils.numFormat(count))
-                        .toString(),
-                  }),
-                );
-              },
-            ),
+            Obx(() {
+              final count = controller.count.value;
+              return Text(
+                'common.replies'.trParams({
+                  'var0': count == -1 ? '0' : NumUtils.numFormat(count),
+                }),
+              );
+            }),
             TextButton.icon(
               style: Style.buttonStyle,
-              onPressed: _controller.queryBySort,
+              onPressed: controller.queryBySort,
               icon: Icon(Icons.sort, size: 16, color: secondary),
               label: Obx(
                 () => Text(
-                  _controller.sortType.value.descShort,
+                  controller.sortType.value.descShort,
                   style: TextStyle(fontSize: 13, color: secondary),
                 ),
               ),
@@ -231,9 +204,9 @@ class _MainReplyPageState extends State<MainReplyPage>
             oid: replyItem.oid.toInt(),
             rpid: replyItem.id.toInt(),
             isVideoDetail: false,
-            replyType: _controller.replyType,
+            replyType: controller.replyType,
             firstFloor: replyItem,
-            upMid: _controller.upMid,
+            upMid: controller.upMid,
           ),
         ).constraintWidth(),
       ),

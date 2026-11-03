@@ -35,10 +35,7 @@ const _kMaxExtent = 625.0;
 const _kConstraints = BoxConstraints(maxWidth: _kMaxExtent);
 
 class WhisperDetailPage extends CommonRichTextPubPage {
-  const WhisperDetailPage({
-    super.key,
-    super.autofocus = false,
-  });
+  const WhisperDetailPage({super.key, super.autofocus = false});
 
   @override
   State<WhisperDetailPage> createState() => _WhisperDetailPageState();
@@ -106,7 +103,7 @@ class _WhisperDetailPageState
         ),
         actions: [
           IconButton(
-            tooltip: 'video.setting'.tr,
+            tooltip: 'about.setting'.tr,
             onPressed: () => Get.to(
               WhisperLinkSettingPage(
                 talkerUid: _whisperDetailController.talkerId,
@@ -292,110 +289,103 @@ class _WhisperDetailPageState
             tooltip: 'common.expression'.tr,
           ),
           Expanded(
-            child: Obx(
-              () => RichTextField(
-                key: key,
-                readOnly: readOnly.value,
-                focusNode: focusNode,
-                controller: editController,
-                minLines: 1,
-                maxLines: 4,
-                onChanged: onChanged,
-                onSubmitted: onSubmitted,
-                textInputAction: TextInputAction.newline,
-                decoration: InputDecoration(
-                  filled: true,
-                  hintText: 'whisper_detail.send_a_message_and_lets'.tr,
-                  fillColor: theme.colorScheme.surface,
-                  border: const OutlineInputBorder(
-                    borderSide: BorderSide.none,
-                    borderRadius: BorderRadius.all(Radius.circular(6)),
-                    gapPadding: 0,
-                  ),
-                  contentPadding: const EdgeInsets.all(10),
+            child: RichTextField(
+              key: key,
+              focusNode: focusNode,
+              controller: editController,
+              minLines: 1,
+              maxLines: 4,
+              onChanged: onChanged,
+              onSubmitted: onSubmitted,
+              textInputAction: TextInputAction.newline,
+              decoration: InputDecoration(
+                filled: true,
+                hintText: 'whisper_detail.send_a_message_and_lets'.tr,
+                fillColor: theme.colorScheme.surface,
+                border: const OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.all(Radius.circular(6)),
+                  gapPadding: 0,
                 ),
-                // inputFormatters: [LengthLimitingTextInputFormatter(500)],
+                contentPadding: const EdgeInsets.all(10),
               ),
+              // inputFormatters: [LengthLimitingTextInputFormatter(500)],
             ),
           ),
-          Obx(
-            () {
-              final enablePublish = this.enablePublish.value;
-              return IconButton(
-                onPressed: () async {
-                  if (enablePublish) {
-                    _whisperDetailController.sendMsg(
-                      message: editController.rawText,
-                      onClearText: () {
-                        editController.clear();
-                        this.enablePublish.value = false;
-                      },
+          Obx(() {
+            final enablePublish = this.enablePublish.value;
+            return IconButton(
+              onPressed: () async {
+                if (enablePublish) {
+                  _whisperDetailController.sendMsg(
+                    message: editController.rawText,
+                    onClearText: () {
+                      editController.clear();
+                      this.enablePublish.value = false;
+                    },
+                  );
+                } else {
+                  try {
+                    final pickedFile = await imagePicker.pickImage(
+                      source: ImageSource.gallery,
+                      imageQuality: 100,
+                      requestFullMetadata: false,
                     );
-                  } else {
-                    try {
-                      final pickedFile = await imagePicker.pickImage(
-                        source: ImageSource.gallery,
-                        imageQuality: 100,
-                        requestFullMetadata: false,
+                    if (pickedFile != null) {
+                      final path = pickedFile.path;
+                      SmartDialog.showLoading(
+                        msg: 'whisper_detail.uploading_pictures'.tr,
                       );
-                      if (pickedFile != null) {
-                        final path = pickedFile.path;
+                      final result = await MsgHttp.uploadBfs(
+                        path: path,
+                        biz: 'im',
+                      );
+                      if (result case Success(:final response)) {
+                        final mimeType =
+                            lookupMimeType(path)
+                                ?.split('/')
+                                .elementAtOrNull(1) ??
+                            'jpg';
+                        final picMsg = {
+                          'url': response.imageUrl,
+                          'height': response.imageHeight,
+                          'width': response.imageWidth,
+                          'imageType': mimeType,
+                          'original': 1,
+                          'size': response.imgSize,
+                        };
                         SmartDialog.showLoading(
-                          msg: 'whisper_detail.uploading_pictures'.tr,
+                          msg: 'whisper_detail.sending'.tr,
                         );
-                        final result = await MsgHttp.uploadBfs(
-                          path: path,
-                          biz: 'im',
-                        );
-                        if (result case Success(:final response)) {
-                          final mimeType =
-                              lookupMimeType(
-                                path,
-                              )?.split('/').elementAtOrNull(1) ??
-                              'jpg';
-                          final picMsg = {
-                            'url': response.imageUrl,
-                            'height': response.imageHeight,
-                            'width': response.imageWidth,
-                            'imageType': mimeType,
-                            'original': 1,
-                            'size': response.imgSize,
-                          };
-                          SmartDialog.showLoading(
-                            msg: 'whisper_detail.sending'.tr,
-                          );
-                          await _whisperDetailController
-                              .sendMsg(
-                                picMsg: picMsg,
-                                onClearText: editController.clear,
-                              )
-                              .whenComplete(() {
-                                if (PlatformUtils.isMobile) {
-                                  File(path).tryDel();
-                                }
-                              });
-                        } else {
-                          SmartDialog.dismiss();
-                          result.toast();
-                          return;
-                        }
+                        await _whisperDetailController
+                            .sendMsg(
+                              picMsg: picMsg,
+                              onClearText: editController.clear,
+                            )
+                            .whenComplete(() {
+                              if (PlatformUtils.isMobile) {
+                                File(path).tryDel();
+                              }
+                            });
+                      } else {
+                        SmartDialog.dismiss();
+                        result.toast();
+                        return;
                       }
-                    } catch (e) {
-                      SmartDialog.showToast(e.toString());
                     }
+                  } catch (e) {
+                    SmartDialog.showToast(e.toString());
                   }
-                },
-                icon: Icon(
-                  enablePublish
-                      ? Icons.send
-                      : Icons.add_photo_alternate_outlined,
-                ),
-                tooltip: enablePublish
-                    ? 'whisper_detail.send'.tr
-                    : 'whisper_detail.pictures'.tr,
-              );
-            },
-          ),
+                }
+              },
+              icon: Icon(
+                enablePublish ? Icons.send : Icons.add_photo_alternate_outlined,
+              ),
+              tooltip: enablePublish
+                  ? 'common.send'.tr
+                  : 'player.webp_photo'.tr,
+            );
+          }),
         ],
       ),
     );

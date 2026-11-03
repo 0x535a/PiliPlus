@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
+import 'package:PiliPlus/utils/device_utils.dart';
+import 'package:PiliPlus/utils/permission_handler.dart';
 import 'package:dlna_dart/dlna.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +26,8 @@ class _DLNAPageState extends State<DLNAPage> {
 
   Timer? _timer;
   bool _isSearching = false;
+  PermissionStatus? _permissionStatus;
+  String? _searchError;
   DLNADevice? _lastDevice;
   String? _lastDeviceKey;
 
@@ -35,26 +40,41 @@ class _DLNAPageState extends State<DLNAPage> {
   Future<void> _onSearch({bool isInit = false}) async {
     if (_isSearching) return;
     _isSearching = true;
+    _permissionStatus = null;
+    _searchError = null;
     if (!isInit && mounted) {
       _lastDevice = null;
       _deviceList.clear();
       setState(() {});
     }
-    final deviceManager = await _searcher.start();
-    if (!mounted) {
-      return;
-    }
-    _timer = Timer(const Duration(seconds: 20), _searcher.stop);
-    await for (final deviceList in deviceManager.devices.stream) {
-      if (mounted) {
-        _deviceList.addAll(deviceList);
-        setState(() {});
+    try {
+      // PiliPlus targets API 37; older systems do not require this permission.
+      if (Platform.isAndroid && DeviceUtils.sdkInt >= 37) {
+        final status = await Permission.accessLocalNetwork.request();
+        if (!mounted) return;
+        _permissionStatus = status;
+        if (!status.isGranted) return;
       }
-    }
-    if (mounted) {
-      setState(() {
-        _isSearching = false;
-      });
+      final deviceManager = await _searcher.start();
+      if (!mounted) return;
+      _timer = Timer(const Duration(seconds: 20), _searcher.stop);
+      await for (final deviceList in deviceManager.devices.stream) {
+        if (mounted) {
+          _deviceList.addAll(deviceList);
+          setState(() {});
+        }
+      }
+    } catch (_) {
+      _searchError = 'dlna.search_failed'.tr;
+    } finally {
+      _timer?.cancel();
+      _timer = null;
+      _searcher.stop();
+      if (mounted) {
+        setState(() {
+          _isSearching = false;
+        });
+      }
     }
   }
 
@@ -94,8 +114,20 @@ class _DLNAPageState extends State<DLNAPage> {
 
   Widget _buildBody(ColorScheme colorScheme) {
     if (!_isSearching && _deviceList.isEmpty) {
+      if (_permissionStatus case final status? when !status.isGranted) {
+        final permanentlyDenied = status.isPermanentlyDenied;
+        return HttpError(
+          errMsg: permanentlyDenied
+              ? 'dlna.permission_settings'.tr
+              : 'dlna.permission_required'.tr,
+          btnText: permanentlyDenied
+              ? 'common.open_settings'.tr
+              : 'common.grant_permission'.tr,
+          onReload: permanentlyDenied ? openAppSettings : _onSearch,
+        );
+      }
       return HttpError(
-        errMsg: 'dlna.no_equipment'.tr,
+        errMsg: _searchError ?? 'dlna.no_equipment'.tr,
         onReload: _onSearch,
       );
     }

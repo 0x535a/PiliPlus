@@ -1,10 +1,9 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'dart:async' show FutureOr;
 import 'dart:convert' show utf8, jsonDecode;
 import 'dart:io';
 import 'dart:typed_data' show Uint8List;
 
+import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/utils/config_archive.dart';
@@ -40,7 +39,6 @@ void exportToLocalFile({
         'piliplus_${localFileName()}_'
         '${DateFormatUtils.only0_9.format(DateTime.now())}.json',
     bytes: res,
-    allowedExtensions: const ['json'],
   );
 }
 
@@ -235,8 +233,6 @@ Future<void> _exportAllDataToArchive() async {
       '${DateFormatUtils.only0_9.format(DateTime.now())}.zip';
   if (PlatformUtils.isDesktop) {
     final path = await FilePicker.saveFile(
-      allowedExtensions: const ['zip'],
-      type: FileType.custom,
       fileName: name,
       bytes: Uint8List(0),
     );
@@ -267,8 +263,6 @@ Future<void> _exportAllDataToArchive() async {
       return;
     }
     final path = await FilePicker.saveFile(
-      allowedExtensions: const ['zip'],
-      type: FileType.custom,
       fileName: name,
       bytes: out.getBytes(),
     );

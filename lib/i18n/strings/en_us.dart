@@ -3528,4 +3528,31 @@ const Map<String, String> enUS = {
   'enum.setting.dm': 'Danmaku settings',
   'enum.setting.reply': 'Comment settings',
   'enum.setting.dynamic': 'Feed settings',
+
+  // Main integration: playback, permissions and new segment types.
+  "dlna.search_failed":
+      "Device search failed. Check your network and try again.",
+  "dlna.permission_settings": "Local network access is denied. Allow nearby devices in system settings, then return and search again.",
+  "dlna.permission_required":
+      "Local network access is required to find casting devices.",
+  "common.open_settings": "Open settings",
+  "common.grant_permission": "Grant permission",
+  "reply.send_failed": "Failed to post comment: @error",
+  "subscription.subscribed_successfully": "Subscribed",
+  "video.uploader_name": "Uploader: @name",
+  "player.cdn_changed": "Switched to @desc. Reloading video…",
+  "player.rotate_left": "Rotate left",
+  "player.rotate_right": "Rotate right",
+  "player.unpin_window": "Unpin window",
+  "player.disable_danmaku": "Hide danmaku",
+  "player.enable_danmaku": "Show danmaku",
+  "webview.load_failed": "Failed to load page",
+  "webview.clear_data_failed": "Could not clear all website data",
+  "enum.sb_segment.jumpscare.title": "Jumpscare",
+  "enum.sb_segment.jumpscare.short": "Scare",
+  "enum.sb_segment.jumpscare.desc": "Sudden loud sounds, startling close-ups, horror sound effects, and unexpected scares.",
+  "player.segment_start": "Start",
+  "player.segment_end": "End",
+  'login.captcha_load_failed': 'Failed to load verification',
+  'player.pin_window': 'Always on top',
 };

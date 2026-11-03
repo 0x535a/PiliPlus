@@ -1,6 +1,7 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
+import 'package:get/get.dart';
 import 'package:PiliPlus/http/api.dart';
+import 'package:PiliPlus/http/browser_ua.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/search/search_type.dart';
@@ -12,7 +13,6 @@ import 'package:PiliPlus/models_new/pgc/pgc_info_model/result.dart';
 import 'package:PiliPlus/models_new/search/search_rcmd/data.dart';
 import 'package:PiliPlus/models_new/search/search_trending/data.dart';
 import 'package:PiliPlus/utils/extension/iterable_ext.dart';
-import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:PiliPlus/utils/wbi_sign.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -88,6 +88,7 @@ abstract final class SearchHttp {
           'origin': 'https://search.bilibili.com',
           'referer':
               'https://search.bilibili.com/${searchType.name}?keyword=${Uri.encodeFull(keyword)}',
+          'user-agent': BrowserUa.pc,
         },
       ),
     );
@@ -97,7 +98,7 @@ abstract final class SearchHttp {
         final Map<String, dynamic> dataData = resData['data'];
         final vVoucher = dataData['v_voucher'];
         if (vVoucher != null) {
-          RequestUtils.validate(vVoucher, onSuccess);
+          // RequestUtils.validate(vVoucher, onSuccess);
           return Error('http.search_risk'.tr);
         }
         try {
@@ -134,8 +135,8 @@ abstract final class SearchHttp {
   }) async {
     final res = await Request().get(
       Api.ab2c,
-      options: account == null ? null : Options(extra: {'account': account}),
       queryParameters: {'aid': ?aid, 'bvid': ?bvid},
+      options: Options(extra: account == null ? null : {'account': account}),
     );
     if (res.data['code'] == 0) {
       if (res.data['data'] case List list) {
@@ -159,10 +160,7 @@ abstract final class SearchHttp {
   }) async {
     final res = await Request().get(
       Api.pgcInfo,
-      queryParameters: {
-        'season_id': ?seasonId,
-        'ep_id': ?epId,
-      },
+      queryParameters: {'season_id': ?seasonId, 'ep_id': ?epId},
     );
     if (res.data['code'] == 0) {
       return Success(PgcInfoModel.fromJson(res.data['result']));
@@ -177,10 +175,7 @@ abstract final class SearchHttp {
   }) async {
     final res = await Request().get(
       Api.pugvInfo,
-      queryParameters: {
-        'season_id': ?seasonId,
-        'ep_id': ?epId,
-      },
+      queryParameters: {'season_id': ?seasonId, 'ep_id': ?epId},
     );
     if (res.data['code'] == 0) {
       return Success(PgcInfoModel.fromJson(res.data['data']));
@@ -209,9 +204,7 @@ abstract final class SearchHttp {
   }) async {
     final res = await Request().get(
       Api.searchTrending,
-      queryParameters: {
-        'limit': limit,
-      },
+      queryParameters: {'limit': limit},
     );
     if (res.data['code'] == 0) {
       return Success(

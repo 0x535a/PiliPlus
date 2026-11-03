@@ -158,10 +158,7 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
           : DecoratedBox(
               decoration: BoxDecoration(
                 border: Border(
-                  left: BorderSide(
-                    width: 2,
-                    color: theme.colorScheme.primary,
-                  ),
+                  left: BorderSide(width: 2, color: theme.colorScheme.primary),
                 ),
               ),
               child: _buildEditPlaceHolder(),
@@ -185,9 +182,7 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
               width: 40,
               height: 40,
               src: _pic,
-              borderRadius: const BorderRadius.all(
-                Radius.circular(6),
-              ),
+              borderRadius: const BorderRadius.all(Radius.circular(6)),
             ),
             const SizedBox(width: 10),
           ],
@@ -204,11 +199,7 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
                       fontSize: 13,
                     ),
                   ),
-                Text(
-                  _text,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Text(_text, maxLines: 2, overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
@@ -240,27 +231,24 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
     ),
   );
 
-  Widget _buildEditWidget() => Obx(
-    () => RichTextField(
-      key: key,
-      controller: editController,
-      minLines: 4,
-      maxLines: null,
-      autofocus: false,
-      focusNode: focusNode,
-      onSubmitted: onSubmitted,
-      readOnly: readOnly.value,
-      decoration: InputDecoration(
-        hintText: 'dyn.input_hint'.tr,
-        hintStyle: TextStyle(color: theme.colorScheme.outline),
-        border: const OutlineInputBorder(
-          borderSide: BorderSide.none,
-          gapPadding: 0,
-        ),
-        contentPadding: EdgeInsets.zero,
+  Widget _buildEditWidget() => RichTextField(
+    key: key,
+    controller: editController,
+    minLines: 4,
+    maxLines: null,
+    autofocus: false,
+    focusNode: focusNode,
+    onSubmitted: onSubmitted,
+    decoration: InputDecoration(
+      hintText: 'dyn.input_hint'.tr,
+      hintStyle: TextStyle(color: theme.colorScheme.outline),
+      border: const OutlineInputBorder(
+        borderSide: BorderSide.none,
+        gapPadding: 0,
       ),
-      // inputFormatters: [LengthLimitingTextInputFormatter(1000)],
+      contentPadding: EdgeInsets.zero,
     ),
+    // inputFormatters: [LengthLimitingTextInputFormatter(1000)],
   );
 
   Widget _buildAppBar() => !_expanded
@@ -270,7 +258,7 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
             Text(
               widget.rid != null
                   ? 'dyn.share_to_dynamic'.tr
-                  : 'dynamics_repost.forward_news'.tr,
+                  : 'dyn.repost_dynamic'.tr,
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const Spacer(),
@@ -284,9 +272,7 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
                 visualDensity: VisualDensity.compact,
               ),
               child: Text(
-                widget.rid != null
-                    ? 'dynamics_repost.publish_immediately'.tr
-                    : 'dynamics_repost.forward_now'.tr,
+                widget.rid != null ? 'dyn.publish_now'.tr : 'dyn.repost_now'.tr,
               ),
             ),
             const SizedBox(width: 16),
@@ -324,7 +310,7 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
                 child: Text(
                   widget.rid != null
                       ? 'dyn.share_to_dynamic'.tr
-                      : 'dynamics_repost.forward_news'.tr,
+                      : 'dyn.repost_dynamic'.tr,
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -346,7 +332,7 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
                   child: Text(
                     widget.rid != null
                         ? 'common.publish'.tr
-                        : 'common.forward'.tr,
+                        : 'common.repost'.tr,
                   ),
                 ),
               ),
@@ -403,10 +389,7 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
 
   List<Widget> _buildDismiss() => [
     const SizedBox(height: 10),
-    Divider(
-      height: 1,
-      color: theme.colorScheme.outline.withValues(alpha: 0.1),
-    ),
+    Divider(height: 1, color: theme.colorScheme.outline.withValues(alpha: 0.1)),
     ListTile(
       dense: true,
       onTap: Get.back,
@@ -433,29 +416,23 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
           "biz_id": item.modules.moduleAuthor!.mid.toString(),
         },
         {"raw_text": ":", "type": 1, "biz_id": ""},
-        ...item.modules.moduleDynamic!.desc!.richTextNodes!.map(
-          (e) {
-            int type;
-            String bizId;
-            switch (e.type) {
-              case 'RICH_TEXT_NODE_TYPE_EMOJI':
-                type = 9;
-                bizId = '';
-              case 'RICH_TEXT_NODE_TYPE_AT':
-                type = 2;
-                bizId = e.rid ?? '';
-              case 'RICH_TEXT_NODE_TYPE_TEXT':
-              default:
-                type = 1;
-                bizId = '';
-            }
-            return {
-              "raw_text": e.origText,
-              "type": type,
-              "biz_id": bizId,
-            };
-          },
-        ),
+        ...item.modules.moduleDynamic!.desc!.richTextNodes!.map((e) {
+          int type;
+          String bizId;
+          switch (e.type) {
+            case 'RICH_TEXT_NODE_TYPE_EMOJI':
+              type = 9;
+              bizId = '';
+            case 'RICH_TEXT_NODE_TYPE_AT':
+              type = 2;
+              bizId = e.rid ?? '';
+            case 'RICH_TEXT_NODE_TYPE_TEXT':
+            default:
+              type = 1;
+              bizId = '';
+          }
+          return {"raw_text": e.origText, "type": type, "biz_id": bizId};
+        }),
       ];
     } catch (_) {
       return null;
@@ -481,9 +458,7 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
       atNameToMid: atNameToMid,
     );
     if (res is! Success) {
-      SmartDialog.showToast(
-        'dynamic.comment_failed'.trParams({'error': (res).toString()}),
-      );
+      SmartDialog.showToast('reply.send_failed'.trParams({'error': '$res'}));
     }
   }
 
@@ -511,14 +486,11 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
     if (res case Success(:final response)) {
       hasPub = true;
       Get.back();
-      SmartDialog.showToast('dynamics_repost.forwarded_successfully'.tr);
+      SmartDialog.showToast('dyn.repost_success'.tr);
       widget.onSuccess?.call();
       final id = response?['dyn_id'];
       RequestUtils.insertCreatedDyn(id);
-      RequestUtils.checkCreatedDyn(
-        id: id,
-        dynText: editController.rawText,
-      );
+      RequestUtils.checkCreatedDyn(id: id, dynText: editController.rawText);
     } else {
       res.toast();
     }

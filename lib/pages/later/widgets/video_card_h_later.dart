@@ -93,10 +93,7 @@ class VideoCardHLater extends StatelessWidget {
 
   Widget content(BuildContext context, ThemeData theme) {
     final isPgc = videoItem.isPgc == true && videoItem.bangumi != null;
-    Widget stat = StatWidget(
-      type: StatType.play,
-      value: videoItem.stat?.view,
-    );
+    Widget stat = StatWidget(type: StatType.play, value: videoItem.stat?.view);
     return Expanded(
       child: Stack(
         clipBehavior: Clip.none,
@@ -169,8 +166,8 @@ class VideoCardHLater extends StatelessWidget {
             right: 0,
             bottom: -8,
             child: iconButton(
-              tooltip: 'later.remove'.tr,
-              onPressed: () => ctr.toViewDel(context, index, videoItem.aid),
+              tooltip: 'dyn.remove'.tr,
+              onPressed: () => ctr.toViewDel(context, index, videoItem.aid!),
               icon: const Icon(Icons.clear),
               iconColor: theme.colorScheme.outline,
             ),
@@ -199,11 +196,7 @@ Future<void> onPushLater(
   }
   try {
     final cid =
-        item.cid ??
-        await SearchHttp.ab2c(
-          aid: item.aid,
-          bvid: item.bvid,
-        );
+        item.cid ?? await SearchHttp.ab2c(aid: item.aid, bvid: item.bvid);
     if (cid != null) {
       if (onViewLater != null) {
         onViewLater(cid);

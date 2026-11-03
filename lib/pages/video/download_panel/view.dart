@@ -17,7 +17,6 @@ import 'package:PiliPlus/pages/video/controller.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/controller.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/widgets/page.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
-import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
@@ -26,7 +25,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, kReleaseMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
@@ -131,10 +130,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                     },
                     itemBuilder: (context) => VideoQuality.values
                         .map(
-                          (e) => PopupMenuItem(
-                            value: e,
-                            child: Text(e.desc),
-                          ),
+                          (e) => PopupMenuItem(value: e, child: Text(e.desc)),
                         )
                         .toList(),
                     child: _buildPopupMenuChild(_quality.desc),
@@ -150,10 +146,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                     },
                     itemBuilder: (context) => AudioQuality.values
                         .map(
-                          (e) => PopupMenuItem(
-                            value: e,
-                            child: Text(e.desc),
-                          ),
+                          (e) => PopupMenuItem(value: e, child: Text(e.desc)),
                         )
                         .toList(),
                     child: _buildPopupMenuChild(_audioQuality.desc),
@@ -184,11 +177,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
           else if (kDebugMode)
             Padding(
               padding: const .only(right: 16),
-              child: Icon(
-                Icons.wifi,
-                size: 20,
-                color: colorScheme.primary,
-              ),
+              child: Icon(Icons.wifi, size: 20, color: colorScheme.primary),
             ),
         ],
       ),
@@ -250,14 +239,13 @@ class _DownloadPanelState extends State<DownloadPanel> {
                             horizontal: 12,
                             vertical: 5,
                           ),
-                          child: PagesPanel(
-                            list: episode.pages,
+                          child: PagePanel(
+                            parts: episode.pages,
                             cover: episode.arc?.pic,
-                            heroTag: widget.heroTag,
                             ugcIntroController: widget.ugcIntroController!,
                             bvid: episode.bvid ?? IdUtils.av2bv(episode.aid!),
                             cidSet: cidSet,
-                            onDownload: (Part part) => _onDownload(
+                            onDownload: (part) => _onDownload(
                               index: index,
                               episode: part,
                               parent: episode,
@@ -277,7 +265,6 @@ class _DownloadPanelState extends State<DownloadPanel> {
     );
   }
 
-  late final int? vipStatus = Pref.userInfoCache?.vipStatus;
   @pragma('vm:notify-debugger-on-exception')
   bool _onDownload({
     required int index,
@@ -300,17 +287,6 @@ class _DownloadPanelState extends State<DownloadPanel> {
       return false;
     }
 
-    if (kReleaseMode &&
-        episode.badge == 'common.member'.tr &&
-        Accounts.mainEqVideo) {
-      if (vipStatus != 1) {
-        if (!isDownloadAll) {
-          SmartDialog.showToast('video.need_vip'.tr);
-        }
-        return false;
-      }
-    }
-
     if (episode is ugc.EpisodeItem) {
       final pages = episode.pages!;
       if (pages.length > 1) {
@@ -319,11 +295,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
         }
         if (isDownloadAll) {
           for (int i = 0; i < pages.length; i++) {
-            _onDownload(
-              index: i,
-              episode: pages[i],
-              parent: episode,
-            );
+            _onDownload(index: i, episode: pages[i], parent: episode);
           }
           return true;
         }
@@ -478,7 +450,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                               ),
                             if (isCharging == true)
                               PBadge(
-                                text: 'video.exclusive'.tr,
+                                text: 'common.exclusive_for_charging'.tr,
                                 top: 6,
                                 right: 6,
                                 type: PBadgeType.error,
@@ -488,12 +460,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                                 text: episode.badge,
                                 top: 6,
                                 right: 6,
-                                type: episode.badge == 'common.preview'.tr
-                                    ? PBadgeType.gray
-                                    : (episode.badge ==
-                                              'common.limited_exemption'.tr
-                                          ? PBadgeType.free
-                                          : PBadgeType.primary),
+                                type: episode.badgeType,
                               ),
                           ],
                         )
@@ -613,38 +580,27 @@ class _DownloadPanelState extends State<DownloadPanel> {
           ),
           SizedBox(
             height: 20,
-            child: VerticalDivider(
-              width: 1,
-              color: dividerColor,
-            ),
+            child: VerticalDivider(width: 1, color: dividerColor),
           ),
           _buildBottomBtn(
             text: 'video.view_cache'.tr,
-            onTap: () => Navigator.of(context).push(
-              GetPageRoute(page: () => const DownloadPage()),
-            ),
+            onTap: () =>
+                Navigator.of(context)
+                    .push(GetPageRoute(page: () => const DownloadPage())),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildBottomBtn({
-    required String text,
-    required VoidCallback onTap,
-  }) {
+  Widget _buildBottomBtn({required String text, required VoidCallback onTap}) {
     return Expanded(
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
           height: 40,
           width: double.infinity,
-          child: Center(
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
-            ),
-          ),
+          child: Center(child: Text(text, textAlign: TextAlign.center)),
         ),
       ),
     );

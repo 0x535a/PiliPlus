@@ -34,46 +34,48 @@ class _ViewPointsPageState extends State<ViewPointsPage>
   int currentIndex = -1;
 
   @override
-  Widget buildPage(ThemeData theme) {
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        primary: false,
-        automaticallyImplyLeading: false,
-        titleSpacing: 16,
-        title: Text('player.view_points'.tr),
-        toolbarHeight: 45,
-        actions: [
-          Text(
-            'video.segmented_progress_bar'.tr,
-            style: TextStyle(fontSize: 16),
-          ),
-          Obx(
-            () => Transform.scale(
-              alignment: Alignment.centerLeft,
-              scale: 0.8,
-              child: Switch(
-                value: videoDetailController.showVP.value,
-                onChanged: videoDetailController.showVP.call,
-              ),
+  Widget buildPage() {
+    return SimpleScaffold(
+      appBar: Container(
+        height: 45,
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: theme.colorScheme.outline.withValues(alpha: 0.1),
             ),
           ),
-          iconButton(
-            context: context,
-            size: 30,
-            icon: const Icon(Icons.clear),
-            tooltip: 'common.close'.tr,
-            onPressed: Get.back,
-          ),
-          const SizedBox(width: 16),
-        ],
-        shape: Border(
-          bottom: BorderSide(
-            color: theme.colorScheme.outline.withValues(alpha: 0.1),
-          ),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                'player.view_points'.tr,
+                style: TextStyle(fontSize: 16),
+              ),
+            ),
+            Obx(
+              () => Transform.scale(
+                alignment: Alignment.centerLeft,
+                scale: 0.8,
+                child: Switch(
+                  value: videoDetailController.showVP.value,
+                  onChanged: videoDetailController.showVP.call,
+                ),
+              ),
+            ),
+            iconButton(
+              context: context,
+              size: 30,
+              icon: const Icon(Icons.clear),
+              tooltip: 'common.close'.tr,
+              onPressed: Get.back,
+            ),
+            const SizedBox(width: 16),
+          ],
         ),
       ),
-      body: enableSlide ? slideList(theme) : buildList(theme),
+      body: enableSlide ? slideList() : buildList(),
     );
   }
 
@@ -87,7 +89,7 @@ class _ViewPointsPageState extends State<ViewPointsPage>
   }
 
   @override
-  Widget buildList(ThemeData theme) {
+  Widget buildList() {
     return ListView.builder(
       key: _key,
       physics: const AlwaysScrollableScrollPhysics(),
@@ -134,11 +136,7 @@ class _ViewPointsPageState extends State<ViewPointsPage>
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              NetworkImgLayer(
-                src: segment.url,
-                width: 160,
-                height: 100,
-              ),
+              NetworkImgLayer(src: segment.url, width: 160, height: 100),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

@@ -88,9 +88,8 @@ abstract final class PageUtils {
     }
 
     if (userList.isEmpty && context.mounted) {
-      final UserModel? userModel = await Navigator.of(context).push(
-        GetPageRoute(page: () => const ContactPage()),
-      );
+      final UserModel? userModel = await Navigator.of(context)
+          .push(GetPageRoute(page: () => const ContactPage()));
       if (userModel != null) {
         userList.add(userModel);
       }
@@ -99,10 +98,7 @@ abstract final class PageUtils {
     if (context.mounted) {
       showModalBottomSheet(
         context: context,
-        builder: (context) => SharePanel(
-          content: content,
-          userList: userList,
-        ),
+        builder: (context) => SharePanel(content: content, userList: userList),
         useSafeArea: true,
         enableDrag: false,
         isScrollControlled: true,
@@ -130,14 +126,8 @@ abstract final class PageUtils {
       if (response.basic?.commentType == 12) {
         toDupNamed(
           '/articlePage',
-          parameters: {
-            'id': id!,
-            'type': 'opus',
-          },
-          arguments: {
-            rootRpIdKey: ?rootRpId,
-            secondRpIdKey: ?secondRpId,
-          },
+          parameters: {'id': id!, 'type': 'opus'},
+          arguments: {rootRpIdKey: ?rootRpId, secondRpIdKey: ?secondRpId},
           off: off,
         );
       } else {
@@ -180,10 +170,7 @@ abstract final class PageUtils {
           snapSizes: [maxChildSize],
           initialChildSize: maxChildSize,
           builder: (BuildContext context, ScrollController scrollController) {
-            return FavPanel(
-              ctr: ctr,
-              scrollController: scrollController,
-            );
+            return FavPanel(ctr: ctr, scrollController: scrollController);
           },
         );
       },
@@ -255,10 +242,7 @@ abstract final class PageUtils {
         }
         toDupNamed(
           '/dynamicDetail',
-          arguments: {
-            'item': item,
-            if (viewComment) 'viewComment': true,
-          },
+          arguments: {'item': item, if (viewComment) 'viewComment': true},
         );
       }
     }
@@ -330,7 +314,7 @@ abstract final class PageUtils {
         break;
 
       case 'DYNAMIC_TYPE_PGC':
-        // if (kDebugMode) debugPrint('番剧');
+        // if (kDebugMode) debugPrint('enum.rank.anime'.tr);
         SmartDialog.showToast('scheme.unsupported_type'.tr);
         break;
 
@@ -425,10 +409,7 @@ abstract final class PageUtils {
     }
   }
 
-  static void inAppWebview(
-    String url, {
-    bool off = false,
-  }) {
+  static void inAppWebview(String url, {bool off = false}) {
     if (Pref.openInBrowser) {
       launchURL(url);
     } else {
@@ -515,10 +496,7 @@ abstract final class PageUtils {
     );
   }
 
-  static void toLiveRoom(
-    int? roomId, {
-    bool off = false,
-  }) {
+  static void toLiveRoom(int? roomId, {bool off = false}) {
     if (roomId == null) {
       return;
     }
@@ -584,7 +562,7 @@ abstract final class PageUtils {
       if (isPgc) {
         viewPgc(
           seasonId: isSeason ? id : null,
-          epId: isSeason ? null : id,
+          epId: isSeason ? null : .parse(id),
           progress: progress,
           off: off,
           viewLater: viewLater,
@@ -592,7 +570,7 @@ abstract final class PageUtils {
       } else {
         viewPugv(
           seasonId: isSeason ? id : null,
-          epId: isSeason ? null : id,
+          epId: isSeason ? null : .parse(id),
           aid: aid,
           progress: progress,
           off: off,
@@ -621,8 +599,8 @@ abstract final class PageUtils {
   }
 
   static Future<void> viewPgc({
-    dynamic seasonId,
-    dynamic epId,
+    Object? seasonId,
+    int? epId,
     int? progress, // milliseconds
     bool off = false,
     bool viewLater = false,
@@ -632,88 +610,30 @@ abstract final class PageUtils {
       final res = await SearchHttp.pgcInfo(seasonId: seasonId, epId: epId);
       SmartDialog.dismiss();
       if (res case Success(:final response)) {
-        final episodes = response.episodes;
-        final hasEpisode = episodes != null && episodes.isNotEmpty;
+        final (EpisodeItem? episode, int? sectionIndex) = response.findEpisode(
+          epId,
+        );
 
-        EpisodeItem? episode;
-
-        void viewSection(EpisodeItem episode) {
+        if (episode != null) {
           toVideoPage(
-            videoType: VideoType.ugc,
+            videoType: .pgc,
             bvid: episode.bvid!,
             cid: episode.cid!,
-            seasonId: response.seasonId,
-            epId: episode.epId,
+            seasonId: response.seasonId!,
+            epId: episode.epId!,
             cover: episode.cover,
             title: episode.title,
             progress: progress,
             extraArguments: {
-              'pgcApi': true,
               'pgcItem': response,
               if (viewLater) 'viewLater': true,
+              'sectionIndex': ?sectionIndex,
             },
             off: off,
           );
-        }
-
-        if (epId != null) {
-          epId = epId.toString();
-          if (hasEpisode) {
-            episode = episodes.firstWhereOrNull(
-              (item) => item.epId.toString() == epId,
-            );
-          }
-
-          // find section
-          if (episode == null) {
-            final sections = response.section;
-            if (sections != null && sections.isNotEmpty) {
-              for (final section in sections) {
-                final episodes = section.episodes;
-                if (episodes != null && episodes.isNotEmpty) {
-                  for (final episode in episodes) {
-                    if (episode.epId.toString() == epId) {
-                      // view as ugc
-                      viewSection(episode);
-                      return;
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-
-        if (hasEpisode) {
-          episode ??= findEpisode(
-            episodes,
-            epId: response.userStatus?.progress?.lastEpId,
-          );
-          toVideoPage(
-            videoType: VideoType.pgc,
-            bvid: episode.bvid!,
-            cid: episode.cid!,
-            seasonId: response.seasonId,
-            epId: episode.epId,
-            pgcType: response.type,
-            cover: episode.cover,
-            progress: progress,
-            extraArguments: {
-              'pgcItem': response,
-              if (viewLater) 'viewLater': true,
-            },
-            off: off,
-          );
-          return;
         } else {
-          episode ??= response.section?.firstOrNull?.episodes?.firstOrNull;
-          if (episode != null) {
-            viewSection(episode);
-            return;
-          }
+          SmartDialog.showToast('video.no_episodes'.tr);
         }
-
-        SmartDialog.showToast('scheme.load_failed'.tr);
       } else {
         res.toast();
       }
@@ -725,8 +645,8 @@ abstract final class PageUtils {
   }
 
   static Future<void> viewPugv({
-    dynamic seasonId,
-    dynamic epId,
+    Object? seasonId,
+    int? epId,
     int? aid,
     int? progress, // milliseconds
     bool off = false,
@@ -742,18 +662,20 @@ abstract final class PageUtils {
           EpisodeItem? episode;
           if (aid != null) {
             episode = episodes.firstWhereOrNull((e) => e.aid == aid);
+          } else {
+            epId ??= response.userStatus?.progress?.lastEpId;
+            if (epId != null) {
+              episode = episodes.firstWhereOrNull((e) => e.id == epId);
+            }
           }
-          episode ??= findEpisode(
-            episodes,
-            epId: epId ?? response.userStatus?.progress?.lastEpId,
-            isPgc: false,
-          );
+          episode ??= episodes.first;
+
           toVideoPage(
-            videoType: VideoType.pugv,
+            videoType: .pugv,
             aid: episode.aid!,
             cid: episode.cid!,
-            seasonId: response.seasonId,
-            epId: episode.id,
+            seasonId: response.seasonId!,
+            epId: episode.id!,
             cover: episode.cover,
             progress: progress,
             extraArguments: {

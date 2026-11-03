@@ -70,7 +70,7 @@ class PostPanel extends CommonSlidePage {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '${isFirst ? '开始' : '结束'}: $value',
+              '${isFirst ? 'player.segment_start'.tr : 'player.segment_end'.tr}: $value',
             ),
             iconButton(
               context: context,
@@ -135,7 +135,7 @@ class PostPanel extends CommonSlidePage {
                     builder: (context) => AlertDialog(
                       content: textField,
                       title: Text(
-                        '${isFirst ? '开始' : '结束'}: ',
+                        '${isFirst ? 'player.segment_start'.tr : 'player.segment_end'.tr}: ',
                         style: const TextStyle(fontSize: 16),
                       ),
                       contentPadding: const .fromLTRB(24, 6, 24, 16),
@@ -171,7 +171,9 @@ class PostPanel extends CommonSlidePage {
                               spacing: 10,
                               mainAxisSize: .min,
                               children: [
-                                Text('${isFirst ? '开始' : '结束'}: '),
+                                Text(
+                                  '${isFirst ? 'player.segment_start'.tr : 'player.segment_end'.tr}: ',
+                                ),
                                 Expanded(child: textField),
                                 iconButton(
                                   size: 34,
@@ -254,7 +256,7 @@ class _PostPanelState extends State<PostPanel>
   late double bottom;
 
   @override
-  Widget buildPage(ThemeData theme) {
+  Widget buildPage() {
     return SimpleScaffold(
       appBar: SizedBox(
         height: 45,
@@ -276,10 +278,7 @@ class _PostPanelState extends State<PostPanel>
                   list.insert(
                     0,
                     PostSegmentModel(
-                      segment: Pair(
-                        first: 0,
-                        second: currentPos(),
-                      ),
+                      segment: Pair(first: 0, second: currentPos()),
                       category: SegmentType.sponsor,
                       actionType: ActionType.skip,
                     ),
@@ -300,7 +299,7 @@ class _PostPanelState extends State<PostPanel>
           ],
         ),
       ),
-      body: enableSlide ? slideList(theme) : buildList(theme),
+      body: enableSlide ? slideList() : buildList(),
       fab: list.isEmpty
           ? null
           : Padding(
@@ -346,7 +345,7 @@ class _PostPanelState extends State<PostPanel>
   }
 
   @override
-  Widget buildList(ThemeData theme) {
+  Widget buildList() {
     if (list.isEmpty) {
       return scrollableError;
     }
@@ -356,7 +355,7 @@ class _PostPanelState extends State<PostPanel>
       padding: EdgeInsets.only(bottom: 88 + bottom),
       itemCount: list.length,
       itemBuilder: (context, index) {
-        return _buildItem(theme, index, list[index]);
+        return _buildItem(index, list[index]);
       },
     );
   }
@@ -385,16 +384,13 @@ class _PostPanelState extends State<PostPanel>
     }
   }
 
-  Widget _buildItem(ThemeData theme, int index, PostSegmentModel item) {
+  Widget _buildItem(int index, PostSegmentModel item) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Container(
           width: double.infinity,
-          margin: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 5,
-          ),
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: theme.colorScheme.onInverseSurface,

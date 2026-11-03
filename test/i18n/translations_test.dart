@@ -5,6 +5,8 @@ import 'package:PiliPlus/i18n/strings/en_us.dart';
 import 'package:PiliPlus/i18n/strings/ja_jp.dart';
 import 'package:PiliPlus/i18n/strings/zh_cn.dart';
 import 'package:PiliPlus/models/common/mine_tab_type.dart';
+import 'package:PiliPlus/models/common/sponsor_block/segment_type.dart';
+import 'package:PiliPlus/pages/common/dyn/common_dyn_page.dart';
 import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +56,20 @@ void main() {
       Get.locale = locale;
       final messages = I18n().keys[locale.toString()]!;
       expect(quality.desc, messages['enum.video_quality.super8k']);
+      expect(DynType.repost.label, messages['common.repost']);
+      expect(DynType.reply.label, messages['dyn.tab_reply']);
+      expect(
+        SegmentType.jumpscare.title,
+        messages['enum.sb_segment.jumpscare.title'],
+      );
+      expect(
+        SegmentType.jumpscare.shortTitle,
+        messages['enum.sb_segment.jumpscare.short'],
+      );
+      expect(
+        SegmentType.jumpscare.description,
+        messages['enum.sb_segment.jumpscare.desc'],
+      );
       expect(
         'setting.style.column_widths'.trParams({
           'var0': '100',

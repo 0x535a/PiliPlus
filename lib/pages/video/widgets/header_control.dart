@@ -146,30 +146,22 @@ mixin TimeBatteryMixin<T extends StatefulWidget> on State<T> {
     if (_showCurrTime) {
       return [
         if (_showBatteryLevel) ...[
-          Obx(
-            () {
-              final batteryLevel = _batteryLevel.value;
-              if (batteryLevel == null) {
-                return const SizedBox.shrink();
-              }
-              return Text(
-                '$batteryLevel%',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                ),
-              );
-            },
-          ),
+          Obx(() {
+            final batteryLevel = _batteryLevel.value;
+            if (batteryLevel == null) {
+              return const SizedBox.shrink();
+            }
+            return Text(
+              '$batteryLevel%',
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+            );
+          }),
           const SizedBox(width: 10),
         ],
         Obx(
           () => Text(
             now.value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-            ),
+            style: const TextStyle(color: Colors.white, fontSize: 13),
           ),
         ),
       ];
@@ -214,9 +206,7 @@ class HeaderControl extends StatefulWidget {
         extra.like--;
       }
       SmartDialog.showToast(
-        'video.liked_successfully'.trParams({
-          'var0': (isLike ? '' : 'common.cancel'.tr).toString(),
-        }),
+        isLike ? 'request.like_success'.tr : 'request.cancel_like'.tr,
       );
       return true;
     } else {
@@ -236,10 +226,7 @@ class HeaderControl extends StatefulWidget {
   }
 
   static Future<bool> deleteDanmaku(int id, int cid) async {
-    final res = await DanmakuHttp.danmakuRecall(
-      cid: cid,
-      id: id,
-    );
+    final res = await DanmakuHttp.danmakuRecall(cid: cid, id: id);
     if (res.isSuccess) {
       SmartDialog.showToast('dyn.delete_success'.tr);
       return true;
@@ -369,469 +356,436 @@ class HeaderControlState extends State<HeaderControl>
 
   /// 设置面板
   void showSettingSheet() {
-    showBottomSheet(
-      (context, setState) {
-        final theme = Theme.of(context);
+    showBottomSheet((context, setState) {
+      final theme = Theme.of(context);
 
-        return Padding(
-          padding: const EdgeInsets.all(12),
-          child: Material(
-            clipBehavior: Clip.hardEdge,
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-            child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              children: [
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: Material(
+          clipBehavior: Clip.hardEdge,
+          color: theme.colorScheme.surface,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          child: ListView(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            children: [
+              ListTile(
+                dense: true,
+                onTap: () {
+                  Get.back();
+                  introController.viewLater();
+                },
+                leading: const Icon(Icons.watch_later_outlined, size: 20),
+                title: Text('video.add_to_watchlater'.tr, style: titleStyle),
+              ),
+              if (videoDetailCtr.epId == null)
                 ListTile(
                   dense: true,
                   onTap: () {
                     Get.back();
-                    introController.viewLater();
+                    videoDetailCtr.showNoteList(context);
                   },
-                  leading: const Icon(Icons.watch_later_outlined, size: 20),
-                  title: Text('video.add_to_watchlater'.tr, style: titleStyle),
+                  leading: const Icon(Icons.note_alt_outlined, size: 20),
+                  title: Text('video.note'.tr, style: titleStyle),
                 ),
-                if (videoDetailCtr.epId == null)
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.showNoteList(context);
-                    },
-                    leading: const Icon(Icons.note_alt_outlined, size: 20),
-                    title: Text('video.note'.tr, style: titleStyle),
-                  ),
-                if (!isFileSource)
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.onDownload(this.context);
-                    },
-                    leading: const Icon(
-                      MdiIcons.folderDownloadOutline,
-                      size: 20,
-                    ),
-                    title: Text('video.downloaded'.tr, style: titleStyle),
-                  ),
-                if (widget.videoDetailCtr.cover.value.isNotEmpty)
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      ImageUtils.downloadImg([
-                        widget.videoDetailCtr.cover.value,
-                      ]);
-                    },
-                    leading: const Icon(Icons.image_outlined, size: 20),
-                    title: Text('video.save_cover'.tr, style: titleStyle),
-                  ),
+              if (!isFileSource)
                 ListTile(
                   dense: true,
                   onTap: () {
                     Get.back();
-                    shutdownTimerService.showScheduleExitDialog(
-                      this.context,
-                      isFullScreen: isFullScreen,
-                    );
+                    videoDetailCtr.onDownload(this.context);
                   },
-                  leading: const Icon(Icons.hourglass_top_outlined, size: 20),
-                  title: Text('shutdown.title'.tr, style: titleStyle),
-                  subtitle: shutdownTimerService.isActive
-                      ? ShutdownPanel(
-                          buildCountdownText: (text) => Text(
-                            text == null
-                                ? 'dyn.vote_ended'.tr
-                                : 'player.remaining'.trParams({
-                                    'var0': (text).toString(),
-                                  }),
-                          ),
-                          builder: (
-                            context,
+                  leading: const Icon(MdiIcons.folderDownloadOutline, size: 20),
+                  title: Text('video.downloaded'.tr, style: titleStyle),
+                ),
+              if (widget.videoDetailCtr.cover.value.isNotEmpty)
+                ListTile(
+                  dense: true,
+                  onTap: () {
+                    Get.back();
+                    ImageUtils.downloadImg([widget.videoDetailCtr.cover.value]);
+                  },
+                  leading: const Icon(Icons.image_outlined, size: 20),
+                  title: Text('video.save_cover'.tr, style: titleStyle),
+                ),
+              ListTile(
+                dense: true,
+                onTap: () {
+                  Get.back();
+                  shutdownTimerService.showScheduleExitDialog(
+                    this.context,
+                    isFullScreen: isFullScreen,
+                  );
+                },
+                leading: const Icon(Icons.hourglass_top_outlined, size: 20),
+                title: Text('shutdown.title'.tr, style: titleStyle),
+                subtitle: shutdownTimerService.isActive
+                    ? ShutdownPanel(
+                        buildCountdownText: (text) => Text(
+                          text == null
+                              ? 'dyn.vote_ended'.tr
+                              : 'player.remaining'.trParams({'var0': text}),
+                        ),
+                        builder: (context, countdown, onCountdown, setState) =>
                             countdown,
-                            onCountdown,
-                            setState,
-                          ) => countdown,
-                        )
-                      : null,
-                ),
-                if (!isFileSource) ...[
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.editPlayUrl();
-                    },
-                    leading: const Icon(
-                      Icons.link,
-                      size: 20,
-                    ),
-                    title: Text('video.play_url'.tr, style: titleStyle),
-                  ),
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.queryVideoUrl(fromReset: true);
-                    },
-                    leading: const Icon(Icons.refresh_outlined, size: 20),
-                    title: Text('player.reload_video'.tr, style: titleStyle),
-                  ),
-                ],
-                PopupListTile<SuperResolutionType>(
+                      )
+                    : null,
+              ),
+              if (!isFileSource) ...[
+                ListTile(
                   dense: true,
-                  leading: const Icon(
-                    Icons.stay_current_landscape_outlined,
-                    size: 20,
-                  ),
-                  title: Text('player.super_resolution'.tr, style: titleStyle),
-                  titleStyle: theme.textTheme.bodyLarge,
-                  value: () {
-                    final value = plPlayerController.superResolutionType.value;
-                    return (value, value.label);
+                  onTap: () {
+                    Get.back();
+                    videoDetailCtr.editPlayUrl();
                   },
-                  itemBuilder: (_) => enumItemBuilder(
-                    SuperResolutionType.values,
-                  ),
-                  onSelected: (value, setState) {
-                    plPlayerController.setShader(value);
-                    setState();
-                  },
-                  descPosType: .subtitle,
-                  descStyle: subTitleStyle,
-                ),
-                if (PlatformUtils.isMobile)
-                  if (plPlayerController.videoPlayerController
-                      case final player?)
-                    Builder(
-                      builder: (context) => ListTile(
-                        dense: true,
-                        leading: const Icon(Icons.volume_up, size: 20),
-                        title: Text('setting.play.player_volume'.tr),
-                        subtitle: Text(
-                          'video.current'.trParams({
-                            'var0': (Pref.playerVolume.toStringAsFixed(0))
-                                .toString(),
-                          }),
-                        ),
-                        onTap: () => showPlayerVolumeDialog(
-                          context,
-                          () => (context as Element).markNeedsBuild(),
-                          onChanged: player.setVolume,
-                        ),
-                      ),
-                    ),
-                if (!isFileSource)
-                  ListTile(
-                    dense: true,
-                    title: Text('setting.video.cdn'.tr, style: titleStyle),
-                    leading: const Icon(MdiIcons.cloudPlusOutline, size: 20),
-                    subtitle: Text(
-                      'video.current_switch_if_unable_to_play'.trParams({
-                        'var0': (VideoUtils.cdnService.desc).toString(),
-                      }),
-                      style: subTitleStyle,
-                    ),
-                    onTap: () async {
-                      Get.back();
-                      final result = await showDialog<CDNService>(
-                        context: context,
-                        builder: (context) => CdnSelectDialog(
-                          sample: videoInfo.dash?.video?.firstOrNull,
-                        ),
-                      );
-                      if (result != null) {
-                        VideoUtils.cdnService = result;
-                        setting.put(SettingBoxKey.CDNService, result.name);
-                        SmartDialog.showToast(
-                          'video.set_to_reloading_video'.trParams({
-                            'var0': (result.desc).toString(),
-                          }),
-                        );
-                        videoDetailCtr.queryVideoUrl(fromReset: true);
-                      }
-                    },
-                  ),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    spacing: 10,
-                    children: [
-                      Obx(
-                        () {
-                          final flipX = plPlayerController.flipX.value;
-                          return ActionRowLineItem(
-                            iconData: Icons.flip,
-                            onTap: () =>
-                                plPlayerController.flipX.value = !flipX,
-                            text: 'video.flip_left_and_right'.tr,
-                            selectStatus: flipX,
-                          );
-                        },
-                      ),
-                      Obx(
-                        () {
-                          final flipY = plPlayerController.flipY.value;
-                          return ActionRowLineItem(
-                            icon: Icon(
-                              CustomIcons.flip_rotate_90,
-                              size: 13,
-                              color: flipY
-                                  ? theme.colorScheme.onSecondaryContainer
-                                  : theme.colorScheme.outline,
-                            ),
-                            onTap: () {
-                              plPlayerController.flipY.value = !flipY;
-                            },
-                            text: 'video.flip_up_and_down'.tr,
-                            selectStatus: flipY,
-                          );
-                        },
-                      ),
-                      if ((isFileSource &&
-                              !(plPlayerController.dataSource as FileSource)
-                                  .isMp4) ||
-                          (!isFileSource &&
-                              videoDetailCtr.audioUrl?.isNotEmpty == true))
-                        Obx(
-                          () {
-                            final onlyPlayAudio =
-                                plPlayerController.onlyPlayAudio.value;
-                            return ActionRowLineItem(
-                              iconData: Icons.headphones,
-                              onTap: () {
-                                plPlayerController.onlyPlayAudio.value =
-                                    !onlyPlayAudio;
-                                final player =
-                                    plPlayerController.videoPlayerController!;
-                                if (onlyPlayAudio &&
-                                    player.state.tracks.video.length <= 2) {
-                                  videoDetailCtr.playerInit();
-                                } else {
-                                  player.setProperty(
-                                    'file-local-options/vid',
-                                    onlyPlayAudio ? 'auto' : 'no',
-                                  );
-                                }
-                              },
-                              text: 'video.listen_to_video'.tr,
-                              selectStatus: onlyPlayAudio,
-                            );
-                          },
-                        ),
-                      if (PlatformUtils.isMobile)
-                        Obx(
-                          () => ActionRowLineItem(
-                            iconData: Icons.play_circle_outline,
-                            onTap:
-                                plPlayerController.setContinuePlayInBackground,
-                            text: 'video.play_in_background'.tr,
-                            selectStatus: plPlayerController
-                                .continuePlayInBackground
-                                .value,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                if (!isFileSource) ...[
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      showSetVideoQa();
-                    },
-                    leading: const Icon(Icons.play_circle_outline, size: 20),
-                    title: Text('player.video_quality'.tr, style: titleStyle),
-                    subtitle: Text(
-                      'video.current_video_quality'.trParams({
-                        'var0': (videoDetailCtr.currentVideoQa.value?.desc)
-                            .toString(),
-                      }),
-                      style: subTitleStyle,
-                    ),
-                  ),
-                  if (videoDetailCtr.currentAudioQa != null)
-                    ListTile(
-                      dense: true,
-                      onTap: () {
-                        Get.back();
-                        showSetAudioQa();
-                      },
-                      leading: const Icon(Icons.album_outlined, size: 20),
-                      title: Text('player.audio_quality'.tr, style: titleStyle),
-                      subtitle: Text(
-                        'video.current_audio_quality'.trParams({
-                          'var0': (videoDetailCtr.currentAudioQa!.desc)
-                              .toString(),
-                        }),
-                        style: subTitleStyle,
-                      ),
-                    ),
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      showSetDecodeFormats();
-                    },
-                    leading: const Icon(Icons.av_timer_outlined, size: 20),
-                    title: Text('player.decode_format'.tr, style: titleStyle),
-                    subtitle: Text(
-                      'video.current_decoding_format'.trParams({
-                        'var0':
-                            (videoDetailCtr.currentDecodeFormats.description)
-                                .toString(),
-                      }),
-                      style: subTitleStyle,
-                    ),
-                  ),
-                ],
-                PopupListTile(
-                  dense: true,
-                  leading: const Icon(Icons.repeat, size: 20),
-                  title: Text('setting.play.play_order'.tr, style: titleStyle),
-                  titleStyle: theme.textTheme.bodyLarge,
-                  value: () {
-                    final value = plPlayerController.playRepeat;
-                    return (value, value.label);
-                  },
-                  itemBuilder: (_) => enumItemBuilder(PlayRepeat.values),
-                  onSelected: (value, setState) {
-                    plPlayerController.setPlayRepeat(value);
-                    setState();
-                  },
-                  descPosType: .subtitle,
-                  descStyle: subTitleStyle,
+                  leading: const Icon(Icons.link, size: 20),
+                  title: Text('video.play_url'.tr, style: titleStyle),
                 ),
                 ListTile(
                   dense: true,
                   onTap: () {
                     Get.back();
-                    showDanmakuPool();
+                    videoDetailCtr.queryVideoUrl(fromReset: true);
                   },
-                  leading: const Icon(CustomIcons.dm_on, size: 20),
-                  title: Text('player.danmaku_list'.tr, style: titleStyle),
-                ),
-                ListTile(
-                  dense: true,
-                  onTap: () {
-                    Get.back();
-                    showSetDanmaku();
-                  },
-                  leading: const Icon(CustomIcons.dm_settings, size: 20),
-                  title: Text('player.danmaku_setting'.tr, style: titleStyle),
-                ),
-                ListTile(
-                  dense: true,
-                  onTap: () {
-                    Get.back();
-                    showSetSubtitle();
-                  },
-                  leading: const Icon(Icons.subtitles_outlined, size: 20),
-                  title: Text('player.subtitle_setting'.tr, style: titleStyle),
-                ),
-                ListTile(
-                  dense: true,
-                  onTap: () async {
-                    Get.back();
-                    try {
-                      final result = await FilePicker.pickFile(
-                        type: .custom,
-                        allowedExtensions: const [
-                          'json',
-                          'vtt',
-                          'srt',
-                          'ass',
-                          'bcc',
-                        ],
-                      );
-                      if (result != null) {
-                        final file = result.xFile;
-                        final path = file.path;
-                        final name = file.name;
-                        final length = videoDetailCtr.subtitles.length;
-                        if (name.endsWith('.json') || name.endsWith('.bcc')) {
-                          final file = File(path);
-                          final stream = file.openRead().transform(
-                            utf8.decoder,
-                          );
-                          final buffer = StringBuffer();
-                          await for (final chunk in stream) {
-                            if (!mounted) return;
-                            buffer.write(chunk);
-                          }
-                          if (!mounted) return;
-                          String sub = buffer.toString();
-                          sub = await compute<List, String>(
-                            SubtitleUtils.json2Vtt,
-                            jsonDecode(sub)['body'],
-                          );
-                          if (!mounted) return;
-                          videoDetailCtr.vttSubtitles[length] = (
-                            isData: true,
-                            id: sub,
-                          );
-                        } else {
-                          videoDetailCtr.vttSubtitles[length] = (
-                            isData: false,
-                            id: path,
-                          );
-                        }
-                        videoDetailCtr.subtitles.add(
-                          Subtitle(
-                            lan: '',
-                            lanDoc: name.split('.').firstOrNull ?? name,
-                          ),
-                        );
-                        await videoDetailCtr.setSubtitle(length + 1);
-                      }
-                    } catch (e) {
-                      SmartDialog.showToast(
-                        'video.load_failed'.trParams({'var0': (e).toString()}),
-                      );
-                    }
-                  },
-                  leading: const Icon(Icons.file_open_outlined, size: 20),
-                  title: Text('player.load_subtitle'.tr, style: titleStyle),
-                ),
-                if (!videoDetailCtr.isFileSource &&
-                    videoDetailCtr.subtitles.isNotEmpty)
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      onExportSubtitle();
-                    },
-                    leading: const Icon(Icons.download_outlined, size: 20),
-                    title: Text('player.save_subtitle'.tr, style: titleStyle),
-                  ),
-                if (plPlayerController.videoPlayerController case final player?)
-                  ListTile(
-                    dense: true,
-                    title: Text('common.play_info'.tr, style: titleStyle),
-                    leading: const Icon(Icons.info_outline, size: 20),
-                    onTap: () => showPlayerInfo(context, player: player),
-                  ),
-                ListTile(
-                  dense: true,
-                  onTap: () {
-                    if (!Accounts.main.isLogin) {
-                      SmartDialog.showToast('http.fav_not_login'.tr);
-                      return;
-                    }
-                    Get.back();
-                    PageUtils.reportVideo(videoDetailCtr.aid);
-                  },
-                  leading: const Icon(Icons.error_outline, size: 20),
-                  title: Text('common.report'.tr, style: titleStyle),
+                  leading: const Icon(Icons.refresh_outlined, size: 20),
+                  title: Text('player.reload_video'.tr, style: titleStyle),
                 ),
               ],
-            ),
+              PopupListTile<SuperResolutionType>(
+                dense: true,
+                leading: const Icon(
+                  Icons.stay_current_landscape_outlined,
+                  size: 20,
+                ),
+                title: Text('player.super_resolution'.tr, style: titleStyle),
+                titleStyle: theme.textTheme.bodyLarge,
+                value: () {
+                  final value = plPlayerController.superResolutionType.value;
+                  return (value, value.label);
+                },
+                itemBuilder: (_) => enumItemBuilder(SuperResolutionType.values),
+                onSelected: (value, setState) {
+                  plPlayerController.setShader(value);
+                  setState();
+                },
+                descPosType: .subtitle,
+                descStyle: subTitleStyle,
+              ),
+              if (PlatformUtils.isMobile)
+                if (plPlayerController.videoPlayerController case final player?)
+                  Builder(
+                    builder: (context) => ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.volume_up, size: 20),
+                      title: Text('setting.play.player_volume'.tr),
+                      subtitle: Text(
+                        'video.current'.trParams({
+                          'var0': Pref.playerVolume.toStringAsFixed(0),
+                        }),
+                      ),
+                      onTap: () => showPlayerVolumeDialog(
+                        context,
+                        () => (context as Element).markNeedsBuild(),
+                        onChanged: player.setVolume,
+                      ),
+                    ),
+                  ),
+              if (!isFileSource)
+                ListTile(
+                  dense: true,
+                  title: Text('setting.video.cdn'.tr, style: titleStyle),
+                  leading: const Icon(MdiIcons.cloudPlusOutline, size: 20),
+                  subtitle: Text(
+                    'video.current_switch_if_unable_to_play'.trParams({
+                      'var0': VideoUtils.cdnService.desc,
+                    }),
+                    style: subTitleStyle,
+                  ),
+                  onTap: () async {
+                    Get.back();
+                    final result = await showDialog<CDNService>(
+                      context: context,
+                      builder: (context) => CdnSelectDialog(
+                        sample: videoInfo.dash?.video?.firstOrNull,
+                      ),
+                    );
+                    if (result != null) {
+                      VideoUtils.cdnService = result;
+                      setting.put(SettingBoxKey.CDNService, result.name);
+                      SmartDialog.showToast(
+                        'player.cdn_changed'.trParams({'desc': result.desc}),
+                      );
+                      videoDetailCtr.queryVideoUrl(fromReset: true);
+                    }
+                  },
+                ),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    if (PlatformUtils.isDesktop) ...[
+                      ActionIconItem(
+                        tooltip: 'player.rotate_left'.tr,
+                        onTap: () => videoDetailCtr.rotate = videoDetailCtr
+                            .calcRotate(-90),
+                        iconData: Icons.rotate_left,
+                      ),
+                      ActionIconItem(
+                        tooltip: 'player.rotate_right'.tr,
+                        onTap: () => videoDetailCtr.rotate = videoDetailCtr
+                            .calcRotate(90),
+                        iconData: Icons.rotate_right,
+                      ),
+                    ],
+                    Obx(
+                      () => ActionRowLineItem(
+                        text: 'video.flip_left_and_right'.tr,
+                        iconData: Icons.flip,
+                        onTap: plPlayerController.flipX.toggle,
+                        selectStatus: plPlayerController.flipX.value,
+                      ),
+                    ),
+                    Obx(
+                      () => ActionRowLineItem(
+                        text: 'video.flip_up_and_down'.tr,
+                        iconData: CustomIcons.flip_rotate_90,
+                        onTap: plPlayerController.flipY.toggle,
+                        selectStatus: plPlayerController.flipY.value,
+                      ),
+                    ),
+                    if ((isFileSource &&
+                            !(plPlayerController.dataSource as FileSource)
+                                .isMp4) ||
+                        (!isFileSource &&
+                            videoDetailCtr.audioUrl?.isNotEmpty == true))
+                      Obx(() {
+                        final onlyPlayAudio =
+                            plPlayerController.onlyPlayAudio.value;
+                        return ActionRowLineItem(
+                          iconData: Icons.headphones,
+                          onTap: () {
+                            plPlayerController.onlyPlayAudio.value =
+                                !onlyPlayAudio;
+                            final player =
+                                plPlayerController.videoPlayerController!;
+                            if (onlyPlayAudio &&
+                                player.state.tracks.video.length <= 2) {
+                              videoDetailCtr.playerInit();
+                            } else {
+                              player.setProperty(
+                                'file-local-options/vid',
+                                onlyPlayAudio ? 'auto' : 'no',
+                              );
+                            }
+                          },
+                          text: 'video.listen_to_video'.tr,
+                          selectStatus: onlyPlayAudio,
+                        );
+                      }),
+                    if (PlatformUtils.isMobile)
+                      Obx(
+                        () => ActionRowLineItem(
+                          iconData: Icons.play_circle_outline,
+                          onTap: plPlayerController.setContinuePlayInBackground,
+                          text: 'video.play_in_background'.tr,
+                          selectStatus:
+                              plPlayerController.continuePlayInBackground.value,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (!isFileSource) ...[
+                ListTile(
+                  dense: true,
+                  onTap: () {
+                    Get.back();
+                    showSetVideoQa();
+                  },
+                  leading: const Icon(Icons.play_circle_outline, size: 20),
+                  title: Text('player.video_quality'.tr, style: titleStyle),
+                  subtitle: Text(
+                    'video.current_video_quality'.trParams({
+                      'var0': videoDetailCtr.currentVideoQa.value?.desc ?? '',
+                    }),
+                    style: subTitleStyle,
+                  ),
+                ),
+                if (videoDetailCtr.currentAudioQa != null)
+                  ListTile(
+                    dense: true,
+                    onTap: () {
+                      Get.back();
+                      showSetAudioQa();
+                    },
+                    leading: const Icon(Icons.album_outlined, size: 20),
+                    title: Text('player.audio_quality'.tr, style: titleStyle),
+                    subtitle: Text(
+                      'video.current_audio_quality'.trParams({
+                        'var0': videoDetailCtr.currentAudioQa!.desc,
+                      }),
+                      style: subTitleStyle,
+                    ),
+                  ),
+                ListTile(
+                  dense: true,
+                  onTap: () {
+                    Get.back();
+                    showSetDecodeFormats();
+                  },
+                  leading: const Icon(Icons.av_timer_outlined, size: 20),
+                  title: Text('player.decode_format'.tr, style: titleStyle),
+                  subtitle: Text(
+                    'video.current_decoding_format'.trParams({
+                      'var0': videoDetailCtr.currentDecodeFormats.description,
+                    }),
+                    style: subTitleStyle,
+                  ),
+                ),
+              ],
+              PopupListTile(
+                dense: true,
+                leading: const Icon(Icons.repeat, size: 20),
+                title: Text('setting.play.play_order'.tr, style: titleStyle),
+                titleStyle: theme.textTheme.bodyLarge,
+                value: () {
+                  final value = plPlayerController.playRepeat;
+                  return (value, value.label);
+                },
+                itemBuilder: (_) => enumItemBuilder(PlayRepeat.values),
+                onSelected: (value, setState) {
+                  plPlayerController.setPlayRepeat(value);
+                  setState();
+                },
+                descPosType: .subtitle,
+                descStyle: subTitleStyle,
+              ),
+              ListTile(
+                dense: true,
+                onTap: () {
+                  Get.back();
+                  showDanmakuPool();
+                },
+                leading: const Icon(CustomIcons.dm_on, size: 20),
+                title: Text('player.danmaku_list'.tr, style: titleStyle),
+              ),
+              ListTile(
+                dense: true,
+                onTap: () {
+                  Get.back();
+                  showSetDanmaku();
+                },
+                leading: const Icon(CustomIcons.dm_settings, size: 20),
+                title: Text('enum.setting.dm'.tr, style: titleStyle),
+              ),
+              ListTile(
+                dense: true,
+                onTap: () {
+                  Get.back();
+                  showSetSubtitle();
+                },
+                leading: const Icon(Icons.subtitles_outlined, size: 20),
+                title: Text('player.subtitle_setting'.tr, style: titleStyle),
+              ),
+              ListTile(
+                dense: true,
+                onTap: () async {
+                  Get.back();
+                  try {
+                    final result = await FilePicker.pickFile(
+                      type: .custom,
+                      allowedExtensions: const [
+                        'json',
+                        'vtt',
+                        'srt',
+                        'ass',
+                        'bcc',
+                      ],
+                    );
+                    if (result != null) {
+                      final file = result.xFile;
+                      final path = file.path;
+                      final name = file.name;
+                      final length = videoDetailCtr.subtitles.length;
+                      if (name.endsWith('.json') || name.endsWith('.bcc')) {
+                        final file = File(path);
+                        final stream = file.openRead().transform(utf8.decoder);
+                        final buffer = StringBuffer();
+                        await for (final chunk in stream) {
+                          if (!mounted) return;
+                          buffer.write(chunk);
+                        }
+                        if (!mounted) return;
+                        String sub = buffer.toString();
+                        sub = await compute<List, String>(
+                          SubtitleUtils.json2Vtt,
+                          jsonDecode(sub)['body'],
+                        );
+                        if (!mounted) return;
+                        videoDetailCtr.vttSubtitles[length] = (
+                          isData: true,
+                          id: sub,
+                        );
+                      } else {
+                        videoDetailCtr.vttSubtitles[length] = (
+                          isData: false,
+                          id: path,
+                        );
+                      }
+                      videoDetailCtr.subtitles.add(
+                        Subtitle(
+                          lan: '',
+                          lanDoc: name.split('.').firstOrNull ?? name,
+                        ),
+                      );
+                      await videoDetailCtr.setSubtitle(length + 1);
+                    }
+                  } catch (e) {
+                    SmartDialog.showToast(
+                      'video.load_failed'.trParams({'var0': '$e'}),
+                    );
+                  }
+                },
+                leading: const Icon(Icons.file_open_outlined, size: 20),
+                title: Text('player.load_subtitle'.tr, style: titleStyle),
+              ),
+              if (!videoDetailCtr.isFileSource &&
+                  videoDetailCtr.subtitles.isNotEmpty)
+                ListTile(
+                  dense: true,
+                  onTap: () {
+                    Get.back();
+                    onExportSubtitle();
+                  },
+                  leading: const Icon(Icons.download_outlined, size: 20),
+                  title: Text('player.save_subtitle'.tr, style: titleStyle),
+                ),
+              if (plPlayerController.videoPlayerController case final player?)
+                ListTile(
+                  dense: true,
+                  title: Text('common.play_info'.tr, style: titleStyle),
+                  leading: const Icon(Icons.info_outline, size: 20),
+                  onTap: () => showPlayerInfo(context, player: player),
+                ),
+              ListTile(
+                dense: true,
+                onTap: () {
+                  if (!Accounts.main.isLogin) {
+                    SmartDialog.showToast('http.fav_not_login'.tr);
+                    return;
+                  }
+                  Get.back();
+                  PageUtils.reportVideo(videoDetailCtr.aid);
+                },
+                leading: const Icon(Icons.error_outline, size: 20),
+                title: Text('common.report'.tr, style: titleStyle),
+              ),
+            ],
           ),
-        );
-      },
-    );
+        ),
+      );
+    });
   }
 
   static void showPlayerInfo(
@@ -948,182 +902,160 @@ class HeaderControlState extends State<HeaderControl>
     final List<FormatItem> videoFormat = videoInfo.supportFormats!;
     final availableQa = videoInfo.dash!.video!.availableVideoQualities;
 
-    showBottomSheet(
-      (context, setState) {
-        final theme = Theme.of(context);
-        return Padding(
-          padding: const EdgeInsets.all(12),
-          child: Material(
-            clipBehavior: Clip.hardEdge,
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: 45,
-                    child: GestureDetector(
-                      onTap: () => SmartDialog.showToast(
-                        'video.grayed_out_qualities_require_bilibili_vip_already_vip_disable_incognito_4k_and_dolby_vision_may_perform_poorly'
-                            .tr,
-                      ),
-                      child: Row(
-                        spacing: 8,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text('player.video_quality'.tr, style: titleStyle),
-                          Icon(
-                            Icons.info_outline,
-                            size: 16,
-                            color: theme.colorScheme.outline,
-                          ),
-                        ],
-                      ),
+    showBottomSheet((context, setState) {
+      final theme = Theme.of(context);
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: Material(
+          clipBehavior: Clip.hardEdge,
+          color: theme.colorScheme.surface,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 45,
+                  child: GestureDetector(
+                    onTap: () => SmartDialog.showToast(
+                      'video.grayed_out_qualities_require_bilibili_vip_already_vip_disable_incognito_4k_and_dolby_vision_may_perform_poorly'
+                          .tr,
+                    ),
+                    child: Row(
+                      spacing: 8,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('player.video_quality'.tr, style: titleStyle),
+                        Icon(
+                          Icons.info_outline,
+                          size: 16,
+                          color: theme.colorScheme.outline,
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                SliverList.builder(
-                  itemCount: videoFormat.length,
-                  itemBuilder: (context, index) {
-                    final item = videoFormat[index];
-                    final isCurr = currentVideoQa.code == item.quality;
-                    return ListTile(
-                      dense: true,
-                      onTap: () async {
-                        if (isCurr) {
-                          return;
-                        }
-                        Get.back();
-                        final int quality = item.quality!;
-                        final newQa = VideoQuality.fromCode(quality);
-                        videoDetailCtr
-                          ..plPlayerController.cacheVideoQa = newQa.code
-                          ..currentVideoQa.value = newQa
-                          ..updatePlayer();
+              ),
+              SliverList.builder(
+                itemCount: videoFormat.length,
+                itemBuilder: (context, index) {
+                  final item = videoFormat[index];
+                  final isCurr = currentVideoQa.code == item.quality;
+                  return ListTile(
+                    dense: true,
+                    onTap: () async {
+                      if (isCurr) {
+                        return;
+                      }
+                      Get.back();
+                      final int quality = item.quality!;
+                      final newQa = VideoQuality.fromCode(quality);
+                      videoDetailCtr
+                        ..plPlayerController.cacheVideoQa = newQa.code
+                        ..currentVideoQa.value = newQa
+                        ..updatePlayer();
 
-                        SmartDialog.showToast(
-                          'player.quality_changed'.trParams({
-                            'desc': (newQa.desc).toString(),
-                          }),
+                      SmartDialog.showToast(
+                        'player.quality_changed'.trParams({'desc': newQa.desc}),
+                      );
+
+                      // update
+                      if (!plPlayerController.tempPlayerConf) {
+                        setting.put(
+                          await ConnectivityUtils.isWiFi
+                              ? SettingBoxKey.defaultVideoQa
+                              : SettingBoxKey.defaultVideoQaCellular,
+                          quality,
                         );
-
-                        // update
-                        if (!plPlayerController.tempPlayerConf) {
-                          setting.put(
-                            await ConnectivityUtils.isWiFi
-                                ? SettingBoxKey.defaultVideoQa
-                                : SettingBoxKey.defaultVideoQaCellular,
-                            quality,
-                          );
-                        }
-                      },
-                      // 可能包含会员解锁画质
-                      enabled: availableQa.contains(item.quality),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                      ),
-                      title: Text(item.newDesc!),
-                      trailing: isCurr
-                          ? Icon(
-                              Icons.done,
-                              color: theme.colorScheme.primary,
-                            )
-                          : Text(
-                              item.format!,
-                              style: subTitleStyle,
-                            ),
-                    );
-                  },
-                ),
-              ],
-            ),
+                      }
+                    },
+                    // 可能包含会员解锁画质
+                    enabled: availableQa.contains(item.quality),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                    title: Text(item.newDesc!),
+                    trailing: isCurr
+                        ? Icon(Icons.done, color: theme.colorScheme.primary)
+                        : Text(item.format!, style: subTitleStyle),
+                  );
+                },
+              ),
+            ],
           ),
-        );
-      },
-    );
+        ),
+      );
+    });
   }
 
   /// 选择音质
   void showSetAudioQa() {
     final AudioQuality currentAudioQa = videoDetailCtr.currentAudioQa!;
     final List<AudioItem> audio = videoInfo.dash!.audio!;
-    showBottomSheet(
-      (context, setState) {
-        final theme = Theme.of(context);
-        return Padding(
-          padding: const EdgeInsets.all(12),
-          child: Material(
-            clipBehavior: Clip.hardEdge,
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: 45,
-                    child: Center(
-                      child: Text('player.audio_quality'.tr, style: titleStyle),
-                    ),
+    showBottomSheet((context, setState) {
+      final theme = Theme.of(context);
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: Material(
+          clipBehavior: Clip.hardEdge,
+          color: theme.colorScheme.surface,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 45,
+                  child: Center(
+                    child: Text('player.audio_quality'.tr, style: titleStyle),
                   ),
                 ),
-                SliverList.builder(
-                  itemCount: audio.length,
-                  itemBuilder: (context, index) {
-                    final item = audio[index];
-                    final isCurr = currentAudioQa.code == item.id;
-                    return ListTile(
-                      dense: true,
-                      onTap: () async {
-                        if (isCurr) {
-                          return;
-                        }
-                        Get.back();
-                        final int quality = item.id;
-                        final newQa = AudioQuality.fromCode(quality);
-                        videoDetailCtr
-                          ..plPlayerController.cacheAudioQa = newQa.code
-                          ..currentAudioQa = newQa
-                          ..updatePlayer();
+              ),
+              SliverList.builder(
+                itemCount: audio.length,
+                itemBuilder: (context, index) {
+                  final item = audio[index];
+                  final isCurr = currentAudioQa.code == item.id;
+                  return ListTile(
+                    dense: true,
+                    onTap: () async {
+                      if (isCurr) {
+                        return;
+                      }
+                      Get.back();
+                      final int quality = item.id;
+                      final newQa = AudioQuality.fromCode(quality);
+                      videoDetailCtr
+                        ..plPlayerController.cacheAudioQa = newQa.code
+                        ..currentAudioQa = newQa
+                        ..updatePlayer();
 
-                        SmartDialog.showToast(
-                          'video.the_sound_quality_has_changed'.trParams({
-                            'var0': (newQa.desc).toString(),
-                          }),
+                      SmartDialog.showToast(
+                        'video.the_sound_quality_has_changed'.trParams({
+                          'var0': newQa.desc,
+                        }),
+                      );
+
+                      // update
+                      if (!plPlayerController.tempPlayerConf) {
+                        setting.put(
+                          await ConnectivityUtils.isWiFi
+                              ? SettingBoxKey.defaultAudioQa
+                              : SettingBoxKey.defaultAudioQaCellular,
+                          quality,
                         );
-
-                        // update
-                        if (!plPlayerController.tempPlayerConf) {
-                          setting.put(
-                            await ConnectivityUtils.isWiFi
-                                ? SettingBoxKey.defaultAudioQa
-                                : SettingBoxKey.defaultAudioQaCellular,
-                            quality,
-                          );
-                        }
-                      },
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                      ),
-                      title: Text(item.quality),
-                      subtitle: Text(
-                        item.codecs!,
-                        style: subTitleStyle,
-                      ),
-                      trailing: isCurr
-                          ? Icon(
-                              Icons.done,
-                              color: theme.colorScheme.primary,
-                            )
-                          : null,
-                    );
-                  },
-                ),
-              ],
-            ),
+                      }
+                    },
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                    title: Text(item.quality),
+                    subtitle: Text(item.codecs!, style: subTitleStyle),
+                    trailing: isCurr
+                        ? Icon(Icons.done, color: theme.colorScheme.primary)
+                        : null,
+                  );
+                },
+              ),
+            ],
           ),
-        );
-      },
-    );
+        ),
+      );
+    });
   }
 
   // 选择解码格式
@@ -1142,67 +1074,65 @@ class HeaderControlState extends State<HeaderControl>
 
     // 当前选中的解码格式
     final curCodecs = videoDetailCtr.currentDecodeFormats.codes;
-    showBottomSheet(
-      (context, setState) {
-        final colorScheme = ColorScheme.of(context);
-        return Padding(
-          padding: const EdgeInsets.all(12),
-          child: Material(
-            clipBehavior: Clip.hardEdge,
-            color: colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-            child: Column(
-              children: [
-                SizedBox(
-                  height: 45,
-                  child: Center(
-                    child: Text(
-                      'video.select_decoding_format'.tr,
-                      style: titleStyle,
+    showBottomSheet((context, setState) {
+      final colorScheme = ColorScheme.of(context);
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: Material(
+          clipBehavior: Clip.hardEdge,
+          color: colorScheme.surface,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          child: Column(
+            children: [
+              SizedBox(
+                height: 45,
+                child: Center(
+                  child: Text(
+                    'video.select_decoding_format'.tr,
+                    style: titleStyle,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: CustomScrollView(
+                  slivers: [
+                    SliverList.builder(
+                      itemCount: list.length,
+                      itemBuilder: (context, index) {
+                        final item = list[index];
+                        final format = VideoDecodeFormatType.fromString(item);
+                        final isCurr = curCodecs.any(item.startsWith);
+                        return ListTile(
+                          dense: true,
+                          onTap: () {
+                            if (isCurr) return;
+                            Get.back();
+                            videoDetailCtr
+                              ..currentDecodeFormats = format
+                              ..updatePlayer();
+                            SmartDialog.showToast(
+                              'player.decode_changed'.trParams({
+                                'format': format.name,
+                              }),
+                            );
+                          },
+                          contentPadding: const .symmetric(horizontal: 20),
+                          title: Text(format.description),
+                          subtitle: Text(item, style: subTitleStyle),
+                          trailing: isCurr
+                              ? Icon(Icons.done, color: colorScheme.primary)
+                              : null,
+                        );
+                      },
                     ),
-                  ),
+                  ],
                 ),
-                Expanded(
-                  child: CustomScrollView(
-                    slivers: [
-                      SliverList.builder(
-                        itemCount: list.length,
-                        itemBuilder: (context, index) {
-                          final item = list[index];
-                          final format = VideoDecodeFormatType.fromString(item);
-                          final isCurr = curCodecs.any(item.startsWith);
-                          return ListTile(
-                            dense: true,
-                            onTap: () {
-                              if (isCurr) return;
-                              Get.back();
-                              videoDetailCtr
-                                ..currentDecodeFormats = format
-                                ..updatePlayer();
-                              SmartDialog.showToast(
-                                'player.decode_changed'.trParams({
-                                  'format': (format.name).toString(),
-                                }),
-                              );
-                            },
-                            contentPadding: const .symmetric(horizontal: 20),
-                            title: Text(format.description),
-                            subtitle: Text(item, style: subTitleStyle),
-                            trailing: isCurr
-                                ? Icon(Icons.done, color: colorScheme.primary)
-                                : null,
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        );
-      },
-    );
+        ),
+      );
+    });
   }
 
   void onExportSubtitle() {
@@ -1317,11 +1247,7 @@ class HeaderControlState extends State<HeaderControl>
                             '_',
                           );
                   // Reserved characters may not be used in file names. See: https://docs.microsoft.com/en-us/windows/win32/fileio/naming-a-file#naming-conventions
-                  StorageUtils.saveBytes2File(
-                    name: name,
-                    bytes: bytes,
-                    allowedExtensions: [format.name],
-                  );
+                  StorageUtils.saveBytes2File(name: name, bytes: bytes);
                 } catch (e, s) {
                   Utils.reportError(e, s);
                   SmartDialog.showToast(e.toString());
@@ -1439,9 +1365,9 @@ class HeaderControlState extends State<HeaderControl>
                       children: [
                         Text(
                           'video.font_size'.trParams({
-                            'var0': ((subtitleFontScale * 100).toStringAsFixed(
+                            'var0': (subtitleFontScale * 100).toStringAsFixed(
                               1,
-                            )).toString(),
+                            ),
                           }),
                         ),
                         resetBtn(theme, '100.0%', () => updateFontScale(1.0)),
@@ -1464,9 +1390,9 @@ class HeaderControlState extends State<HeaderControl>
                       children: [
                         Text(
                           'video.fullscreen_font_size'.trParams({
-                            'var0':
-                                ((subtitleFontScaleFS * 100).toStringAsFixed(1))
-                                    .toString(),
+                            'var0': (subtitleFontScaleFS * 100).toStringAsFixed(
+                              1,
+                            ),
                           }),
                         ),
                         resetBtn(theme, '150.0%', () => updateFontScaleFS(1.5)),
@@ -1489,7 +1415,7 @@ class HeaderControlState extends State<HeaderControl>
                       children: [
                         Text(
                           'player.subtitle_font_weight'.trParams({
-                            'weight': (subtitleFontWeight + 1).toString(),
+                            'weight': '${subtitleFontWeight + 1}',
                           }),
                         ),
                         resetBtn(theme, 6, () => updateFontWeight(5)),
@@ -1510,8 +1436,8 @@ class HeaderControlState extends State<HeaderControl>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'video.stroke_weight'.trParams({
-                            'var0': (subtitleStrokeWidth).toString(),
+                          'player.subtitle_stroke_width'.trParams({
+                            'width': '$subtitleStrokeWidth',
                           }),
                         ),
                         resetBtn(theme, 2.0, () => updateStrokeWidth(2.0)),
@@ -1532,8 +1458,8 @@ class HeaderControlState extends State<HeaderControl>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'video.horizontal_margin'.trParams({
-                            'var0': (subtitlePaddingH).toString(),
+                          'player.subtitle_padding_h'.trParams({
+                            'padding': '$subtitlePaddingH',
                           }),
                         ),
                         resetBtn(theme, 24, () => updateHorizontalPadding(24)),
@@ -1554,8 +1480,8 @@ class HeaderControlState extends State<HeaderControl>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'video.bottom_margin'.trParams({
-                            'var0': (subtitlePaddingB).toString(),
+                          'player.subtitle_padding_b'.trParams({
+                            'padding': '$subtitlePaddingB',
                           }),
                         ),
                         resetBtn(theme, 24, () => updateBottomPadding(24)),
@@ -1577,9 +1503,9 @@ class HeaderControlState extends State<HeaderControl>
                       children: [
                         Text(
                           'video.background_opacity'.trParams({
-                            'var0': ((subtitleBgOpacity * 100).toStringAsFixed(
+                            'var0': (subtitleBgOpacity * 100).toStringAsFixed(
                               1,
-                            )).toString(),
+                            ),
                           }),
                         ),
                         resetBtn(theme, '67%', () => updateOpacity(0.67)),
@@ -1676,10 +1602,7 @@ class HeaderControlState extends State<HeaderControl>
           dense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14),
           onLongPress: () => Utils.copyText(item.content.text),
-          title: Text(
-            item.content.text,
-            style: const TextStyle(fontSize: 14),
-          ),
+          title: Text(item.content.text, style: const TextStyle(fontSize: 14)),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1765,31 +1688,27 @@ class HeaderControlState extends State<HeaderControl>
         padding: isPortrait
             ? EdgeInsets.zero
             : const EdgeInsets.only(right: 10),
-        child: Obx(
-          () {
-            final videoDetail = introController.videoDetail.value;
-            final String title;
-            if (isFileSource || videoDetail.videos == 1) {
-              title = videoDetail.title!;
-            } else {
-              title =
-                  videoDetail.pages
-                      ?.firstWhereOrNull(
-                        (e) => e.cid == videoDetailCtr.cid.value,
-                      )
-                      ?.part ??
-                  videoDetail.title!;
-            }
-            return MarqueeText(
-              title,
-              spacing: 30,
-              velocity: 30,
-              strutStyle: const StrutStyle(fontSize: 16, leading: 0),
-              style: const TextStyle(color: Colors.white, fontSize: 16),
-              provider: effectiveProvider,
-            );
-          },
-        ),
+        child: Obx(() {
+          final videoDetail = introController.videoDetail.value;
+          final String title;
+          if (isFileSource || videoDetail.videos == 1) {
+            title = videoDetail.title!;
+          } else {
+            title =
+                videoDetail.pages
+                    ?.firstWhereOrNull((e) => e.cid == videoDetailCtr.cid.value)
+                    ?.part ??
+                videoDetail.title!;
+          }
+          return MarqueeText(
+            title,
+            spacing: 30,
+            velocity: 30,
+            strutStyle: const StrutStyle(fontSize: 16, leading: 0),
+            style: const TextStyle(color: Colors.white, fontSize: 16),
+            provider: effectiveProvider,
+          );
+        }),
       );
       if (introController.isShowOnlineTotal) {
         title = Column(
@@ -1800,12 +1719,9 @@ class HeaderControlState extends State<HeaderControl>
             Obx(
               () => Text(
                 'video.watching_1'.trParams({
-                  'var0': (introController.total.value).toString(),
+                  'var0': introController.total.value,
                 }),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                ),
+                style: const TextStyle(color: Colors.white, fontSize: 11),
               ),
             ),
           ],
@@ -1869,10 +1785,9 @@ class HeaderControlState extends State<HeaderControl>
                       height: btnHeight,
                       child: IconButton(
                         style: btnStyle,
-                        tooltip: 'video.pin'.trParams({
-                          'var0': (isAlwaysOnTop ? 'common.cancel'.tr : '')
-                              .toString(),
-                        }),
+                        tooltip: isAlwaysOnTop
+                            ? 'player.unpin_window'.tr
+                            : 'player.pin_window'.tr,
                         onPressed: () =>
                             plPlayerController.setAlwaysOnTop(!isAlwaysOnTop),
                         icon: isAlwaysOnTop
@@ -1974,50 +1889,44 @@ class HeaderControlState extends State<HeaderControl>
                   SizedBox(
                     width: btnWidth,
                     height: btnHeight,
-                    child: Obx(
-                      () {
-                        final enableShowDanmaku =
-                            plPlayerController.enableShowDanmaku.value;
-                        return IconButton(
-                          tooltip: 'dynamics.barrage'.trParams({
-                            'var0':
-                                (enableShowDanmaku
-                                        ? 'common.close'.tr
-                                        : 'common.enable'.tr)
-                                    .toString(),
-                          }),
-                          style: btnStyle,
-                          onPressed: () {
-                            final newVal = !enableShowDanmaku;
-                            plPlayerController.enableShowDanmaku.value = newVal;
-                            if (!plPlayerController.tempPlayerConf) {
-                              setting.put(
-                                SettingBoxKey.enableShowDanmaku,
-                                newVal,
-                              );
-                            }
-                          },
-                          icon: enableShowDanmaku
-                              ? const Icon(
-                                  size: 20,
-                                  CustomIcons.dm_on,
-                                  color: Colors.white,
-                                )
-                              : const Icon(
-                                  size: 20,
-                                  CustomIcons.dm_off,
-                                  color: Colors.white,
-                                ),
-                        );
-                      },
-                    ),
+                    child: Obx(() {
+                      final enableShowDanmaku =
+                          plPlayerController.enableShowDanmaku.value;
+                      return IconButton(
+                        tooltip: enableShowDanmaku
+                            ? 'player.disable_danmaku'.tr
+                            : 'player.enable_danmaku'.tr,
+                        style: btnStyle,
+                        onPressed: () {
+                          final newVal = !enableShowDanmaku;
+                          plPlayerController.enableShowDanmaku.value = newVal;
+                          if (!plPlayerController.tempPlayerConf) {
+                            setting.put(
+                              SettingBoxKey.enableShowDanmaku,
+                              newVal,
+                            );
+                          }
+                        },
+                        icon: enableShowDanmaku
+                            ? const Icon(
+                                size: 20,
+                                CustomIcons.dm_on,
+                                color: Colors.white,
+                              )
+                            : const Icon(
+                                size: 20,
+                                CustomIcons.dm_off,
+                                color: Colors.white,
+                              ),
+                      );
+                    }),
                   ),
                 ],
                 SizedBox(
                   width: btnWidth,
                   height: btnHeight,
                   child: IconButton(
-                    tooltip: 'player.danmaku_setting'.tr,
+                    tooltip: 'enum.setting.dm'.tr,
                     style: btnStyle,
                     onPressed: showSetDanmaku,
                     icon: const Icon(
@@ -2107,10 +2016,7 @@ class HeaderControlState extends State<HeaderControl>
                     () => ActionItem(
                       expand: false,
                       animation: introController.tripleAnimation,
-                      icon: const Icon(
-                        FontAwesomeIcons.b,
-                        color: Colors.white,
-                      ),
+                      icon: const Icon(FontAwesomeIcons.b, color: Colors.white),
                       selectIcon: const Icon(FontAwesomeIcons.b),
                       onTap: introController.actionCoinVideo,
                       selectStatus: introController.hasCoin,

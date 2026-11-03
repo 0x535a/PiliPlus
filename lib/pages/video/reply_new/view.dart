@@ -116,59 +116,46 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
   Widget? get customPanel => EmotePanel(onChoose: onChooseEmote);
 
   Widget buildImagePreview() {
-    return Obx(
-      () {
-        if (imageList.isNotEmpty) {
-          return SizedBox(
-            height: 85,
-            child: ListView.separated(
-              scrollDirection: .horizontal,
-              padding: const .fromLTRB(15, 0, 15, 10),
-              itemCount: imageList.length,
-              itemBuilder: (_, index) => buildImage(index, 75),
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-            ),
-          );
-        } else {
-          return const SizedBox.shrink();
-        }
-      },
-    );
+    return Obx(() {
+      if (imageList.isNotEmpty) {
+        return SizedBox(
+          height: 85,
+          child: ListView.separated(
+            scrollDirection: .horizontal,
+            padding: const .fromLTRB(15, 0, 15, 10),
+            itemCount: imageList.length,
+            itemBuilder: (_, index) => buildImage(index, 75),
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+          ),
+        );
+      } else {
+        return const SizedBox.shrink();
+      }
+    });
   }
 
   List<Widget> buildInputView() {
     return [
       Padding(
-        padding: const EdgeInsets.only(
-          top: 12,
-          right: 15,
-          left: 15,
-          bottom: 10,
-        ),
-        child: Obx(
-          () => RichTextField(
-            key: key,
-            controller: editController,
-            minLines: 4,
-            maxLines: 8,
-            autofocus: false,
-            readOnly: readOnly.value,
-            onChanged: onChanged,
-            onSubmitted: onSubmitted,
-            focusNode: focusNode,
-            decoration: InputDecoration(
-              hintText: widget.hint ?? 'video.enter_reply_content'.tr,
-              border: InputBorder.none,
-              hintStyle: const TextStyle(fontSize: 14),
-            ),
-            style: theme.textTheme.bodyLarge,
+        padding: const .only(top: 12, right: 15, left: 15, bottom: 10),
+        child: RichTextField(
+          key: key,
+          controller: editController,
+          minLines: 4,
+          maxLines: 8,
+          autofocus: false,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          focusNode: focusNode,
+          decoration: InputDecoration(
+            hintText: widget.hint ?? 'video.enter_reply_content'.tr,
+            border: InputBorder.none,
+            hintStyle: const TextStyle(fontSize: 14),
           ),
+          style: theme.textTheme.bodyLarge,
         ),
       ),
-      Divider(
-        height: 1,
-        color: theme.dividerColor.withValues(alpha: 0.1),
-      ),
+      Divider(height: 1, color: theme.dividerColor.withValues(alpha: 0.1)),
       Container(
         height: 52,
         padding: const EdgeInsets.only(left: 12, right: 12),
@@ -319,7 +306,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
             //       }
             //     },
             //     icon: Icon(Icons.edit_note, size: 28, color: color),
-            //     title: '笔记',
+            //     title: 'enum.fav_tab.note'.tr,
             //   ),
             item(
               onTap: () {
@@ -343,9 +330,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
                 onTap: () async {
                   if (imageList.length >= limit) {
                     SmartDialog.showToast(
-                      'common.select_up_to_images'.trParams({
-                        'var0': (limit).toString(),
-                      }),
+                      'common.select_up_to_images'.trParams({'var0': '$limit'}),
                     );
                     return;
                   }
@@ -400,7 +385,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
       oid: widget.oid,
       root: widget.root,
       parent: widget.parent,
-      // Bilibili recognizes this fixed prefix; it must not be localized.
+      // Bilibili recognizes this protocol prefix; keep it independent of locale.
       message: widget.replyItem != null && widget.replyItem!.root != 0
           ? ' 回复 @${widget.replyItem!.member.name} : $message'
           : message,
@@ -440,7 +425,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
         warnings.isEmpty
             ? 'reply.formula_not_found'.tr
             : 'reply.formula_unrecognized'.trParams({
-                'var0': (warnings.join('、')).toString(),
+                'var0': warnings.join(', '),
               }),
       );
       return;
@@ -450,9 +435,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
     _latexOn.value = true;
     if (warnings.isNotEmpty) {
       SmartDialog.showToast(
-        'reply.text_unrecognized'.trParams({
-          'var0': (warnings.join('、')).toString(),
-        }),
+        'reply.formula_unrecognized'.trParams({'var0': warnings.join(', ')}),
       );
     }
   }
@@ -471,10 +454,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
       final delta = RichTextEditingDeltaReplacement(
         oldText: oldValue.text,
         replacementText: item.rawText,
-        replacedRange: TextRange(
-          start: item.range.start,
-          end: item.range.end,
-        ),
+        replacedRange: TextRange(start: item.range.start, end: item.range.end),
         selection: TextSelection.collapsed(
           offset: item.range.start + item.rawText.length,
         ),

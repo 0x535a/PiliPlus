@@ -1,10 +1,9 @@
-import 'package:get/get.dart';
-
 import 'dart:async' show FutureOr;
 import 'dart:io' show File, Platform;
 import 'dart:math' as math;
 import 'dart:typed_data' show Uint8List;
 
+import 'package:get/get.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/utils/cache_manager.dart';
@@ -131,7 +130,6 @@ abstract final class ImageUtils {
         await saveFileImg(
           filePath: videoPath,
           fileName: videoName,
-          type: FileType.video,
           needToast: true,
         );
       }
@@ -264,7 +262,6 @@ abstract final class ImageUtils {
     } else {
       SmartDialog.dismiss();
       final savePath = await FilePicker.saveFile(
-        type: FileType.image,
         fileName: fileName,
         bytes: Uint8List(0),
       );
@@ -282,7 +279,6 @@ abstract final class ImageUtils {
   static Future<void> saveFileImg({
     required String filePath,
     required String fileName,
-    FileType type = FileType.image,
     bool needToast = false,
   }) async {
     final file = File(filePath);
@@ -300,7 +296,6 @@ abstract final class ImageUtils {
       );
     } else {
       final savePath = await FilePicker.saveFile(
-        type: type,
         fileName: fileName,
         bytes: Uint8List(0),
       );

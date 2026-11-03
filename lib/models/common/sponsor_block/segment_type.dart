@@ -83,7 +83,13 @@ enum SegmentType {
     Color(0xFFff9900),
     [ActionType.skip],
   ),
-  ;
+  jumpscare(
+    'enum.sb_segment.jumpscare.title',
+    'enum.sb_segment.jumpscare.short',
+    'enum.sb_segment.jumpscare.desc',
+    Color(0xFFe53935),
+    [ActionType.mute],
+  );
 
   final String _titleKey;
   final String _shortTitleKey;
