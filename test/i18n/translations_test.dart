@@ -5,6 +5,7 @@ import 'package:PiliPlus/i18n/strings/en_us.dart';
 import 'package:PiliPlus/i18n/strings/ja_jp.dart';
 import 'package:PiliPlus/i18n/strings/zh_cn.dart';
 import 'package:PiliPlus/models/common/mine_tab_type.dart';
+import 'package:PiliPlus/models/common/rcmd_source.dart';
 import 'package:PiliPlus/models/common/sponsor_block/segment_type.dart';
 import 'package:PiliPlus/pages/common/dyn/common_dyn_page.dart';
 import 'package:PiliPlus/models/common/video/base_quality.dart';
@@ -81,6 +82,13 @@ void main() {
 
       expect(AudioQuality.hiRes.desc, messages['enum.audio_quality.hi_res']);
       expect(MineTabType.later.label, messages['video_menu.watch_later']);
+      for (final source in RcmdSource.values) {
+        expect(source.label, messages['enum.rcmd_source.${source.name}']);
+        expect(
+          'setting.recommend.source_changed'.trParams({'source': source.label}),
+          contains(source.label),
+        );
+      }
       expect(
         VideoQuality.superResolution.shortDesc,
         messages['enum.video_quality.smart_repair'],

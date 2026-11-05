@@ -19,9 +19,14 @@ which fixes silence padding overwriting audio channel pointers. See also
 The reported crash is consistent with this defect; playback verification is
 still necessary to establish that it resolves the original reproduction.
 
-PiliPlus explicitly retains the old macOS scaletempo2 window size (20 ms) and
-search interval (30 ms) to minimize changes to the previous sound. Other
-platforms use their default speed filter again.
+PiliPlus uses the backend's default speed processing on macOS. The previous
+explicit scaletempo2 window size (20 ms) and search interval (30 ms) are removed
+for listening comparison; the mpv 0.39.0 upgrade and its crash fixes remain.
+
+The pinned Apple FFmpeg libraries do not include `alimiter`. On iOS and macOS,
+volume changes (including amplification above 100% and mute/restore) therefore
+continue to use mpv's volume property directly and do not modify `af`. Volume
+limiting remains enabled on the other platforms as supplied by main.
 
 To refresh the native frameworks, run `make clean` in this package's `macos`
 directory, then run `flutter pub get` and `pod install` in the application's

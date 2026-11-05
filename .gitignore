@@ -151,14 +151,8 @@ dist
 
 test*
 !/test/
-/test/*
-!/test/i18n/
-/test/i18n/*
-!/test/i18n/translations_test.dart
-!/test/services/
-/test/services/*
-!/test/services/audio_handler_test.dart
-!/test/services/ios_pip_test.dart
+!/test/**
+/test/**/.DS_Store
 
 /doc/*
 !/doc/pip/

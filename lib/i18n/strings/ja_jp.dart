@@ -3448,4 +3448,15 @@ const Map<String, String> jaJP = {
   "player.segment_end": "終了",
   'login.captcha_load_failed': '認証を読み込めませんでした',
   'player.pin_window': '最前面に表示',
+
+  // Main integration: captcha recovery and recommendation sources.
+  "login.captcha_unavailable": "認証サービスは一時的に利用できません。後でもう一度試すか、QRコードでログインしてください。",
+  "login.captcha_incomplete": "認証結果が不完全です。もう一度お試しください。",
+  "login.captcha_load_retry": "認証の読み込みに失敗しました。後でもう一度試すか、QRコードでログインしてください。",
+  "setting.recommend.source": "ホームのおすすめ取得元",
+  "setting.recommend.desktop_desc": "公開されているWeb版のおすすめAPIに、哔哩哔哩公式Windowsクライアントのホーム画面と同じリクエストパラメーターを使用します。非公開APIやデバイスフィンガープリントは使用しません。",
+  "setting.recommend.source_changed": "@sourceに切り替えました",
+  "enum.rcmd_source.app": "アプリ版",
+  "enum.rcmd_source.web": "Web版",
+  "enum.rcmd_source.desktop": "デスクトップ / PC",
 };

@@ -3398,4 +3398,15 @@ const Map<String, String> zhCN = {
   "player.segment_end": "结束",
   'login.captcha_load_failed': '验证码加载失败',
   'player.pin_window': '置顶',
+
+  // Main integration: captcha recovery and recommendation sources.
+  "login.captcha_unavailable": "验证码服务暂时不可用，请稍后重试或使用扫码登录",
+  "login.captcha_incomplete": "验证结果不完整，请重试",
+  "login.captcha_load_retry": "加载验证码失败，请稍后重试或使用扫码登录",
+  "setting.recommend.source": "首页推荐来源",
+  "setting.recommend.desktop_desc": "沿用公开的网页推荐接口，按哔哩哔哩官方 Windows 客户端首页实际发送的参数组合请求，以获得更接近官方客户端的推荐体验；不涉及私有接口与设备指纹",
+  "setting.recommend.source_changed": "已切换为@source",
+  "enum.rcmd_source.app": "App 端",
+  "enum.rcmd_source.web": "Web 端",
+  "enum.rcmd_source.desktop": "桌面端 / PC",
 };

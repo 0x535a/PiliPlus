@@ -1,20 +1,28 @@
 import 'package:PiliPlus/http/video.dart';
+import 'package:PiliPlus/models/common/rcmd_source.dart';
 import 'package:PiliPlus/pages/rcmd/controller.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/utils/recommend_filter.dart';
+import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 
 List<SettingsModel> get recommendSettings => [
-  SwitchModel(
-    title: 'setting.recommend.app_rcmd'.tr,
-    subtitle: 'setting.recommend.app_rcmd_desc'.tr,
-    leading: const Icon(Icons.model_training_outlined),
-    setKey: SettingBoxKey.appRcmd,
-    defaultVal: true,
-    needReboot: true,
+  PopupModel(
+    title: 'setting.recommend.source'.tr,
+    leading: const Icon(Icons.swap_horiz_outlined),
+    value: () => Pref.rcmdSource,
+    items: RcmdSource.values,
+    onSelected: _switchRcmdSource,
+  ),
+  NormalModel(
+    title: 'enum.rcmd_source.desktop'.tr,
+    subtitle: 'setting.recommend.desktop_desc'.tr,
+    leading: const Icon(Icons.desktop_windows_outlined),
   ),
   SwitchModel(
     title: 'setting.recommend.save_refresh'.tr,
@@ -106,3 +114,24 @@ List<SettingsModel> get recommendSettings => [
     onChanged: (value) => RecommendFilter.applyFilterToRelatedVideos = value,
   ),
 ];
+
+void _switchRcmdSource(RcmdSource value, VoidCallback setState) {
+  // 同步旧键（旧版本只有 app / web 二选一），保证降级后语义一致
+  GStorage.setting
+      .put(SettingBoxKey.appRcmd, value == RcmdSource.app)
+      .whenComplete(setState);
+  GStorage.setting.put(SettingBoxKey.rcmdSource, value.index);
+  try {
+    Get.find<RcmdController>()
+      ..rcmdSource = value
+      ..lastRefreshAt = null
+      // 用 onReload 而不是 onRefresh：切换来源后不应把旧来源的列表
+      // 拼到新来源的数据前面（"保留上次内容"只在同一来源内生效）
+      ..onReload();
+  } catch (e) {
+    if (kDebugMode) debugPrint('$e');
+  }
+  SmartDialog.showToast(
+    'setting.recommend.source_changed'.trParams({'source': value.label}),
+  );
+}

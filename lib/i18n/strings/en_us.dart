@@ -3555,4 +3555,15 @@ const Map<String, String> enUS = {
   "player.segment_end": "End",
   'login.captcha_load_failed': 'Failed to load verification',
   'player.pin_window': 'Always on top',
+
+  // Main integration: captcha recovery and recommendation sources.
+  "login.captcha_unavailable": "Verification is temporarily unavailable. Try again later or sign in with a QR code.",
+  "login.captcha_incomplete": "Verification result is incomplete. Please try again.",
+  "login.captcha_load_retry": "Failed to load verification. Try again later or sign in with a QR code.",
+  "setting.recommend.source": "Home recommendation source",
+  "setting.recommend.desktop_desc": "Uses the public web recommendation API with the request parameters used by the official Bilibili Windows client for a similar recommendation experience. No private APIs or device fingerprinting are involved.",
+  "setting.recommend.source_changed": "Switched to @source",
+  "enum.rcmd_source.app": "App",
+  "enum.rcmd_source.web": "Web",
+  "enum.rcmd_source.desktop": "Desktop / PC",
 };
