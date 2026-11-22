@@ -25,6 +25,10 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
     required this.enableMultiSelect,
     required this.progress,
     required this.updatePageDm,
+    required this.updatePageSeg,
+    required this.updatePageVolume,
+    required this.updatePagePlayInfo,
+    required this.updatePageSeasonInfo,
   });
 
   final BaseMultiSelectMixin<T> controller;
@@ -34,6 +38,10 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
   final bool enableMultiSelect;
   final ChangeNotifier progress;
   final ValueChanged<DownloadPageInfo> updatePageDm;
+  final ValueChanged<DownloadPageInfo> updatePageSeg;
+  final ValueChanged<DownloadPageInfo> updatePageVolume;
+  final ValueChanged<DownloadPageInfo> updatePagePlayInfo;
+  final ValueChanged<DownloadPageInfo> updatePageSeasonInfo;
 
   @override
   Widget build(BuildContext context) {
@@ -73,10 +81,35 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
                     Get.back();
                     updatePageDm(pageInfo);
                   },
-                  child: Text(
-                    'download.update_danmaku'.tr,
-                    style: const TextStyle(fontSize: 14),
-                  ),
+                  child: Text('download.update_danmaku'.tr),
+                ),
+                DialogOption(
+                  onPressed: () {
+                    Get.back();
+                    updatePageSeg(pageInfo);
+                  },
+                  child: Text('download.update_segment_action'.tr),
+                ),
+                DialogOption(
+                  onPressed: () {
+                    Get.back();
+                    updatePageSeasonInfo(pageInfo);
+                  },
+                  child: Text('download.update_season_info'.tr),
+                ),
+                DialogOption(
+                  onPressed: () {
+                    Get.back();
+                    updatePageVolume(pageInfo);
+                  },
+                  child: Text('download.update_volume'.tr),
+                ),
+                DialogOption(
+                  onPressed: () {
+                    Get.back();
+                    updatePagePlayInfo(pageInfo);
+                  },
+                  child: Text('download.update_play_info'.tr),
                 ),
               ],
             ),

@@ -24,16 +24,21 @@ abstract final class DateFormatUtils {
 
     final diffInMins = diff.inMinutes;
     if (diffInMins < 1) return 'general.just_now'.tr;
-    if (diffInMins < 60) return 'general.minutes_ago'.trParams({'var0': (diffInMins).toString()});
+    if (diffInMins < 60)
+      return 'general.minutes_ago'.trParams({'var0': (diffInMins).toString()});
 
     final diffInHours = diff.inHours;
-    if (diffInHours < 24) return 'general.hours_ago'.trParams({'var0': (diffInHours).toString()});
+    if (diffInHours < 24)
+      return 'general.hours_ago'.trParams({'var0': (diffInHours).toString()});
 
     final today = DateTime(now.year, now.month, now.day);
     final dateDay = DateTime(date.year, date.month, date.day);
     final dayDiff = today.difference(dateDay).inDays;
     if (dayDiff == 1) {
-      return 'general.yesterday'.trParams({'var0': (_twoDigits(date.hour)).toString(), 'var1': (_twoDigits(date.minute)).toString()});
+      return 'general.yesterday'.trParams({
+        'var0': (_twoDigits(date.hour)).toString(),
+        'var1': (_twoDigits(date.minute)).toString(),
+      });
     }
     if (dayDiff < 4) {
       return 'general.days_ago'.trParams({'var0': (dayDiff).toString()});
@@ -57,11 +62,15 @@ abstract final class DateFormatUtils {
     final today = DateTime(now.year, now.month, now.day);
     final dateDay = DateTime(date.year, date.month, date.day);
     if (today == dateDay) {
-      return '${isHistory ? '今天 ' : ''}${_twoDigits(date.hour)}:${_twoDigits(date.minute)}';
+      final clock = '${_twoDigits(date.hour)}:${_twoDigits(date.minute)}';
+      return isHistory ? 'history.time_today'.trParams({'time': clock}) : clock;
     }
     final isYesterday = today.subtract(const Duration(days: 1)) == dateDay;
     if (isYesterday) {
-      return 'general.yesterday'.trParams({'var0': (_twoDigits(date.hour)).toString(), 'var1': (_twoDigits(date.minute)).toString()});
+      return 'general.yesterday'.trParams({
+        'var0': (_twoDigits(date.hour)).toString(),
+        'var1': (_twoDigits(date.minute)).toString(),
+      });
     }
     if (isHistory) {
       final DateFormat sdf = now.year == date.year

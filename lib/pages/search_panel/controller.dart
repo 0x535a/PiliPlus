@@ -57,7 +57,7 @@ class SearchPanelController<R extends SearchNumData<T>, T>
         }),
       );
     }
-    SmartDialog.showLoading(msg: 'loading');
+    SmartDialog.showLoading(msg: 'common.loading'.tr);
     onReload().whenComplete(SmartDialog.dismiss);
   }
 

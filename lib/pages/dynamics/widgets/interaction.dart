@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:PiliPlus/common/widgets/gesture/tap_gesture_recognizer.dart';
 import 'package:PiliPlus/models/dynamics/result.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -38,7 +39,7 @@ Widget dynInteraction({
   } catch (e) {
     if (kDebugMode) {
       return Text(
-        'interaction error: $e',
+        'common.operation_error'.trParams({'error': '$e'}),
         style: TextStyle(color: theme.colorScheme.error),
       );
     }

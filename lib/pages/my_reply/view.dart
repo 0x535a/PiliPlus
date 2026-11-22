@@ -7,13 +7,13 @@ import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
+import 'package:PiliPlus/pages/article/view.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:PiliPlus/pages/video/reply_reply/view.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/bili_utils.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
-import 'package:PiliPlus/utils/reply_scheme_helper.dart';
 import 'package:PiliPlus/utils/reply_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -60,10 +60,10 @@ class _MyReplyState extends State<MyReply> with DynMixin {
         actions: [
           if (kDebugMode) ...[
             IconButton(
-              tooltip: 'Clear',
+              tooltip: 'common.clear'.tr,
               onPressed: () => showConfirmDialog(
                 context: context,
-                title: const Text('Clear Local Storage?'),
+                title: Text('my_reply.clear_local_confirm'.tr),
                 onConfirm: () {
                   GStorage.reply!.clear();
                   _replies.clear();
@@ -73,7 +73,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
               icon: const Icon(Icons.clear_all),
             ),
             IconButton(
-              tooltip: 'Refresh',
+              tooltip: 'search.refresh'.tr,
               onPressed: () => setState(_initReply),
               icon: const Icon(Icons.refresh),
             ),
@@ -137,16 +137,11 @@ class _MyReplyState extends State<MyReply> with DynMixin {
           secondRpId: secondRpId,
         );
       case 12:
-        PageUtils.toDupNamed(
-          '/articlePage',
-          parameters: {
-            'id': replyInfo.oid.toString(),
-            'type': 'read',
-          },
-          arguments: {
-            rootRpIdKey: rootRpId,
-            secondRpIdKey: ?secondRpId,
-          },
+        ArticlePage.toArticlePage(
+          id: replyInfo.oid.toString(),
+          type: .read,
+          rootRpId: rootRpId,
+          secondRpId: secondRpId,
         );
       case _:
         if (BiliUtils.isDynOrArticle(type)) {

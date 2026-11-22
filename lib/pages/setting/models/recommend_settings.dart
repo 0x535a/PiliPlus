@@ -2,6 +2,7 @@ import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/common/rcmd_source.dart';
 import 'package:PiliPlus/pages/rcmd/controller.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
+import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/utils/recommend_filter.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -12,17 +13,11 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 
 List<SettingsModel> get recommendSettings => [
-  PopupModel(
-    title: 'setting.recommend.source'.tr,
-    leading: const Icon(Icons.swap_horiz_outlined),
-    value: () => Pref.rcmdSource,
-    items: RcmdSource.values,
-    onSelected: _switchRcmdSource,
-  ),
   NormalModel(
-    title: 'enum.rcmd_source.desktop'.tr,
-    subtitle: 'setting.recommend.desktop_desc'.tr,
-    leading: const Icon(Icons.desktop_windows_outlined),
+    title: 'setting.recommend.source'.tr,
+    getSubtitle: () => Pref.rcmdSource.label,
+    leading: const Icon(Icons.swap_horiz_outlined),
+    onTap: _showRcmdSourceDialog,
   ),
   SwitchModel(
     title: 'setting.recommend.save_refresh'.tr,
@@ -114,6 +109,29 @@ List<SettingsModel> get recommendSettings => [
     onChanged: (value) => RecommendFilter.applyFilterToRelatedVideos = value,
   ),
 ];
+
+Future<void> _showRcmdSourceDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final res = await showDialog<RcmdSource>(
+    context: context,
+    builder: (context) => SelectDialog<RcmdSource>(
+      title: 'setting.recommend.source'.tr,
+      value: Pref.rcmdSource,
+      values: RcmdSource.values.map((e) => (e, e.label)).toList(),
+      subtitleBuilder: (context, index, type) {
+        if (type == .desktop) {
+          return Text('setting.recommend.desktop_desc'.tr);
+        }
+        return null;
+      },
+    ),
+  );
+  if (res != null) {
+    _switchRcmdSource(res, setState);
+  }
+}
 
 void _switchRcmdSource(RcmdSource value, VoidCallback setState) {
   // 同步旧键（旧版本只有 app / web 二选一），保证降级后语义一致

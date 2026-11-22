@@ -14,6 +14,7 @@ import 'package:PiliPlus/grpc/bilibili/im/interfaces/v1.pb.dart'
 import 'package:PiliPlus/grpc/bilibili/im/type.pb.dart' show Msg, MsgType;
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/models/common/image_preview_type.dart';
+import 'package:PiliPlus/pages/article/view.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
@@ -250,14 +251,9 @@ class ChatItem extends StatelessWidget {
   Widget msgTypeArticleCard_12(dynamic content, Color textColor) {
     return GestureDetector(
       behavior: .opaque,
-      onTap: () => Get.toNamed(
-        '/articlePage',
-        parameters: {
-          'id': 'live_follow.text_1'.trParams({
-            'var0': content['rid'].toString(),
-          }),
-          'type': "read",
-        },
+      onTap: () => ArticlePage.toArticlePage(
+        id: content['rid'].toString(),
+        type: .read,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -534,7 +530,8 @@ class ChatItem extends StatelessWidget {
           }
           dynamic bvid = content["bvid"];
           if (aid == null && bvid == null) {
-            SmartDialog.showToast('null');
+            SmartDialog.showToast('video.resource_not_found'.tr);
+            return;
           }
           bvid ??= IdUtils.av2bv(aid);
           SmartDialog.showLoading();
@@ -559,14 +556,9 @@ class ChatItem extends StatelessWidget {
       // article
       case 6:
         type = 'whisper_detail.column'.tr;
-        onTap = () => Get.toNamed(
-          '/articlePage',
-          parameters: {
-            'id': 'live_follow.text_1'.trParams({
-              'var0': content['id'].toString(),
-            }),
-            'type': 'read',
-          },
+        onTap = () => ArticlePage.toArticlePage(
+          id: content['id'].toString(),
+          type: .read,
         );
         break;
 
@@ -583,7 +575,9 @@ class ChatItem extends StatelessWidget {
 
       default:
         onTap = () => SmartDialog.showToast(
-          'unsupported source type: ${content['source']}',
+          'whisper_detail.unsupported_source'.trParams({
+            'type': '${content['source']}',
+          }),
         );
     }
     return GestureDetector(

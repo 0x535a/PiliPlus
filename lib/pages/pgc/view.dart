@@ -56,6 +56,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
     super.build(context);
     final ThemeData theme = Theme.of(context);
     return refreshIndicator(
+      key: controller.refreshKey,
       onRefresh: controller.onRefresh,
       child: CustomScrollView(
         controller: controller.scrollController,
@@ -137,16 +138,14 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
                               tabs: response.map(
                                 (item) {
                                   return Tab(
-                                    text:
-                                        '${item.date} ${item.isToday == 1 ? 'common.today'.tr : '周${[
-                                                'common.one'.tr,
-                                                '二',
-                                                '三',
-                                                '四',
-                                                '五',
-                                                '六',
-                                                '日',
-                                              ][item.dayOfWeek! - 1]}'}',
+                                    text: [
+                                      item.date,
+                                      if (item.isToday == 1)
+                                        'common.today'.tr
+                                      else if (item.dayOfWeek case final day?
+                                          when day >= 1 && day <= 7)
+                                        'pgc.weekday_$day'.tr,
+                                    ].nonNulls.join(' '),
                                   );
                                 },
                               ).toList(),

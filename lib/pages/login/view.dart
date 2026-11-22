@@ -7,7 +7,6 @@ import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_insets_safe_area.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/pages/login/controller.dart';
-import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:PiliPlus/utils/extension/widget_ext.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
@@ -34,14 +33,22 @@ class _LoginPageState extends State<LoginPage> {
   // 二维码生成时间
   bool showPassword = false;
   GlobalKey globalKey = GlobalKey();
+  late bool isPortrait;
+  late ThemeData theme;
+  late EdgeInsets padding;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _loginPageCtr.didChangeDependencies(context);
+    theme = Theme.of(context);
+    isPortrait = MediaQuery.isPortraitOf(context);
+    padding =
+        MediaQuery.viewPaddingOf(context).copyWith(top: 0) +
+        const EdgeInsets.only(bottom: 25);
   }
 
-  Widget loginByQRCode(ThemeData theme) {
+  Widget loginByQRCode() {
     return Column(
       children: [
         const SizedBox(height: 20),
@@ -172,7 +179,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget loginByCookie(ThemeData theme) {
+  Widget loginByCookie() {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -216,7 +223,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget loginByPassword(ThemeData theme) {
+  Widget loginByPassword() {
     return Column(
       children: [
         const SizedBox(height: 20),
@@ -369,7 +376,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget loginBySmS(ThemeData theme) {
+  Widget loginBySmS() {
     return Column(
       children: [
         const SizedBox(height: 20),
@@ -527,15 +534,8 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  late EdgeInsets padding;
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    padding =
-        MediaQuery.viewPaddingOf(context).copyWith(top: 0) +
-        const EdgeInsets.only(bottom: 25);
-    final isLandscape = !MediaQuery.sizeOf(context).isPortrait;
     return SimpleScaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -546,7 +546,7 @@ class _LoginPageState extends State<LoginPage> {
         title: Row(
           children: [
             Text('login.login'.tr),
-            if (isLandscape)
+            if (!isPortrait)
               Expanded(
                 child: Align(
                   alignment: Alignment.centerRight,
@@ -581,12 +581,12 @@ class _LoginPageState extends State<LoginPage> {
                           ],
                         ),
                       ),
-                      const Tab(
-                        child: const Row(
+                      Tab(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            Icon(Icons.cookie_outlined),
-                            Text(' Cookie'),
+                          children: [
+                            const Icon(Icons.cookie_outlined),
+                            Text('login.cookie_label'.tr),
                           ],
                         ),
                       ),
@@ -597,27 +597,10 @@ class _LoginPageState extends State<LoginPage> {
               ),
           ],
         ),
-        bottom: !isLandscape
-            ? TabBar(
-                tabs: [
-                  Tab(
-                    icon: const Icon(Icons.password),
-                    text: 'login.password_label'.tr,
-                  ),
-                  Tab(
-                    icon: const Icon(Icons.sms_outlined),
-                    text: 'login.sms_method_label'.tr,
-                  ),
-                  Tab(icon: const Icon(Icons.qr_code), text: 'login.scan'.tr),
-                  const Tab(icon: Icon(Icons.cookie_outlined), text: 'Cookie'),
-                ],
-                controller: _loginPageCtr.tabController,
-              )
-            : null,
       ),
       body: Column(
         children: [
-          if (!isLandscape)
+          if (isPortrait)
             TabBar(
               tabs: [
                 Tab(
@@ -629,9 +612,9 @@ class _LoginPageState extends State<LoginPage> {
                   text: 'login.sms_method_label'.tr,
                 ),
                 Tab(icon: const Icon(Icons.qr_code), text: 'login.scan'.tr),
-                const Tab(
+                Tab(
                   icon: const Icon(Icons.cookie_outlined),
-                  text: 'Cookie',
+                  text: 'login.cookie_label'.tr,
                 ),
               ],
               controller: _loginPageCtr.tabController,
@@ -648,10 +631,10 @@ class _LoginPageState extends State<LoginPage> {
                 child: tabBarView(
                   controller: _loginPageCtr.tabController,
                   children: [
-                    tabViewOuter(loginByPassword(theme)),
-                    tabViewOuter(loginBySmS(theme)),
-                    tabViewOuter(loginByQRCode(theme)),
-                    tabViewOuter(loginByCookie(theme)),
+                    tabViewOuter(loginByPassword()),
+                    tabViewOuter(loginBySmS()),
+                    tabViewOuter(loginByQRCode()),
+                    tabViewOuter(loginByCookie()),
                   ],
                 ),
               ),

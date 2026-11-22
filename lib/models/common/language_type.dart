@@ -16,13 +16,11 @@ enum LanguageType implements EnumWithLabel {
     LanguageType.jaJP => const Locale('ja', 'JP'),
   };
 
-  /// Language self-names are conventionally shown untranslated;
-  /// only "follow system" is localized.
   @override
   String get label => switch (this) {
     LanguageType.system => 'setting.language.system'.tr,
     LanguageType.zhCN => 'general.simplified_chinese'.tr,
-    LanguageType.enUS => 'English',
+    LanguageType.enUS => 'setting.language.english'.tr,
     LanguageType.jaJP => 'general.japanese'.tr,
   };
 }

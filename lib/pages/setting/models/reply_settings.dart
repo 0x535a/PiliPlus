@@ -4,6 +4,7 @@ import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/grpc/reply.dart';
 import 'package:PiliPlus/models/common/reply/reply_sort_type.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
+import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -96,6 +97,14 @@ List<SettingsModel> get replySettings => [
       ReplyGrpc.replyRegExp = value;
       ReplyGrpc.enableFilter = value.pattern.isNotEmpty;
     },
+  ),
+  NormalModel(
+    title: 'setting.reply.thread_fold_depth'.tr,
+    getSubtitle: () => 'setting.reply.thread_fold_depth_current'.trParams({
+      'depth': '${Pref.foldDepth}',
+    }),
+    leading: const Icon(Icons.compress),
+    onTap: _showReplyDepthDialog,
   ),
   SwitchModel(
     title: 'setting.extra.reply_word_search'.tr,
@@ -237,3 +246,24 @@ Future<void> _showReplyAtBlockDialog(
 
 void _onBlockAtOnlyReplyChanged(bool value) =>
     ReplyGrpc.blockAtOnlyReply = value;
+
+Future<void> _showReplyDepthDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final res = await showDialog<double>(
+    context: context,
+    builder: (context) => SliderDialog(
+      title: Text('setting.reply.thread_fold_depth'.tr),
+      min: 0,
+      max: 18,
+      divisions: 19,
+      precise: 0,
+      value: Pref.foldDepth.toDouble(),
+    ),
+  );
+  if (res != null) {
+    GStorage.setting.put(SettingBoxKey.foldDepth, res.toInt());
+    setState();
+  }
+}

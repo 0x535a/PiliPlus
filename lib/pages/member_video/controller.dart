@@ -71,6 +71,7 @@ class MemberVideoCtr
   bool isLoadPrevious = false;
   bool? hasPrev;
 
+  @override
   GlobalKey<RefreshIndicatorState>? refreshKey;
 
   @override
@@ -191,7 +192,7 @@ class MemberVideoCtr
               'mediaId': seasonId ?? seriesId ?? mid,
               'oid': oid,
               'favTitle':
-                  '$username: ${title ?? episodicButton.text ?? '播放全部'}',
+                  '$username: ${title ?? episodicButton.text ?? 'player.play_all'.tr}',
               if (seriesId == null) 'count': ?count,
               if (seasonId != null || seriesId != null)
                 'mediaType': params['page_type'],
@@ -233,7 +234,7 @@ class MemberVideoCtr
               'mediaId': seasonId ?? seriesId ?? mid,
               'oid': IdUtils.bv2av(element.bvid!),
               'favTitle':
-                  '$username: ${title ?? episodicButton.text ?? '播放全部'}',
+                  '$username: ${title ?? episodicButton.text ?? 'player.play_all'.tr}',
               if (seriesId == null) 'count': ?count,
               if (seasonId != null || seriesId != null)
                 'mediaType': Uri.parse(

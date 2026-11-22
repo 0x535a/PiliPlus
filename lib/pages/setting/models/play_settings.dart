@@ -311,6 +311,12 @@ List<SettingsModel> get playSettings => [
     setKey: SettingBoxKey.keyboardControl,
     defaultVal: true,
   ),
+  SwitchModel(
+    title: 'setting.play.auto_wear_medal'.tr,
+    leading: const Icon(MdiIcons.medalOutline),
+    setKey: SettingBoxKey.autoWearMedal,
+    defaultVal: false,
+  ),
   PopupModel(
     title: 'setting.play.superchat_type'.tr,
     leading: const Icon(Icons.live_tv),

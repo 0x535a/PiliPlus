@@ -63,7 +63,9 @@ class _UpPanelState extends State<UpPanel> {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: 'Live(${upData.liveUsers?.count ?? 0})',
+                      text: 'dyn.live_count'.trParams({
+                        'count': '${upData.liveUsers?.count ?? 0}',
+                      }),
                     ),
                     if (!isTop) ...[
                       const TextSpan(text: '\n'),

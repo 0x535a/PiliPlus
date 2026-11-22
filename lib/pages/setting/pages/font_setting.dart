@@ -7,7 +7,6 @@ import 'package:PiliPlus/utils/extension/box_ext.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
-import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:PiliPlus/utils/font_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -64,7 +63,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     colorScheme = ColorScheme.of(context);
-    isPortrait = MediaQuery.sizeOf(context).isPortrait;
+    isPortrait = MediaQuery.isPortraitOf(context);
     scrollController = PrimaryScrollController.of(context);
   }
 
@@ -179,12 +178,12 @@ class _FontSettingPageState extends State<FontSettingPage> {
                   'abcdefghijklmnopqrstuvwxyz\n'
                   'ABCDEFGHIJKLMNOPQRSTUVWXYZ\n'
                   '1234567890.:,;\'"(!?)+-*/=\n'
-                  '${Platform.isWindows
-                      ? "中国智造，惠及全球"
+                  '${(Platform.isWindows
+                      ? 'setting.font.sample_windows'
                       : Platform.isMacOS || Platform.isIOS
-                      ? "汉体书写信息技术标准相容"
-                      : "我能吞下玻璃而不伤身体"}\n\n'
-                  '注：部分字体可能无法应用',
+                      ? 'setting.font.sample_apple'
+                      : 'setting.font.sample_default').tr}\n\n'
+                  '${'setting.font.preview_note'.tr}',
                   style: TextStyle(
                     fontFamily: _selectedFont ?? '',
                     fontWeight: .values[_selectedWeight],

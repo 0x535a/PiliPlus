@@ -1,0 +1,4 @@
+"NSAppleMusicUsageDescription" = "PiliPlus がメディアライブラリにアクセスすることを許可してください。";
+"NSPhotoLibraryUsageDescription" = "PiliPlus が写真ライブラリにアクセスすることを許可してください。";
+"NSLocalNetworkUsageDescription" = "DLNA キャスト機器を検出して接続するために、ローカルネットワークへのアクセスが必要です。";
+"NSCameraUsageDescription" = "PiliPlus がカメラを使用することを許可してください。";

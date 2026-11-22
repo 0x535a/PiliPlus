@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Search</string>
+    <string name="offline_video">Offline videos</string>
+    <string name="media_refresh">Refresh</string>
+    <string name="media_danmaku">Toggle danmaku</string>
+    <string name="media_rewind">Rewind</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_play">Play</string>
+    <string name="media_fast_forward">Fast forward</string>
+</resources>

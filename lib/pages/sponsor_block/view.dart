@@ -82,7 +82,10 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           showDialog(
             context: context,
             builder: (_) => AlertDialog(
-              title: Text('sponsor_block.minimum_segment_duration'.tr, style: titleStyle),
+              title: Text(
+                'sponsor_block.minimum_segment_duration'.tr,
+                style: titleStyle,
+              ),
               content: TextFormField(
                 keyboardType: const .numberWithOptions(decimal: true),
                 controller: _textController,
@@ -115,7 +118,10 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
             ),
           );
         },
-        title: Text('sponsor_block.minimum_segment_duration'.tr, style: titleStyle),
+        title: Text(
+          'sponsor_block.minimum_segment_duration'.tr,
+          style: titleStyle,
+        ),
         subtitle: Text(
           'sponsor_block.ignore_segments_shorter_than_this_duration'.tr,
           style: subTitleStyle,
@@ -165,7 +171,8 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                   decoration: const InputDecoration(errorMaxLines: 2),
                   validator: (value) {
                     if ((value?.length ?? -1) < 30) {
-                      return 'sponsor_block.user_id_must_be_a_plain_string_at_least_30_characters_long'.tr;
+                      return 'sponsor_block.user_id_must_be_a_plain_string_at_least_30_characters_long'
+                          .tr;
                     }
                     return null;
                   },
@@ -258,7 +265,8 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         ),
         subtitle: Text(
           // from origin extension
-          'sponsor_block.this_feature_tracks_which_segments_you_skip_to_let_users_know_how_many_people_their_submissions_have_helped_at_the_same_time_liking_serves_as_a_basis_to_ensure_that_spam_does_not_pollute_the_database_every_time_you_skip_a_segment_we_will_send_a_message_to_the_server_we_hope_everyone_enables_this_setting_for_more_accurate_statistics'.tr,
+          'sponsor_block.this_feature_tracks_which_segments_you_skip_to_let_users_know_how_many_people_their_submissions_have_helped_at_the_same_time_liking_serves_as_a_basis_to_ensure_that_spam_does_not_pollute_the_database_every_time_you_skip_a_segment_we_will_send_a_message_to_the_server_we_hope_everyone_enables_this_setting_for_more_accurate_statistics'
+              .tr,
           style: subTitleStyle,
         ),
         trailing: Transform.scale(
@@ -414,9 +422,9 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         title: Text.rich(
           TextSpan(
             children: [
-              const TextSpan(
-                text: 'Color Picker ',
-                style: TextStyle(fontSize: 15),
+              TextSpan(
+                text: '${'common.color_picker'.tr} ',
+                style: const TextStyle(fontSize: 15),
               ),
               WidgetSpan(
                 alignment: PlaceholderAlignment.middle,

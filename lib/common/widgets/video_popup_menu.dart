@@ -292,8 +292,10 @@ class VideoPopupMenu extends StatelessWidget {
                         return AlertDialog(
                           title: Text('common.tip'.tr),
                           content: Text(
-                            '确定拉黑:${videoItem.owner.name}(${videoItem.owner.mid})?'
-                            '\n\n注：被拉黑的Up可以在隐私设置-黑名单管理中解除',
+                            'video_menu.block_confirm'.trParams({
+                              'name': '${videoItem.owner.name}',
+                              'mid': '${videoItem.owner.mid}',
+                            }),
                           ),
                           actions: [
                             TextButton(

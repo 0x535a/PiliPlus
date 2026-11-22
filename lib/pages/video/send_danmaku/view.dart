@@ -396,7 +396,7 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
       builder: (context) => AlertDialog(
         clipBehavior: Clip.hardEdge,
         contentPadding: const EdgeInsets.symmetric(vertical: 16),
-        title: const Text('Color Picker'),
+        title: Text('common.color_picker'.tr),
         content: SlideColorPicker(
           color: _color.value,
           onChanged: (Color? color) {

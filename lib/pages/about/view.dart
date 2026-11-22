@@ -172,7 +172,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
           ListTile(
             onTap: () => PageUtils.launchURL(Constants.sourceCodeUrl),
             leading: const Icon(Icons.code),
-            title: const Text('Source Code'),
+            title: Text('about.source_code'.tr),
             subtitle: Text(Constants.sourceCodeUrl, style: subTitleStyle),
           ),
           if (Platform.isAndroid)

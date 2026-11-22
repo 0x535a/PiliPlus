@@ -162,7 +162,7 @@ class LiveRoomChatPanel extends StatelessWidget {
                   ..superChatMsg.insert(0, item)
                   ..addDm(item);
               },
-              child: const Text('add superchat'),
+              child: Text('live_room.debug_add_superchat'.tr),
             ),
           ),
           Positioned(
@@ -174,7 +174,7 @@ class LiveRoomChatPanel extends StatelessWidget {
                   liveRoomController.superChatMsg.removeLast();
                 }
               },
-              child: const Text('remove superchat'),
+              child: Text('live_room.debug_remove_superchat'.tr),
             ),
           ),
         ],
@@ -208,8 +208,10 @@ class LiveRoomChatPanel extends StatelessWidget {
                       TextSpan(
                         children: [
                           TextSpan(
-                            text:
-                                'SC(${liveRoomController.superChatMsg.length})',
+                            text: 'live_room.superchat_count'.trParams({
+                              'count':
+                                  '${liveRoomController.superChatMsg.length}',
+                            }),
                           ),
                           const WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
@@ -355,7 +357,7 @@ class LiveRoomChatPanel extends StatelessWidget {
             style: const TextStyle(fontSize: 13),
           ),
         ),
-        if (liveRoomController.isLogin) ...[
+        if (liveRoomController.isMainLogin) ...[
           PopupMenuItem(
             height: 38,
             onTap: () => liveRoomController.onAtUser(item),

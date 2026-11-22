@@ -79,6 +79,16 @@ class DetailItem extends StatelessWidget {
     ),
   );
 
+  Future<void> _onUpdate(Future<bool> Function() onUpdate) async {
+    Get.back();
+    final res = await onUpdate();
+    if (res) {
+      SmartDialog.showToast('download.update_success'.tr);
+    } else {
+      SmartDialog.showToast('download.update_failed'.tr);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -108,22 +118,13 @@ class DetailItem extends StatelessWidget {
                   ),
                 ),
                 DialogOption(
-                  onPressed: () async {
-                    Get.back();
-                    final res = await downloadService.downloadDanmaku(
+                  onPressed: () => _onUpdate(
+                    () => downloadService.downloadDanmaku(
                       entry: entry,
                       isUpdate: true,
-                    );
-                    if (res) {
-                      SmartDialog.showToast('download.update_success'.tr);
-                    } else {
-                      SmartDialog.showToast('download.update_failed'.tr);
-                    }
-                  },
-                  child: Text(
-                    'download.update_danmaku'.tr,
-                    style: const TextStyle(fontSize: 14),
+                    ),
                   ),
+                  child: Text('download.update_danmaku'.tr),
                 ),
                 if (entry.segments != null)
                   DialogOption(
@@ -133,19 +134,43 @@ class DetailItem extends StatelessWidget {
                     },
                     child: Text('download.segments'.tr),
                   ),
-                if (entry.isCompleted)
+                if (entry.isCompleted) ...[
+                  if (entry.ep != null)
+                    DialogOption(
+                      onPressed: () => _onUpdate(
+                        () => downloadService.updatePgcSegmentsAndVolume(entry),
+                      ),
+                      child: Text('download.update_segments_and_volume'.tr),
+                    )
+                  else ...[
+                    DialogOption(
+                      onPressed: () => _onUpdate(
+                        () => downloadService.updateUgcSeasonInfo(
+                          entry,
+                          refresh: true,
+                        ),
+                      ),
+                      child: Text('download.update_season_info'.tr),
+                    ),
+                    DialogOption(
+                      onPressed: () => _onUpdate(
+                        () => downloadService.updateUgcSegments(entry),
+                      ),
+                      child: Text('download.update_segments'.tr),
+                    ),
+                    DialogOption(
+                      onPressed: () => _onUpdate(
+                        () => downloadService.updateUgcVolume(entry),
+                      ),
+                      child: Text('download.update_volume'.tr),
+                    ),
+                  ],
                   DialogOption(
-                    onPressed: () async {
-                      Get.back();
-                      final res = await downloadService.updateSegments(entry);
-                      if (res) {
-                        SmartDialog.showToast('download.update_success'.tr);
-                      } else {
-                        SmartDialog.showToast('download.update_failed'.tr);
-                      }
-                    },
-                    child: Text('download.update_segments'.tr),
+                    onPressed: () =>
+                        _onUpdate(() => downloadService.updatePlayInfo(entry)),
+                    child: Text('download.update_play_info'.tr),
                   ),
+                ],
               ],
             ),
           )
@@ -194,7 +219,7 @@ class DetailItem extends StatelessWidget {
                 downloadNext: false,
               );
             } else {
-              downloadService.startDownload(entry);
+              downloadService.queueDownload(entry);
             }
           }
         },

@@ -24,6 +24,10 @@ class SeasonInfoItem extends StatelessWidget {
     required this.enableMultiSelect,
     required this.progress,
     required this.updateSeasonDm,
+    required this.updateSeasonSeg,
+    required this.updateSeasonVolume,
+    required this.updateSeasonPlayInfo,
+    required this.updateSeasonSeasonInfo,
   });
 
   final BaseMultiSelectMixin<DownloadSeasonInfo> controller;
@@ -33,6 +37,10 @@ class SeasonInfoItem extends StatelessWidget {
   final bool enableMultiSelect;
   final ChangeNotifier progress;
   final ValueChanged<DownloadSeasonInfo> updateSeasonDm;
+  final ValueChanged<DownloadSeasonInfo> updateSeasonSeg;
+  final ValueChanged<DownloadSeasonInfo> updateSeasonVolume;
+  final ValueChanged<DownloadSeasonInfo> updateSeasonPlayInfo;
+  final ValueChanged<DownloadSeasonInfo> updateSeasonSeasonInfo;
 
   @override
   Widget build(BuildContext context) {
@@ -74,10 +82,35 @@ class SeasonInfoItem extends StatelessWidget {
                     Get.back();
                     updateSeasonDm(season);
                   },
-                  child: Text(
-                    'download.update_danmaku'.tr,
-                    style: const TextStyle(fontSize: 14),
-                  ),
+                  child: Text('download.update_danmaku'.tr),
+                ),
+                DialogOption(
+                  onPressed: () {
+                    Get.back();
+                    updateSeasonSeg(season);
+                  },
+                  child: Text('download.update_segment_action'.tr),
+                ),
+                DialogOption(
+                  onPressed: () {
+                    Get.back();
+                    updateSeasonSeasonInfo(season);
+                  },
+                  child: Text('download.update_season_info'.tr),
+                ),
+                DialogOption(
+                  onPressed: () {
+                    Get.back();
+                    updateSeasonVolume(season);
+                  },
+                  child: Text('download.update_volume'.tr),
+                ),
+                DialogOption(
+                  onPressed: () {
+                    Get.back();
+                    updateSeasonPlayInfo(season);
+                  },
+                  child: Text('download.update_play_info'.tr),
                 ),
               ],
             ),

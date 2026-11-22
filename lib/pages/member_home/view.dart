@@ -273,7 +273,7 @@ class _MemberHomeState extends State<MemberHome>
                   }
 
                   // else TODO
-                  SmartDialog.showToast('view $param');
+                  SmartDialog.showToast('common.feature_unavailable'.tr);
                 }
               },
               color: outline,

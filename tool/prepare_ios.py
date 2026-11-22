@@ -17,7 +17,7 @@ SDK_PATCHES = (
     "SelectableRegion", "EditableText", "TextField", "ScrollPosition",
     "Scrollable", "ScrollableGesture", "DraggableScrollableSheet", "Scaffold",
     "Text", "TextPainter", "Sliver", "RefreshIndicator", "DoubleTapGesture", "ScrollView",
-    "BottomSheetIOSFlutter", "Navigator",
+    "MediaQuery", "BottomSheetIOSFlutter", "Navigator",
 )
 MATERIAL_PATCHES = (
     "ModalBarrierPatchMaterial", "NavigationDrawerPatchMaterial",

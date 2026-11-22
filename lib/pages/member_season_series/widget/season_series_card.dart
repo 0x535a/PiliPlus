@@ -5,6 +5,7 @@ import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/models_new/space/space_season_series/season.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SeasonSeriesCard extends StatelessWidget {
@@ -39,26 +40,32 @@ class SeasonSeriesCard extends StatelessWidget {
               AspectRatio(
                 aspectRatio: Style.aspectRatio,
                 child: LayoutBuilder(
-                  builder: (BuildContext context, BoxConstraints boxConstraints) {
-                    final double maxWidth = boxConstraints.maxWidth;
-                    final double maxHeight = boxConstraints.maxHeight;
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        NetworkImgLayer(
-                          src: item.meta!.cover,
-                          width: maxWidth,
-                          height: maxHeight,
-                        ),
-                        PBadge(
-                          text:
-                              '${item.meta!.seasonId != null ? '合集' : '列表'}: ${item.meta!.total}',
-                          bottom: 6.0,
-                          right: 6.0,
-                        ),
-                      ],
-                    );
-                  },
+                  builder:
+                      (BuildContext context, BoxConstraints boxConstraints) {
+                        final double maxWidth = boxConstraints.maxWidth;
+                        final double maxHeight = boxConstraints.maxHeight;
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            NetworkImgLayer(
+                              src: item.meta!.cover,
+                              width: maxWidth,
+                              height: maxHeight,
+                            ),
+                            PBadge(
+                              text:
+                                  (item.meta!.seasonId != null
+                                          ? 'video.collection_1'
+                                          : 'member.series_with_count')
+                                      .trParams({
+                                        'var0': '${item.meta!.total}',
+                                      }),
+                              bottom: 6.0,
+                              right: 6.0,
+                            ),
+                          ],
+                        );
+                      },
                 ),
               ),
               const SizedBox(width: 10),

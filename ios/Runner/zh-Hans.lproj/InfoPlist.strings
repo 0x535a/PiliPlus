@@ -1,0 +1,4 @@
+"NSAppleMusicUsageDescription" = "允许 PiliPlus 访问媒体资料库。";
+"NSPhotoLibraryUsageDescription" = "允许 PiliPlus 访问照片图库。";
+"NSLocalNetworkUsageDescription" = "需要访问本地网络以发现和连接 DLNA 投屏设备。";
+"NSCameraUsageDescription" = "允许 PiliPlus 使用相机。";

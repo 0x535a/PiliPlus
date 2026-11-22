@@ -116,6 +116,14 @@ List<SettingsModel> get styleSettings => [
     defaultVal: false,
     needReboot: true,
   ),
+  if (PlatformUtils.isDesktop)
+    SwitchModel(
+      title: 'setting.style.show_refresh_fab'.tr,
+      leading: const Icon(Icons.refresh),
+      setKey: SettingBoxKey.showRefreshFAB,
+      defaultVal: true,
+      needReboot: true,
+    ),
   NormalModel(
     title: 'setting.style.page_transition'.tr,
     leading: const Icon(Icons.animation),
@@ -818,7 +826,7 @@ void _showReduceColorDialog(
     builder: (context) => AlertDialog(
       clipBehavior: Clip.hardEdge,
       contentPadding: const EdgeInsets.symmetric(vertical: 16),
-      title: const Text('Color Picker'),
+      title: Text('common.color_picker'.tr),
       content: SlideColorPicker(
         color: reduceLuxColor ?? Colors.white,
         onChanged: (Color? color) {

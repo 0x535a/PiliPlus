@@ -23,14 +23,16 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _BlockType implements EnumWithLabel {
-  local('本地'),
-  online('在线'),
+  local('blacklist.local'),
+  online('blacklist.online'),
   ;
 
-  @override
-  final String label;
+  final String _labelKey;
 
-  _BlockType(this.label);
+  @override
+  String get label => _labelKey.tr;
+
+  const _BlockType(this._labelKey);
 }
 
 class BlackListPage extends StatefulWidget {
