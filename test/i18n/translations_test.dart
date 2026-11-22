@@ -12,6 +12,7 @@ import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
 void main() {
   final parameter = RegExp(r'@[A-Za-z_][A-Za-z0-9_]*');
@@ -129,5 +130,46 @@ void main() {
       }
       expect(NumUtils.numFormat(123456789), count);
     }
+  });
+
+  testWidgets('startup and system locale updates show translated labels', (
+    tester,
+  ) async {
+    final platform = tester.binding.platformDispatcher;
+    addTearDown(platform.clearLocalesTestValue);
+    addTearDown(Get.clearTranslations);
+    addTearDown(() => Get.locale = null);
+
+    platform.localesTestValue = const [Locale('fr', 'FR'), Locale('en', 'GB')];
+    Locale? preference;
+    const key = 'home.login_tooltip';
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: I18n(),
+        locale: I18n.resolveLocale(preference),
+        localeListResolutionCallback: (_, _) =>
+            Get.locale = I18n.resolveLocale(preference),
+        supportedLocales: I18n.supportedLocales,
+        fallbackLocale: I18n.fallbackLocale,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Builder(builder: (_) => Text(key.tr)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(I18n().keys['en_US']![key]!), findsOneWidget);
+
+    platform.localesTestValue = const [Locale('ja', 'JP')];
+    await tester.pumpAndSettle();
+    expect(find.text(I18n().keys['ja_JP']![key]!), findsOneWidget);
+
+    preference = const Locale('en', 'US');
+    final update = Get.updateLocale(I18n.resolveLocale(preference));
+    await tester.pumpAndSettle();
+    await update;
+    platform.localesTestValue = const [Locale('zh', 'TW')];
+    await tester.pumpAndSettle();
+    expect(find.text(I18n().keys['en_US']![key]!), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

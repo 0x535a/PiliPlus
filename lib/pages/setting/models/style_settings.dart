@@ -15,6 +15,7 @@ import 'package:PiliPlus/common/widgets/scale_app.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show kSpringDescription;
 import 'package:PiliPlus/common/widgets/stateful_builder.dart';
+import 'package:PiliPlus/i18n/i18n.dart';
 import 'package:PiliPlus/models/common/bar_hide_type.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:PiliPlus/models/common/dynamic/up_panel_position.dart';
@@ -1011,9 +1012,7 @@ Future<void> _showLanguageDialog(
   );
   if (res != null && res != Pref.language) {
     await GStorage.setting.put(SettingBoxKey.language, res.index);
-    await Get.updateLocale(
-      res.locale ?? Get.deviceLocale ?? const Locale('zh', 'CN'),
-    );
+    await Get.updateLocale(I18n.resolveLocale(res.locale));
     if (PlatformUtils.isDesktop) TrayController.instance.refreshLabels();
     setState();
   }

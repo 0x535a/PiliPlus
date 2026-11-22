@@ -155,7 +155,7 @@ class _EpisodePanelState extends State<EpisodePanel> {
                   child: Text(
                     _newEp?.desc?.contains('连载') == true
                         ? 'video.serializing_updated_to'.trParams({
-                            'episode': Utils.isStringNumeric(_newEp!.title!)
+                            'title': Utils.isStringNumeric(_newEp!.title!)
                                 ? 'video.chapter'.trParams({
                                     'var0': _newEp!.title!,
                                   })

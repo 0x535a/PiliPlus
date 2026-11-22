@@ -301,14 +301,12 @@ class MyApp extends StatelessWidget {
       themeMode: ThemeUtils.themeMode = Pref.themeMode,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       translations: I18n(),
-      // null => follow the system locale (resolved via supportedLocales/fallback)
-      locale: Pref.locale,
-      fallbackLocale: const Locale("zh", "CN"),
-      supportedLocales: const [
-        Locale("zh", "CN"),
-        Locale("en", "US"),
-        Locale("ja", "JP"),
-      ],
+      locale: I18n.resolveLocale(Pref.locale),
+      // Keep GetX translations in sync with Material's locale resolution.
+      localeListResolutionCallback: (_, _) =>
+          Get.locale = I18n.resolveLocale(Pref.locale),
+      fallbackLocale: I18n.fallbackLocale,
+      supportedLocales: I18n.supportedLocales,
       initialRoute: '/',
       getPages: Routes.getPages,
       defaultTransition: Pref.pageTransition,
