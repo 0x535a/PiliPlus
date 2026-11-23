@@ -8,6 +8,7 @@ import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +26,8 @@ void main() {
     await GStorage.setting.putAll({
       SettingBoxKey.enableHotKey: false,
       SettingBoxKey.enableSearchRcmd: false,
+      SettingBoxKey.searchSuggestion: false,
+      SettingBoxKey.recordSearchHistory: false,
     });
   });
 
@@ -59,19 +62,26 @@ void main() {
     WidgetTester tester, {
     required Widget child,
     GlobalKey<NavigatorState>? navigatorKey,
+    String? searchHint,
   }) async {
     final drawerOpen = ValueNotifier(false);
     await tester.pumpWidget(
-      MaterialApp(
+      GetMaterialApp(
         navigatorKey: navigatorKey,
         navigatorObservers: [iosNavigationRouteObserver],
+        getPages: [
+          GetPage(
+            name: '/searchResult',
+            page: () => Material(child: Text(Get.parameters['keyword']!)),
+          ),
+        ],
         home: Material(
           child: IosNavigationHost(
             destinations: NavigationBarType.values,
             selected: NavigationBarType.home,
             onSelected: (_) {},
             dynamicBadge: null,
-            searchHint: null,
+            searchHint: searchHint,
             drawerOpen: drawerOpen,
             child: child,
           ),
@@ -182,6 +192,9 @@ void main() {
     tester,
   ) async {
     await mount(tester, child: const SizedBox());
+    final searchState = calls.firstWhere((call) => call.method == 'update');
+    expect((searchState.arguments as Map)['searchHint'], isNull);
+    expect((searchState.arguments as Map)['searchPlaceholder'], isNotEmpty);
     await sendNativeEvent('searchStarted', null);
     await sendNativeEvent('insets', {
       'top': 24,
@@ -224,4 +237,38 @@ void main() {
     expect(search, findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets(
+    'an empty native submission searches the displayed recommendation',
+    (tester) async {
+      await mount(
+        tester,
+        child: const SizedBox(),
+        searchHint: 'Refreshed recommendation',
+      );
+      final searchState = calls.firstWhere((call) => call.method == 'update');
+      expect(
+        (searchState.arguments as Map)['searchHint'],
+        'Refreshed recommendation',
+      );
+      expect(
+        (searchState.arguments as Map)['searchPlaceholder'],
+        'Refreshed recommendation',
+      );
+
+      // UIKit may have opened Search just before it received the refreshed word.
+      await sendNativeEvent('searchStarted', 'Displayed recommendation');
+      await tester.pump();
+      await sendNativeEvent('searchSubmitted', '');
+      await tester.pumpAndSettle();
+
+      expect(
+        calls.lastWhere((call) => call.method == 'searchText').arguments,
+        'Displayed recommendation',
+      );
+      expect(Get.parameters['keyword'], 'Displayed recommendation');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 }

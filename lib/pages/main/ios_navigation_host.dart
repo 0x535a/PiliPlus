@@ -121,7 +121,7 @@ class _IosNavigationHostState extends State<IosNavigationHost>
             _scrollSource = null;
             _pendingScroll = 0;
             _searchInsets = _nativeInsets;
-            _search = IosSearchSession(widget.searchHint);
+            _search = IosSearchSession(call.arguments as String?);
           });
         }
       case 'searchChanged':
@@ -176,7 +176,8 @@ class _IosNavigationHostState extends State<IosNavigationHost>
       'visible': _visible,
       'dark': colors.brightness == .dark,
       'tint': colors.primary.toARGB32(),
-      'searchHint': widget.searchHint ?? 'search.search'.tr,
+      'searchHint': widget.searchHint,
+      'searchPlaceholder': widget.searchHint ?? 'search.search'.tr,
     };
   }
 
