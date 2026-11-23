@@ -20,9 +20,14 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchPage extends StatefulWidget {
-  const SearchPage({super.key, this.nativeSearch});
+  const SearchPage({
+    super.key,
+    this.nativeSearch,
+    this.nativeBottomClearance = 0,
+  });
 
   final IosSearchSession? nativeSearch;
+  final double nativeBottomClearance;
 
   @override
   State<SearchPage> createState() => _SearchPageState();
@@ -104,7 +109,11 @@ class _SearchPageState extends State<SearchPage> {
           )
         else
           _buildHistory,
-        SliverPadding(padding: .only(bottom: native ? 10 : padding.bottom)),
+        SliverPadding(
+          padding: .only(
+            bottom: native ? widget.nativeBottomClearance + 10 : padding.bottom,
+          ),
+        ),
       ],
     );
 

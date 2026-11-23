@@ -300,6 +300,7 @@ class _IosNavigationHostState extends State<IosNavigationHost>
     final search = _search;
     final searchInsets = _searchInsets / Pref.uiScale;
     final feedInsets = contentInsets(native);
+    final keyboardBottom = MediaQuery.viewInsetsOf(context).bottom;
 
     return Stack(
       fit: .expand,
@@ -327,12 +328,16 @@ class _IosNavigationHostState extends State<IosNavigationHost>
         if (search != null)
           Padding(
             padding: contentInsets(searchInsets).copyWith(
-              bottom: math.max(
-                searchInsets.bottom,
-                MediaQuery.viewInsetsOf(context).bottom,
+              bottom: keyboardBottom,
+            ),
+            child: SearchPage(
+              key: ObjectKey(search),
+              nativeSearch: search,
+              nativeBottomClearance: math.max(
+                0,
+                math.max(safe.bottom, searchInsets.bottom) - keyboardBottom,
               ),
             ),
-            child: SearchPage(key: ObjectKey(search), nativeSearch: search),
           ),
       ],
     );
