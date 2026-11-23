@@ -16,6 +16,7 @@ import 'package:PiliPlus/services/account_service.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/iterable_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
+import 'package:PiliPlus/utils/ios/native_navigation.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -50,6 +51,7 @@ class MainController extends GetxController
 
   late bool hasHome = false;
   late final homeController = Get.putOrFind(HomeController.new);
+  bool get _hasMessageEntry => hasHome || IosNavigation.isAvailable;
 
   late final disableLikeMsg = Pref.disableLikeMsg;
   late DynamicBadgeMode msgBadgeMode = Pref.msgBadgeMode;
@@ -87,7 +89,10 @@ class MainController extends GetxController
         : PageController(initialPage: selectedIndex.value);
 
     hideBottomBar =
-        !useSideBar && navigationBars.length > 1 && Pref.hideBottomBar;
+        !IosNavigation.isAvailable &&
+        !useSideBar &&
+        navigationBars.length > 1 &&
+        Pref.hideBottomBar;
     if (hideBottomBar) {
       switch (barHideType) {
         case .instant:
@@ -111,7 +116,7 @@ class MainController extends GetxController
 
     hasHome = navigationBars.contains(NavigationBarType.home);
     if (msgBadgeMode != DynamicBadgeMode.hidden) {
-      if (hasHome) {
+      if (_hasMessageEntry) {
         lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
         queryUnreadMsg();
       }
@@ -169,7 +174,7 @@ class MainController extends GetxController
 
   Future<void> queryUnreadMsg([bool isChangeType = false]) async {
     if (!accountService.isLogin.value ||
-        !hasHome ||
+        !_hasMessageEntry ||
         msgUnReadTypes.isEmpty ||
         msgBadgeMode == DynamicBadgeMode.hidden) {
       clearUnreadMsg();
@@ -241,7 +246,8 @@ class MainController extends GetxController
   }
 
   void checkDefaultSearch([bool shouldCheck = false]) {
-    if (hasHome && homeController.enableSearchWord) {
+    if ((hasHome || IosNavigation.isAvailable) &&
+        homeController.enableSearchWord) {
       if (shouldCheck &&
           navigationBars[selectedIndex.value] != NavigationBarType.home) {
         return;
@@ -257,7 +263,7 @@ class MainController extends GetxController
 
   void checkUnread([bool shouldCheck = false]) {
     if (accountService.isLogin.value &&
-        hasHome &&
+        _hasMessageEntry &&
         msgBadgeMode != DynamicBadgeMode.hidden) {
       if (shouldCheck &&
           navigationBars[selectedIndex.value] != NavigationBarType.home) {
@@ -304,6 +310,7 @@ class MainController extends GetxController
         checkUnread();
       } else if (currentNav == NavigationBarType.dynamics) {
         setDynCount();
+        if (IosNavigation.isAvailable) checkUnread();
       }
     } else {
       int now = DateTime.now().millisecondsSinceEpoch;

@@ -8,13 +8,16 @@ import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
+import 'package:PiliPlus/pages/dynamics/view.dart';
 import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
+import 'package:PiliPlus/pages/main/ios_navigation_host.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/desktop/tray_controller.dart';
 import 'package:PiliPlus/utils/desktop/window_controller.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
+import 'package:PiliPlus/utils/ios/native_navigation.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -33,6 +36,7 @@ class MainApp extends StatefulWidget {
 class _MainAppState extends PopScopeState<MainApp>
     with RouteAware, RouteAwareMixin, WidgetsBindingObserver {
   final _mainController = Get.put(MainController());
+  final _drawerOpen = ValueNotifier(false);
   late EdgeInsets _padding;
   late ColorScheme _colorScheme;
   Brightness? _brightness;
@@ -72,7 +76,9 @@ class _MainAppState extends PopScopeState<MainApp>
         );
       }
     }
-    if (!_mainController.useSideBar) {
+    if (IosNavigation.isAvailable) {
+      _mainController.useBottomNav = false;
+    } else if (!_mainController.useSideBar) {
       _mainController.useBottomNav = MediaQuery.isPortraitOf(context);
     }
   }
@@ -114,6 +120,7 @@ class _MainAppState extends PopScopeState<MainApp>
     }
     removeObserverMobile(this);
     PiliScheme.listener?.cancel();
+    _drawerOpen.dispose();
     GStorage.close();
     super.dispose();
   }
@@ -392,22 +399,89 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   Widget build(BuildContext context) {
+    final useIosNavigation = IosNavigation.isAvailable;
+    final pages = _mainController.navigationBars.map((destination) {
+      return switch (destination) {
+        .home when useIosNavigation => const HomePage(useIosNavigation: true),
+        .dynamics when useIosNavigation => DynamicsPage(
+          useIosNavigation: true,
+          onDrawerChanged: (open) => _drawerOpen.value = open,
+        ),
+        _ => destination.page,
+      };
+    }).toList();
     Widget child;
     if (_mainController.mainTabBarView) {
       child = TabBarView(
         controller: _mainController.controller,
         physics: const NeverScrollableScrollPhysics(),
-        scrollDirection: _mainController.useBottomNav ? .horizontal : .vertical,
-        children: _mainController.navigationBars.map((i) => i.page).toList(),
+        scrollDirection: _mainController.useBottomNav || useIosNavigation
+            ? .horizontal
+            : .vertical,
+        children: pages,
       );
     } else {
       child = PageView(
         controller: _mainController.controller,
         physics: const NeverScrollableScrollPhysics(),
-        children: _mainController.navigationBars.map((i) => i.page).toList(),
+        children: pages,
       );
     }
 
+    child = useIosNavigation
+        ? _withIosNavigation(child)
+        : _withFlutterNavigation(child);
+
+    if (PlatformUtils.isMobile) {
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarBrightness: _colorScheme.brightness,
+          statusBarIconBrightness: _colorScheme.brightness.reverse,
+          systemStatusBarContrastEnforced: false,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: _colorScheme.brightness.reverse,
+        ),
+        child: child,
+      );
+    }
+
+    return child;
+  }
+
+  Widget _withIosNavigation(Widget child) {
+    return Material(
+      child: Obx(() {
+        final destinations = _mainController.navigationBars;
+        final dynCount = _mainController.dynCount.value;
+        final badge = dynCount <= 0
+            ? null
+            : switch (_mainController.dynamicBadgeMode) {
+                .hidden => null,
+                .point => '',
+                .number => dynCount.toString(),
+              };
+        final defaultSearch =
+            _mainController.homeController.defaultSearch.value;
+        return IosNavigationHost(
+          destinations: destinations,
+          selected: destinations[_mainController.selectedIndex.value],
+          onSelected: (type) =>
+              _mainController.setIndex(destinations.indexOf(type)),
+          dynamicBadge: badge,
+          searchHint:
+              _mainController.homeController.enableSearchWord &&
+                  defaultSearch.isNotEmpty
+              ? defaultSearch
+              : null,
+          drawerOpen: _drawerOpen,
+          child: child,
+        );
+      }),
+    );
+  }
+
+  Widget _withFlutterNavigation(Widget child) {
     Widget? sideBar;
     Widget? bottomNav;
     final EdgeInsets padding;
@@ -435,29 +509,13 @@ class _MainAppState extends PopScopeState<MainApp>
       padding = .only(top: _padding.top, right: _padding.right);
     }
 
-    child = Material(
+    return Material(
       child: MainLayout(
         sideBar: sideBar,
         bottomNav: bottomNav,
         body: Padding(padding: padding, child: child),
       ),
     );
-
-    if (PlatformUtils.isMobile) {
-      return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarBrightness: _colorScheme.brightness,
-          statusBarIconBrightness: _colorScheme.brightness.reverse,
-          systemStatusBarContrastEnforced: false,
-          systemNavigationBarColor: Colors.transparent,
-          systemNavigationBarIconBrightness: _colorScheme.brightness.reverse,
-        ),
-        child: child,
-      );
-    }
-
-    return child;
   }
 
   Widget _buildIcon({required NavigationBarType type, bool selected = false}) {

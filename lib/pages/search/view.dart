@@ -12,6 +12,7 @@ import 'package:PiliPlus/pages/search/controller.dart';
 import 'package:PiliPlus/pages/search/widgets/hot_keyword.dart';
 import 'package:PiliPlus/pages/search/widgets/search_text.dart';
 import 'package:PiliPlus/utils/em.dart' show Em;
+import 'package:PiliPlus/utils/ios/native_navigation.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/utils.dart';
@@ -19,7 +20,9 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchPage extends StatefulWidget {
-  const SearchPage({super.key});
+  const SearchPage({super.key, this.nativeSearch});
+
+  final IosSearchSession? nativeSearch;
 
   @override
   State<SearchPage> createState() => _SearchPageState();
@@ -35,7 +38,32 @@ class _SearchPageState extends State<SearchPage> {
   @override
   void initState() {
     super.initState();
-    _searchController = Get.put(SSearchController(_tag), tag: _tag);
+    final nativeSearch = widget.nativeSearch;
+    _searchController = Get.put(
+      SSearchController(_tag, nativeSearch: nativeSearch),
+      tag: _tag,
+    );
+    if (nativeSearch != null) {
+      _searchController.controller.addListener(_updateNativeText);
+      nativeSearch.attach((text) {
+        _searchController.controller.text = text;
+        _searchController.onChange(text);
+      }, _searchController.submit);
+    }
+  }
+
+  void _updateNativeText() {
+    widget.nativeSearch!.updateText(_searchController.controller.text);
+  }
+
+  @override
+  void dispose() {
+    if (widget.nativeSearch case final nativeSearch?) {
+      nativeSearch.detach();
+      _searchController.controller.removeListener(_updateNativeText);
+      Get.delete<SSearchController>(tag: _tag);
+    }
+    super.dispose();
   }
 
   @override
@@ -55,32 +83,39 @@ class _SearchPageState extends State<SearchPage> {
         ? _buildHotSearch(isTrending: false)
         : null;
 
-    return SimpleScaffold(
-      appBar: _buildAppBar,
-      body: Padding(
-        padding: .only(left: padding.left, right: padding.right),
-        child: ViewInsetsSafeArea(
-          child: CustomScrollView(
-            slivers: [
-              if (_searchController.searchSuggestion) _buildSearchSuggest(),
-              if (isPortrait) ...[
-                ?trending,
-                _buildHistory,
-                ?rcmd,
-              ] else if (trending != null || rcmd != null)
-                SliverCrossAxisGroup(
-                  slivers: [
-                    SliverMainAxisGroup(slivers: [?trending, ?rcmd]),
-                    _buildHistory,
-                  ],
-                )
-              else
-                _buildHistory,
-              SliverPadding(padding: .only(bottom: padding.bottom)),
-            ],
+    final native = widget.nativeSearch != null;
+    final content = CustomScrollView(
+      slivers: [
+        if (native)
+          SliverToBoxAdapter(
+            child: Align(alignment: .centerRight, child: _uidButton),
           ),
-        ),
-      ),
+        if (_searchController.searchSuggestion) _buildSearchSuggest(),
+        if (isPortrait) ...[
+          ?trending,
+          _buildHistory,
+          ?rcmd,
+        ] else if (trending != null || rcmd != null)
+          SliverCrossAxisGroup(
+            slivers: [
+              SliverMainAxisGroup(slivers: [?trending, ?rcmd]),
+              _buildHistory,
+            ],
+          )
+        else
+          _buildHistory,
+        SliverPadding(padding: .only(bottom: native ? 10 : padding.bottom)),
+      ],
+    );
+
+    return SimpleScaffold(
+      appBar: native ? null : _buildAppBar,
+      body: native
+          ? content
+          : Padding(
+              padding: .only(left: padding.left, right: padding.right),
+              child: ViewInsetsSafeArea(child: content),
+            ),
     );
   }
 
@@ -92,17 +127,7 @@ class _SearchPageState extends State<SearchPage> {
       ),
     ),
     actions: [
-      Obx(
-        () => _searchController.showUidBtn.value
-            ? IconButton(
-                tooltip: 'search.uid'.tr,
-                icon: const Icon(Icons.person_outline, size: 22),
-                onPressed: () => Get.toNamed(
-                  '/member?mid=${_searchController.controller.text}',
-                ),
-              )
-            : const SizedBox.shrink(),
-      ),
+      _uidButton,
       IconButton(
         tooltip: 'dialog.clear'.tr,
         icon: const Icon(Icons.clear, size: 22),
@@ -128,6 +153,18 @@ class _SearchPageState extends State<SearchPage> {
       ),
       onSubmitted: (value) => _searchController.submit(),
     ),
+  );
+
+  Widget get _uidButton => Obx(
+    () => _searchController.showUidBtn.value
+        ? IconButton(
+            tooltip: 'search.uid'.tr,
+            icon: const Icon(Icons.person_outline, size: 22),
+            onPressed: () => Get.toNamed(
+              '/member?mid=${_searchController.controller.text}',
+            ),
+          )
+        : const SizedBox.shrink(),
   );
 
   Widget _buildSearchSuggest() {

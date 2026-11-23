@@ -10,6 +10,7 @@ import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/string_ext.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
+import 'package:PiliPlus/utils/ios/native_navigation.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:get/get.dart';
@@ -81,8 +82,9 @@ class BaseSearchController extends GetxController {
 
 class SSearchController extends GetxController
     with DebounceStreamMixin<String> {
-  SSearchController(this.tag);
+  SSearchController(this.tag, {this.nativeSearch});
   final String tag;
+  final IosSearchSession? nativeSearch;
 
   final searchFocusNode = FocusNode();
   final controller = TextEditingController();
@@ -118,8 +120,10 @@ class SSearchController extends GetxController
   void onInit() {
     super.onInit();
     final params = Get.parameters;
-    hintText = params['hintText'];
-    final text = params['text'];
+    hintText = nativeSearch == null
+        ? params['hintText']
+        : nativeSearch!.hintText;
+    final text = nativeSearch == null ? params['text'] : null;
     if (text != null) {
       controller.text = text;
     }
@@ -155,7 +159,11 @@ class SSearchController extends GetxController
     if (controller.value.text != '') {
       controller.clear();
       if (searchSuggestion) searchSuggestList.clear();
-      searchFocusNode.requestFocus();
+      if (nativeSearch == null) {
+        searchFocusNode.requestFocus();
+      } else {
+        IosNavigation.send('searchFocus');
+      }
       showUidBtn.value = false;
     } else {
       Get.back();
@@ -191,7 +199,12 @@ class SSearchController extends GetxController
       parameters: {'tag': tag, 'keyword': text},
       arguments: {'initIndex': initIndex, 'fromSearch': true},
     )?.then((val) {
-      searchFocusNode.requestFocus();
+      if (isClosed) return;
+      if (nativeSearch == null) {
+        searchFocusNode.requestFocus();
+      } else {
+        IosNavigation.send('searchFocus');
+      }
       if (val is bool && val) {
         onValueChanged(text);
       }

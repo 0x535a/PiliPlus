@@ -15,9 +15,14 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide DraggableScrollableSheet;
 
 class DynamicsPage extends StatefulWidget {
-  const DynamicsPage({super.key, this.useIosNavigation = false});
+  const DynamicsPage({
+    super.key,
+    this.useIosNavigation = false,
+    this.onDrawerChanged,
+  });
 
   final bool useIosNavigation;
+  final ValueChanged<bool>? onDrawerChanged;
 
   @override
   State<DynamicsPage> createState() => _DynamicsPageState();
@@ -217,6 +222,8 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
             ),
       drawer: drawer,
       endDrawer: endDrawer,
+      onDrawerChanged: widget.onDrawerChanged,
+      onEndDrawerChanged: widget.onDrawerChanged,
       body: widget.useIosNavigation
           ? Column(
               children: [

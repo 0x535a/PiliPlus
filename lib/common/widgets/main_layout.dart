@@ -4,6 +4,27 @@ import 'package:material_ui/material_ui.dart';
 
 enum MainType { sideBar, bottomNav, body }
 
+/// Space after the last item of a list drawn under the native floating bar.
+class MainNavigationClearance extends InheritedWidget {
+  const MainNavigationClearance({
+    super.key,
+    required this.bottom,
+    required super.child,
+  });
+
+  final double bottom;
+
+  static double of(BuildContext context, {double fallback = 100}) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<MainNavigationClearance>();
+    return scope == null ? fallback : scope.bottom + 12;
+  }
+
+  @override
+  bool updateShouldNotify(MainNavigationClearance oldWidget) =>
+      bottom != oldWidget.bottom;
+}
+
 class MainLayout
     extends SlottedMultiChildRenderObjectWidget<MainType, RenderBox> {
   const MainLayout({
