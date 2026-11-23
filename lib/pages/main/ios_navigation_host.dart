@@ -42,6 +42,7 @@ class _IosNavigationHostState extends State<IosNavigationHost>
   ModalRoute<dynamic>? _route;
   EdgeInsets _nativeInsets = EdgeInsets.zero;
   EdgeInsets _searchInsets = EdgeInsets.zero;
+  double _windowControlsLeft = 0;
   IosSearchSession? _search;
   Map<String, Object?>? _sent;
   bool _covered = false;
@@ -137,11 +138,21 @@ class _IosNavigationHostState extends State<IosNavigationHost>
           (args['right'] as num).toDouble(),
           (args['bottom'] as num).toDouble(),
         );
-        if (args['searching'] == true) {
-          if (_searchInsets != insets) setState(() => _searchInsets = insets);
-        } else if (_nativeInsets != insets) {
-          setState(() => _nativeInsets = insets);
+        final windowControlsLeft =
+            (args['windowControlsLeft'] as num?)?.toDouble() ?? 0;
+        final searching = args['searching'] == true;
+        if (_windowControlsLeft == windowControlsLeft &&
+            (searching ? _searchInsets : _nativeInsets) == insets) {
+          return;
         }
+        setState(() {
+          _windowControlsLeft = windowControlsLeft;
+          if (searching) {
+            _searchInsets = insets;
+          } else {
+            _nativeInsets = insets;
+          }
+        });
     }
   }
 
@@ -288,6 +299,7 @@ class _IosNavigationHostState extends State<IosNavigationHost>
     );
     final search = _search;
     final searchInsets = _searchInsets / Pref.uiScale;
+    final feedInsets = contentInsets(native);
 
     return Stack(
       fit: .expand,
@@ -297,11 +309,15 @@ class _IosNavigationHostState extends State<IosNavigationHost>
           child: TickerMode(
             enabled: search == null,
             child: Padding(
-              padding: contentInsets(native),
+              padding: feedInsets,
               child: NotificationListener<ScrollNotification>(
                 onNotification: _onScroll,
                 child: MainNavigationClearance(
                   bottom: math.max(safe.bottom, native.bottom),
+                  headerLeft: math.max(
+                    0,
+                    _windowControlsLeft / Pref.uiScale - feedInsets.left,
+                  ),
                   child: widget.child,
                 ),
               ),

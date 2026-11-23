@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
+import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/pages/common/common_page.dart';
 import 'package:PiliPlus/pages/home/controller.dart';
@@ -211,7 +212,9 @@ class FeedHeader extends StatelessWidget {
     return SizedBox(
       height: Style.topBarHeight,
       child: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 14),
+        padding: const EdgeInsetsDirectional.only(start: 14).add(
+          EdgeInsets.only(left: MainNavigationClearance.headerLeftOf(context)),
+        ),
         child: Row(
           children: [
             userAvatar(

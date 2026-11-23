@@ -112,6 +112,7 @@ private final class NativeNavigationController: UITabBarController,
   private var scrollDistance = 0.0
   private var lastInsets: UIEdgeInsets?
   private var lastInsetsWereForSearch = false
+  private var lastWindowControlsLeft: CGFloat = 0
   private var pendingInsetsReport = false
 
   init(channel: FlutterMethodChannel) {
@@ -149,6 +150,7 @@ private final class NativeNavigationController: UITabBarController,
       view.bottomAnchor.constraint(equalTo: overlay.bottomAnchor),
     ])
     overlay.navigationView = view
+    overlay.onLayout = { [weak self] in self?.reportInsetsSoon() }
     overlay.isHidden = true
     didMove(toParent: flutter)
   }
@@ -433,17 +435,28 @@ private final class NativeNavigationController: UITabBarController,
       bottom: bottom,
       right: max(0, bounds.maxX - content.maxX)
     )
+    let windowControlsLeft = windowControlsLeftInset()
     overlay.searchContentFrame = searching ? bounds.inset(by: insets) : nil
-    guard insets != lastInsets || searching != lastInsetsWereForSearch else { return }
+    guard insets != lastInsets || searching != lastInsetsWereForSearch
+      || windowControlsLeft != lastWindowControlsLeft else { return }
     lastInsets = insets
     lastInsetsWereForSearch = searching
+    lastWindowControlsLeft = windowControlsLeft
     channel.invokeMethod("insets", arguments: [
       "top": Double(insets.top),
       "left": Double(insets.left),
       "bottom": Double(insets.bottom),
       "right": Double(insets.right),
       "searching": searching,
+      "windowControlsLeft": Double(windowControlsLeft),
     ])
+  }
+
+  private func windowControlsLeftInset() -> CGFloat {
+    guard traitCollection.userInterfaceIdiom == .pad,
+      traitCollection.horizontalSizeClass == .compact else { return 0 }
+    let adapted = overlay.edgeInsets(for: .safeArea(cornerAdaptation: .horizontal)).left
+    return adapted > overlay.safeAreaInsets.left ? adapted : 0
   }
 }
 
@@ -469,6 +482,17 @@ private final class NavigationContentView: UIView {}
 private final class NavigationOverlayView: UIView {
   weak var navigationView: UIView?
   var searchContentFrame: CGRect?
+  var onLayout: (() -> Void)?
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    onLayout?()
+  }
+
+  override func safeAreaInsetsDidChange() {
+    super.safeAreaInsetsDidChange()
+    onLayout?()
+  }
 
   override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
     if searchContentFrame?.contains(point) == true { return nil }

@@ -4,15 +4,17 @@ import 'package:material_ui/material_ui.dart';
 
 enum MainType { sideBar, bottomNav, body }
 
-/// Space after the last item of a list drawn under the native floating bar.
+/// Insets for content drawn around UIKit navigation and window controls.
 class MainNavigationClearance extends InheritedWidget {
   const MainNavigationClearance({
     super.key,
     required this.bottom,
+    this.headerLeft = 0,
     required super.child,
   });
 
   final double bottom;
+  final double headerLeft;
 
   static double of(BuildContext context, {double fallback = 100}) {
     final scope = context
@@ -20,9 +22,15 @@ class MainNavigationClearance extends InheritedWidget {
     return scope == null ? fallback : scope.bottom + 12;
   }
 
+  static double headerLeftOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<MainNavigationClearance>()
+          ?.headerLeft ??
+      0;
+
   @override
   bool updateShouldNotify(MainNavigationClearance oldWidget) =>
-      bottom != oldWidget.bottom;
+      bottom != oldWidget.bottom || headerLeft != oldWidget.headerLeft;
 }
 
 class MainLayout
