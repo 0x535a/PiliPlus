@@ -13,7 +13,9 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:material_ui/material_ui.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, this.useIosNavigation = false});
+
+  final bool useIosNavigation;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -54,7 +56,7 @@ class _HomePageState extends CommonPageState<HomePage>
             dividerColor: Colors.transparent,
             dividerHeight: 0,
             splashBorderRadius: Style.mdRadius,
-            tabAlignment: TabAlignment.center,
+            tabAlignment: widget.useIosNavigation ? .start : .center,
             onTap: (_) {
               feedBack();
               if (!_homeController.tabController.indexIsChanging) {
@@ -64,7 +66,8 @@ class _HomePageState extends CommonPageState<HomePage>
           ),
         ),
       );
-      if (_homeController.hideTopBar &&
+      if (!widget.useIosNavigation &&
+          _homeController.hideTopBar &&
           _mainController.barHideType == .instant) {
         tabBar = Material(
           color: _colorScheme.surface,
@@ -74,19 +77,20 @@ class _HomePageState extends CommonPageState<HomePage>
     } else {
       tabBar = const SizedBox(height: 6);
     }
+    final content = tabBarView(
+      controller: _homeController.tabController,
+      children: _homeController.tabs.map((e) => e.page).toList(),
+    );
     return Column(
       children: [
-        if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
-          customAppBar(),
-        tabBar,
-        Expanded(
-          child: onBuild(
-            tabBarView(
-              controller: _homeController.tabController,
-              children: _homeController.tabs.map((e) => e.page).toList(),
-            ),
-          ),
-        ),
+        if (widget.useIosNavigation)
+          FeedHeader(mainController: _mainController, tabs: tabBar)
+        else ...[
+          if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
+            customAppBar(),
+          tabBar,
+        ],
+        Expanded(child: widget.useIosNavigation ? content : onBuild(content)),
       ],
     );
   }
@@ -184,6 +188,41 @@ class _HomePageState extends CommonPageState<HomePage>
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class FeedHeader extends StatelessWidget {
+  const FeedHeader({
+    super.key,
+    required this.mainController,
+    required this.tabs,
+    this.trailing,
+  });
+
+  final MainController mainController;
+  final Widget tabs;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: Style.topBarHeight,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 14),
+        child: Row(
+          children: [
+            userAvatar(
+              colorScheme: ColorScheme.of(context),
+              mainController: mainController,
+            ),
+            const SizedBox(width: 8),
+            msgBadge(mainController),
+            Expanded(child: tabs),
+            ?trailing,
+          ],
         ),
       ),
     );

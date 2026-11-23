@@ -8,13 +8,16 @@ import 'package:PiliPlus/pages/dynamics/controller.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/up_panel.dart';
 import 'package:PiliPlus/pages/dynamics_create/view.dart';
 import 'package:PiliPlus/pages/dynamics_tab/view.dart';
+import 'package:PiliPlus/pages/home/view.dart' show FeedHeader;
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide DraggableScrollableSheet;
 
 class DynamicsPage extends StatefulWidget {
-  const DynamicsPage({super.key});
+  const DynamicsPage({super.key, this.useIosNavigation = false});
+
+  final bool useIosNavigation;
 
   @override
   State<DynamicsPage> createState() => _DynamicsPageState();
@@ -121,7 +124,8 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
     Widget? endDrawer;
 
     Widget? leading;
-    Widget actions;
+    final publish = _createDynamicBtn(colorScheme);
+    Widget actions = publish;
 
     Widget child = tabBarView(
       controller: _dynamicsController.tabController,
@@ -138,7 +142,6 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
             Expanded(child: child),
           ],
         );
-        actions = _createDynamicBtn(colorScheme);
       case .leftFixed:
         child = Row(
           children: [
@@ -146,7 +149,6 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
             Expanded(child: child),
           ],
         );
-        actions = _createDynamicBtn(colorScheme);
       case .rightFixed:
         child = Row(
           children: [
@@ -154,10 +156,8 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
             upPanelPart(colorScheme),
           ],
         );
-        actions = _createDynamicBtn(colorScheme);
       case .leftDrawer:
         drawer = upPanelPart(colorScheme);
-        actions = _createDynamicBtn(colorScheme);
         leading = const DrawerButton();
       case .rightDrawer:
         endDrawer = upPanelPart(colorScheme);
@@ -165,46 +165,70 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
         actions = const EndDrawerButton();
     }
 
+    final tabs = TabBar(
+      dividerHeight: 0,
+      isScrollable: true,
+      tabAlignment: .start,
+      dividerColor: Colors.transparent,
+      labelColor: colorScheme.primary,
+      indicatorColor: colorScheme.primary,
+      controller: _dynamicsController.tabController,
+      unselectedLabelColor: colorScheme.onSurface,
+      labelStyle:
+          TabBarTheme.of(context).labelStyle?.copyWith(fontSize: 13) ??
+          const TextStyle(fontSize: 13),
+      tabs: DynamicsTabType.values.map((e) => Tab(text: e.label)).toList(),
+      onTap: (_) {
+        if (!_dynamicsController.tabController.indexIsChanging) {
+          _dynamicsController.animateToTop();
+        }
+      },
+    );
+
+    if (widget.useIosNavigation && (drawer != null || endDrawer != null)) {
+      child = Column(
+        children: [
+          Align(
+            alignment: drawer != null ? .centerLeft : .centerRight,
+            child: drawer != null
+                ? const DrawerButton()
+                : const EndDrawerButton(),
+          ),
+          Expanded(child: child),
+        ],
+      );
+    }
+
     return Scaffold(
       primary: false,
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.transparent,
-      appBar: PreferredSize(
-        preferredSize: const .fromHeight(50),
-        child: Row(
-          children: [
-            ?leading,
-            Expanded(
-              child: TabBar(
-                dividerHeight: 0,
-                isScrollable: true,
-                tabAlignment: .start,
-                dividerColor: Colors.transparent,
-                labelColor: colorScheme.primary,
-                indicatorColor: colorScheme.primary,
-                controller: _dynamicsController.tabController,
-                unselectedLabelColor: colorScheme.onSurface,
-                labelStyle:
-                    TabBarTheme.of(context).labelStyle
-                        ?.copyWith(fontSize: 13) ??
-                    const TextStyle(fontSize: 13),
-                tabs: DynamicsTabType.values
-                    .map((e) => Tab(text: e.label))
-                    .toList(),
-                onTap: (index) {
-                  if (!_dynamicsController.tabController.indexIsChanging) {
-                    _dynamicsController.animateToTop();
-                  }
-                },
+      appBar: widget.useIosNavigation
+          ? null
+          : PreferredSize(
+              preferredSize: const .fromHeight(50),
+              child: Row(
+                children: [
+                  ?leading,
+                  Expanded(child: tabs),
+                  actions,
+                ],
               ),
             ),
-            actions,
-          ],
-        ),
-      ),
       drawer: drawer,
       endDrawer: endDrawer,
-      body: onBuild(child),
+      body: widget.useIosNavigation
+          ? Column(
+              children: [
+                FeedHeader(
+                  mainController: _mainController,
+                  tabs: tabs,
+                  trailing: publish,
+                ),
+                Expanded(child: child),
+              ],
+            )
+          : onBuild(child),
     );
   }
 }
