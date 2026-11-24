@@ -5,6 +5,7 @@ import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -53,7 +54,7 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
-  test('only starts a long press while playing at normal speed', () async {
+  test('temporary speed only starts while playing at normal speed', () async {
     await controller.setPlaybackSpeed(0.5);
     await controller.startLongPressSpeed(pointer);
     controller.updateLongPressSpeedLock(pointer, 80);
@@ -65,6 +66,31 @@ void main() {
     await controller.setPlaybackSpeed(1.0);
     await controller.startLongPressSpeed(pointer);
     expect(controller.playbackSpeed, 1.0);
+    expect(controller.playerStatus, PlayerStatus.paused);
+  });
+
+  test('holding the video resets manually selected speeds', () async {
+    for (final speed in [0.5, 2.0]) {
+      await controller.setPlaybackSpeed(speed);
+      expect(controller.canHandleSpeedLongPress, isTrue);
+
+      await controller.handleSpeedLongPress(pointer);
+      expect(controller.playbackSpeed, 1.0);
+
+      controller.updateLongPressSpeedLock(pointer, 80);
+      await controller.endLongPressSpeed(pointer);
+      expect(controller.playbackSpeed, 1.0);
+      expect(controller.speedLockProgress, 0.0);
+    }
+  });
+
+  test('holding the video while paused keeps the selected speed', () async {
+    controller.playerStatus = PlayerStatus.paused;
+    await controller.setPlaybackSpeed(2.0);
+    expect(controller.canHandleSpeedLongPress, isFalse);
+
+    await controller.handleSpeedLongPress(pointer);
+    expect(controller.playbackSpeed, 2.0);
     expect(controller.playerStatus, PlayerStatus.paused);
   });
 
@@ -123,4 +149,56 @@ void main() {
     expect(controller.playbackSpeed, 1.5);
     expect(controller.speedLockProgress, 0.0);
   });
+
+  test(
+    'only entering, locking and holding to reset give light feedback',
+    () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final feedback = <Object?>[];
+      const lightImpact = 'HapticFeedbackType.lightImpact';
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          feedback.add(call.arguments);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
+      await controller.setPlaybackSpeed(2.0);
+      await controller.setPlaybackSpeed(1.0);
+      expect(feedback, isEmpty);
+
+      await controller.handleSpeedLongPress(pointer);
+      expect(feedback, [lightImpact]);
+
+      controller.updateLongPressSpeedLock(pointer, 79);
+      await controller.endLongPressSpeed(pointer);
+      expect(feedback, [lightImpact]);
+
+      await controller.handleSpeedLongPress(pointer);
+      expect(feedback, [lightImpact, lightImpact]);
+
+      controller.updateLongPressSpeedLock(pointer, 80);
+      expect(feedback, [lightImpact, lightImpact, lightImpact]);
+
+      controller
+        ..updateLongPressSpeedLock(pointer, 100)
+        ..updateLongPressSpeedLock(pointer, 20);
+      await controller.endLongPressSpeed(pointer);
+      expect(feedback, hasLength(3));
+      expect(controller.playbackSpeed, 3.0);
+      expect(controller.speedLockProgress, 1.0);
+
+      await controller.handleSpeedLongPress(pointer);
+      expect(feedback, List.filled(4, lightImpact));
+      expect(controller.playbackSpeed, 1.0);
+      expect(controller.speedLockProgress, 0.0);
+
+      await controller.endLongPressSpeed(pointer);
+      expect(feedback, hasLength(4));
+    },
+  );
 }
