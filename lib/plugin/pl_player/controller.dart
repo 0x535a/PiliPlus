@@ -113,6 +113,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   final _playbackSpeedLock = Lock();
   late final RxDouble _longPressSpeed = Pref.longPressSpeedDefault.obs;
   Object? _longPressSpeedOwner;
+  static const _speedLockDistance = 80.0;
+  final RxDouble _speedLockProgress = 0.0.obs;
+  double get speedLockProgress => _speedLockProgress.value;
 
   final RxDouble volume = RxDouble(
     PlatformUtils.isDesktop ? Pref.desktopVolume : 1.0,
@@ -979,7 +982,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (_videoPlayerController != null) {
       final speed = isLive ? 1.0 : playbackSpeed;
       if (_videoPlayerController!.state.rate != speed) {
-        await setPlaybackSpeed(speed);
+        await _applyPlaybackSpeed(speed);
       }
     }
     _initVideoFit();
@@ -1204,6 +1207,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   /// 设置倍速
   Future<void> setPlaybackSpeed(double speed) {
     _longPressSpeedOwner = null;
+    _speedLockProgress.value = 0.0;
     return _applyPlaybackSpeed(speed);
   }
 
@@ -1382,11 +1386,22 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     try {
       await _applyPlaybackSpeed(speed);
     } catch (_) {
-      if (ownsLongPressSpeed(owner)) {
+      if (ownsLongPressSpeed(owner) || speedLockProgress == 1.0) {
         _longPressSpeedOwner = null;
+        _speedLockProgress.value = 0.0;
       }
       rethrow;
     }
+  }
+
+  void updateLongPressSpeedLock(Object owner, double downwardDistance) {
+    if (!ownsLongPressSpeed(owner) || controlsLock.value) return;
+
+    final progress = (downwardDistance / _speedLockDistance).clamp(0.0, 1.0);
+    if (progress == 1.0) {
+      _longPressSpeedOwner = null;
+    }
+    _speedLockProgress.value = progress;
   }
 
   Future<void> endLongPressSpeed(Object owner) async {
