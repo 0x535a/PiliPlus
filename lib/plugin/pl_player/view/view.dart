@@ -1410,9 +1410,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   () => Transform.translate(
                     offset: Offset(
                       0,
-                      plPlayerController.playbackSpeed == 1.0
-                          ? 0
-                          : PlaybackSpeedIndicator.diameter,
+                      plPlayerController.showPlaybackSpeedIndicator
+                          ? PlaybackSpeedIndicator.diameter
+                          : 0,
                     ),
                     child: AnimatedOpacity(
                       curve: Curves.easeInOut,
@@ -1976,6 +1976,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                 () => PlaybackSpeedIndicator(
                   speed: plPlayerController.playbackSpeed,
                   lockProgress: plPlayerController.speedLockProgress,
+                  visible: plPlayerController.showPlaybackSpeedIndicator,
                   onReset: () => plPlayerController.setPlaybackSpeed(1.0),
                 ),
               ),
