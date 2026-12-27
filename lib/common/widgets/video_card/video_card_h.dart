@@ -1,11 +1,9 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
-import 'package:PiliPlus/models/common/badge_type.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
+import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/progress_bar/video_progress_indicator.dart';
 import 'package:PiliPlus/common/widgets/stat/stat.dart';
-import 'package:PiliPlus/common/widgets/video_card/video_cover_preview.dart';
 import 'package:PiliPlus/common/widgets/video_popup_menu.dart';
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/models/horizontal_video_model.dart';
@@ -18,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 // 视频卡片 - 水平布局
 class VideoCardH extends StatelessWidget {
-  VideoCardH({
+  const VideoCardH({
     super.key,
     required this.videoItem,
     this.onTap,
@@ -39,6 +37,7 @@ class VideoCardH extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final progress = videoItem.progress;
     return Material(
       type: .transparency,
       child: Stack(
@@ -49,84 +48,63 @@ class VideoCardH extends StatelessWidget {
             onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
             onTap: onTap ?? () => pushVideoH(videoItem),
             child: Padding(
-              padding: .symmetric(
+              padding: const .symmetric(
                 horizontal: Style.safeSpace,
                 vertical: 5,
               ),
               child: Row(
                 crossAxisAlignment: .start,
                 children: [
-                  AspectRatio(
-                    aspectRatio: Style.aspectRatio,
-                    child: LayoutBuilder(
-                      builder: (context, boxConstraints) {
-                        final double maxWidth = boxConstraints.maxWidth;
-                        final double maxHeight = boxConstraints.maxHeight;
-
-                        final progress = videoItem.progress;
-
-                        return Stack(
-                          clipBehavior: .none,
-                          children: [
-                            VideoCoverPreview(
-                              cover: videoItem.cover,
-                              width: maxWidth,
-                              height: maxHeight,
-                              aid: videoItem.aid,
-                              bvid: videoItem.bvid,
-                              cid: videoItem.cid,
-                              dimension: videoItem.dimension,
-                              enabled:
-                                  videoItem.isLive != true &&
-                                  videoItem.isPugv != true &&
-                                  videoItem.redirectUrl?.isNotEmpty != true &&
-                                  (videoItem.aid != null ||
-                                      videoItem.bvid?.isNotEmpty == true),
-                            ),
-                            if (videoItem.badge case final badge?)
-                              PBadge(
-                                text: badge,
-                                top: 6.0,
-                                right: 6.0,
-                                type: badge == 'common.exclusive_for_charging'.tr
-                                    ? PBadgeType.error
-                                    : PBadgeType.primary,
-                              ),
-                            if (progress != null && progress != 0) ...[
-                              PBadge(
-                                text: progress == -1
-                                    ? 'common.already_finished_reading'.tr
-                                    : '${DurationUtils.formatDuration(progress)}/${DurationUtils.formatDuration(videoItem.duration)}',
-                                right: 6,
-                                bottom: 8,
-                                type: .gray,
-                              ),
-                              Positioned(
-                                left: 0,
-                                bottom: 0,
-                                right: 0,
-                                child: VideoProgressIndicator(
-                                  color: theme.colorScheme.primary,
-                                  backgroundColor:
-                                      theme.colorScheme.secondaryContainer,
-                                  progress: progress == -1
-                                      ? 1
-                                      : progress / videoItem.duration,
-                                ),
-                              ),
-                            ] else if (videoItem.duration > 0)
-                              PBadge(
-                                text: DurationUtils.formatDuration(
-                                  videoItem.duration,
-                                ),
-                                right: 6.0,
-                                bottom: 6.0,
-                                type: .gray,
-                              ),
-                          ],
-                        );
-                      },
-                    ),
+                  Stack(
+                    clipBehavior: .none,
+                    children: [
+                      NetworkImgLayer(
+                        width: 160,
+                        height: 100,
+                        src: videoItem.cover,
+                      ),
+                      if (videoItem.badge case final badge?)
+                        PBadge(
+                          text: badge,
+                          top: 6.0,
+                          right: 6.0,
+                          type: switch (badge) {
+                            '充电专属' => .error,
+                            _ => .primary,
+                          },
+                        ),
+                      if (progress != null && progress != 0) ...[
+                        PBadge(
+                          text: progress == -1
+                              ? '已看完'
+                              : '${DurationUtils.formatDuration(progress)}/${DurationUtils.formatDuration(videoItem.duration)}',
+                          right: 6,
+                          bottom: 8,
+                          type: .gray,
+                        ),
+                        Positioned(
+                          left: 0,
+                          bottom: 0,
+                          right: 0,
+                          child: VideoProgressIndicator(
+                            color: theme.colorScheme.primary,
+                            backgroundColor:
+                                theme.colorScheme.secondaryContainer,
+                            progress: progress == -1
+                                ? 1
+                                : progress / videoItem.duration,
+                          ),
+                        ),
+                      ] else if (videoItem.duration > 0)
+                        PBadge(
+                          text: DurationUtils.formatDuration(
+                            videoItem.duration,
+                          ),
+                          right: 6.0,
+                          bottom: 6.0,
+                          type: .gray,
+                        ),
+                    ],
                   ),
                   const SizedBox(width: 10),
                   content(theme),

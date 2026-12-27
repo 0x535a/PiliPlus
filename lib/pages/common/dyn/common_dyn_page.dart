@@ -1,7 +1,7 @@
 import 'package:PiliPlus/common/skeleton/video_reply.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/widgets/custom_icon.dart';
+import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/mini_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
@@ -13,13 +13,14 @@ import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/pages/article/widgets/sliver_list.dart';
 import 'package:PiliPlus/pages/common/dyn/common_dyn_controller.dart';
+import 'package:PiliPlus/pages/common/dyn/dyn_layout.dart';
 import 'package:PiliPlus/pages/common/fab_mixin.dart';
 import 'package:PiliPlus/pages/common/reply/reply_footer_mixin.dart';
 import 'package:PiliPlus/pages/common/reply/vote/reply_vote_item.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:PiliPlus/pages/video/reply_reply/view.dart';
+import 'package:PiliPlus/utils/extension/context_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
-import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -29,15 +30,13 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum DynType implements EnumWithLabel {
-  repost('common.repost'),
-  reply('dyn.tab_reply'),
-  like('general.like');
-
-  final String _labelKey;
-  const DynType(this._labelKey);
+  repost('转发'),
+  reply('评论'),
+  like('赞');
 
   @override
-  String get label => _labelKey.tr;
+  final String label;
+  const DynType(this.label);
 }
 
 mixin DynReplyLocateStateMixin<T extends StatefulWidget>
@@ -87,25 +86,7 @@ abstract class CommonDynPageMultiState<T extends StatefulWidget>
         BaseFabMixin,
         FabMixin,
         ReplyFooterMixin<T, MainListReply>,
-        CommonDynPageMixin<T> {
-  late final TabController tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    tabController = TabController(
-      length: DynType.values.length,
-      initialIndex: DynType.reply.index,
-      vsync: this,
-    );
-  }
-
-  @override
-  void dispose() {
-    tabController.dispose();
-    super.dispose();
-  }
-}
+        CommonDynPageMixin<T> {}
 
 mixin CommonDynPageMixin<T extends StatefulWidget>
     on
@@ -126,17 +107,12 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
   @override
   ColorScheme get colorScheme => theme.colorScheme;
   late bool isPortrait;
-  late double maxWidth;
-  late double maxHeight;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final size = MediaQuery.sizeOf(context);
     theme = Theme.of(context);
-    maxWidth = size.width;
-    maxHeight = size.height;
-    isPortrait = size.isPortrait;
+    isPortrait = MediaQuery.isPortraitOf(context);
   }
 
   @override
@@ -156,14 +132,14 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
         child: Row(
           mainAxisAlignment: .spaceBetween,
           children: [
-            Obx(() {
-              final count = controller.count.value;
-              return Text(
-                'common.replies'.trParams({
-                  'var0': count == -1 ? '0' : NumUtils.numFormat(count),
-                }),
-              );
-            }),
+            Obx(
+              () {
+                final count = controller.count.value;
+                return Text(
+                  '${count == -1 ? 0 : NumUtils.numFormat(count)}条回复',
+                );
+              },
+            ),
             TextButton.icon(
               style: Style.buttonStyle,
               onPressed: controller.queryBySort,
@@ -220,7 +196,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
         }
 
         final child = httpError(
-          errMsg: 'common.no_comments'.tr,
+          errMsg: '还没有评论',
           onReload: controller.onReload,
         );
         if (controller.voteCard case final voteCard?) {
@@ -235,7 +211,10 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
         }
         return child;
       case Error(:final errMsg):
-        return httpError(errMsg: errMsg, onReload: controller.onReload);
+        return httpError(
+          errMsg: errMsg,
+          onReload: controller.onReload,
+        );
     }
   }
 
@@ -259,7 +238,10 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
   }
 
   Widget httpError({String? errMsg, VoidCallback? onReload}) {
-    return HttpError(errMsg: errMsg, onReload: controller.onReload);
+    return HttpError(
+      errMsg: errMsg,
+      onReload: controller.onReload,
+    );
   }
 
   void throttleReplyReply(BuildContext context, ReplyInfo replyItem, int? id) {
@@ -272,7 +254,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
 
   void replyReply(BuildContext context, ReplyInfo replyItem, int? id) {
     Widget replyReplyPage({bool showBackBtn = true}) {
-      final child = ViewSafeArea(
+      final child = ViewSafeArea.only(
         left: showBackBtn,
         right: showBackBtn,
         child: VideoReplyReplyPanel(
@@ -289,7 +271,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
       if (showBackBtn) {
         return SimpleScaffold(
           appBar: AppBar(
-            title: Text('common.comments_detail'.tr),
+            title: const Text('评论详情'),
             shape: Border(
               bottom: BorderSide(
                 color: theme.colorScheme.outline.withValues(alpha: 0.1),
@@ -321,34 +303,27 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
     );
   }
 
-  Widget ratioWidget(double maxWidth) => IconButton(
-    tooltip: 'common.page_proportion_adjustment'.tr,
+  Widget ratioWidget() => IconButton(
+    tooltip: '页面比例调节',
     onPressed: () => showDialog(
       context: context,
-      builder: (context) => Align(
-        alignment: Alignment.topRight,
-        child: Container(
-          margin: const EdgeInsets.only(top: 56, right: 16),
-          width: maxWidth / 4,
-          height: 32,
-          child: Builder(
-            builder: (context) => Slider(
-              min: 1,
-              max: 100,
-              value: controller.ratio.first,
+      builder: (context) => DynRatioLayout(
+        child: Builder(
+          builder: (context) => Material(
+            type: .transparency,
+            child: Slider(
+              min: 0.1,
+              max: 0.9,
+              divisions: 80,
+              value: controller.ratio,
+              label: controller.ratio.toStringAsPrecision(2),
               onChanged: (value) {
-                if (value >= 10 && value <= 90) {
-                  value = value.toPrecision(2);
-                  controller.ratio
-                    ..[0] = value
-                    ..[1] = 100 - value;
-
-                  (context as Element).markNeedsBuild();
-                  setState(() {});
-                }
+                controller.ratio = value.toPrecision(2);
+                context.refresh();
+                setState(() {});
               },
               onChangeEnd: (_) => GStorage.setting.put(
-                SettingBoxKey.dynamicDetailRatio,
+                SettingBoxKey.dynamicDetailRatioV2,
                 controller.ratio,
               ),
             ),
@@ -359,16 +334,9 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
     icon: const Icon(CustomIcons.splitscreen_rotate_90, size: 19),
   );
 
-  FloatingActionButtonLocation get floatingActionButtonLocation =>
-      controller.showDynActionBar
-      ? const ActionBarLocation()
-      : const NoBottomPaddingFabLocation();
-
-  Widget get fabButton => Padding(
-    padding: .only(
-      right: kFloatingActionButtonMargin + padding.right,
-      bottom: kFloatingActionButtonMargin + padding.bottom,
-    ),
+  Widget get fabButton => ViewSafeArea.fab(
+    minRight: kFloatingActionButtonMargin,
+    minBottom: kFloatingActionButtonMargin,
     child: replyButton,
   );
 
@@ -385,7 +353,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
         );
       } catch (_) {}
     },
-    tooltip: 'dyn.tab_reply'.tr,
+    tooltip: '评论',
     child: const Icon(Icons.reply),
   );
 }

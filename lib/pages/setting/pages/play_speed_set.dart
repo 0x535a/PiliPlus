@@ -1,8 +1,8 @@
-import 'dart:math';
-
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:PiliPlus/common/widgets/modal_bottom_sheet_layout.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
+import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/pages/setting/widgets/switch_item.dart';
 import 'package:PiliPlus/utils/filtering_text.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -28,7 +28,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
   List<({int id, String title, Icon icon})> sheetMenu = [
     (
       id: 1,
-      title: 'setting.play_speed.set_default'.tr,
+      title: '设置为默认倍速',
       icon: const Icon(
         Icons.speed,
         size: 21,
@@ -36,7 +36,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
     ),
     (
       id: 2,
-      title: 'setting.play_speed.set_long_press'.tr,
+      title: '设置为默认长按倍速',
       icon: const Icon(
         Icons.speed_sharp,
         size: 21,
@@ -44,7 +44,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
     ),
     (
       id: -1,
-      title: 'setting.play_speed.delete_item'.tr,
+      title: '删除该项',
       icon: const Icon(
         Icons.delete_outline,
         size: 21,
@@ -60,7 +60,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('setting.play_speed.add_title'.tr),
+        title: const Text('添加倍速'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -69,11 +69,9 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
               autofocus: true,
               initialValue: initialValue,
               keyboardType: const .numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: 'setting.play_speed.custom_speed'.tr,
-                border: const OutlineInputBorder(
-                  borderRadius: .all(.circular(6)),
-                ),
+              decoration: const InputDecoration(
+                labelText: '自定义倍速',
+                border: OutlineInputBorder(borderRadius: .all(.circular(6))),
               ),
               onChanged: (value) => initialValue = value,
               inputFormatters: FilteringText.decimal,
@@ -84,7 +82,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
           TextButton(
             onPressed: Get.back,
             child: Text(
-              'common.cancel'.tr,
+              '取消',
               style: TextStyle(color: Theme.of(context).colorScheme.outline),
             ),
           ),
@@ -93,7 +91,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
               try {
                 final val = double.parse(initialValue);
                 if (speedList.contains(val)) {
-                  SmartDialog.showToast('setting.play_speed.exists'.tr);
+                  SmartDialog.showToast('该倍速已存在');
                 } else {
                   Get.back();
                   speedList
@@ -106,7 +104,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
                 SmartDialog.showToast(e.toString());
               }
             },
-            child: Text('common.confirm'.tr),
+            child: const Text('确认'),
           ),
         ],
       ),
@@ -120,11 +118,9 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
       useSafeArea: true,
       isScrollControlled: true,
       clipBehavior: Clip.hardEdge,
-      constraints: BoxConstraints(
-        maxWidth: min(640, MediaQuery.shortestSideOf(context)),
-      ),
+      constraints: const BoxConstraints(),
       builder: (context) {
-        return Column(
+        final child = Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 10),
@@ -146,9 +142,10 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
                 ),
               ),
             ),
-            SizedBox(height: 25 + MediaQuery.viewPaddingOf(context).bottom),
+            const ViewSafeArea.bottom(minBottom: 25),
           ],
         );
+        return ModalBottomSheetLayout.width(child: child);
       },
     );
   }
@@ -171,7 +168,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
         playSpeedDefault,
         longPressSpeedDefault,
       ].contains(speed)) {
-        SmartDialog.showToast('setting.play_speed.cannot_delete_default'.tr);
+        SmartDialog.showToast('不支持删除默认倍速');
         return;
       }
       speedList.removeAt(index);
@@ -185,7 +182,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
     final theme = Theme.of(context);
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text('setting.play.speed'.tr),
+        title: const Text('倍速设置'),
         actions: [
           TextButton(
             onPressed: () async {
@@ -193,89 +190,90 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
               speedList = Pref.speedList;
               setState(() {});
             },
-            child: Text('common.reset'.tr),
+            child: const Text('重置'),
           ),
           const SizedBox(width: 16),
         ],
       ),
-      body: ViewSafeArea(
-        child: ListView(
-          padding: .only(
-            bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
-          ),
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                left: 14,
-                right: 14,
-                top: 6,
-                bottom: 0,
-              ),
-              child: Text(
-                'setting.play_speed.hint'.tr,
-                style: TextStyle(color: theme.colorScheme.outline),
-              ),
-            ),
-            ListTile(
-              title: Text('setting.play_speed.default_speed'.tr),
-              subtitle: Text(playSpeedDefault.toString()),
-            ),
-            SetSwitchItem(
-              title: 'setting.play_speed.auto_long_press'.tr,
-              subtitle: 'setting.play_speed.auto_long_press_desc'.tr,
-              setKey: SettingBoxKey.enableAutoLongPressSpeed,
-              defaultVal: enableAutoLongPressSpeed,
-              onChanged: (val) =>
-                  setState(() => enableAutoLongPressSpeed = val),
-            ),
-            if (!enableAutoLongPressSpeed)
-              ListTile(
-                title: Text('setting.play_speed.default_long_press'.tr),
-                subtitle: Text(longPressSpeedDefault.toString()),
-              ),
-            Padding(
-              padding: const EdgeInsets.only(
-                left: 14,
-                right: 14,
-                bottom: 10,
-                top: 20,
-              ),
-              child: Row(
-                children: [
-                  Text(
-                    'setting.play_speed.speed_list'.tr,
-                    style: theme.textTheme.titleMedium,
+      body: CustomScrollView(
+        slivers: [
+          ViewSliverSafeArea.all(
+            sliver: SliverList.list(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: 14,
+                    right: 14,
+                    top: 6,
+                    bottom: 0,
                   ),
-                  const SizedBox(width: 12),
-                  TextButton(
-                    onPressed: onAddSpeed,
-                    child: Text('common.add'.tr),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(
-                left: 18,
-                right: 18,
-                bottom: 30,
-              ),
-              child: Wrap(
-                alignment: WrapAlignment.start,
-                spacing: 8,
-                runSpacing: 2,
-                children: List.generate(
-                  speedList.length,
-                  (index) => FilledButton.tonal(
-                    style: FilledButton.styleFrom(tapTargetSize: .padded),
-                    onPressed: () => showBottomSheet(theme, index),
-                    child: Text(speedList[index].toString()),
+                  child: Text(
+                    '点击下方按钮设置默认（长按）倍速',
+                    style: TextStyle(color: theme.colorScheme.outline),
                   ),
                 ),
-              ),
+                ListTile(
+                  title: const Text('默认倍速'),
+                  subtitle: Text(playSpeedDefault.toString()),
+                ),
+                SetSwitchItem(
+                  title: '动态长按倍速',
+                  subtitle: '根据默认倍速长按时自动双倍',
+                  setKey: SettingBoxKey.enableAutoLongPressSpeed,
+                  defaultVal: enableAutoLongPressSpeed,
+                  onChanged: (val) =>
+                      setState(() => enableAutoLongPressSpeed = val),
+                ),
+                if (!enableAutoLongPressSpeed)
+                  ListTile(
+                    title: const Text('默认长按倍速'),
+                    subtitle: Text(longPressSpeedDefault.toString()),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: 14,
+                    right: 14,
+                    bottom: 10,
+                    top: 20,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        '倍速列表',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(width: 12),
+                      TextButton(
+                        onPressed: onAddSpeed,
+                        child: const Text('添加'),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: 18,
+                    right: 18,
+                    bottom: 30,
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.start,
+                    spacing: 8,
+                    runSpacing: 2,
+                    children: List.generate(
+                      speedList.length,
+                      (index) => FilledButton.tonal(
+                        style: FilledButton.styleFrom(tapTargetSize: .padded),
+                        onPressed: () => showBottomSheet(theme, index),
+                        child: Text(speedList[index].toString()),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

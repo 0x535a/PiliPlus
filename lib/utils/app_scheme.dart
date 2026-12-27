@@ -2,6 +2,7 @@
 
 import 'dart:async' show StreamSubscription;
 
+import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/grpc/bilibili/app/listener/v1.pbenum.dart'
     show PlaylistSource;
@@ -387,19 +388,17 @@ abstract final class PiliScheme {
             return false;
           case 'livearea':
             Get.to(
-              Scaffold(
-                resizeToAvoidBottomInset: false,
-                appBar: AppBar(title: Text('enum.home.live'.tr)),
-                body: const ViewSafeArea(child: LivePage()),
+              SimpleScaffold(
+                appBar: AppBar(title: const Text('直播')),
+                body: const ViewSafeArea.horizontal(child: LivePage()),
               ),
             );
             return true;
           case 'rank':
             Get.to(
-              Scaffold(
-                resizeToAvoidBottomInset: false,
-                appBar: AppBar(title: Text('scheme.rank'.tr)),
-                body: const ViewSafeArea(child: RankPage()),
+              SimpleScaffold(
+                appBar: AppBar(title: const Text('排行榜')),
+                body: const ViewSafeArea.horizontal(child: RankPage()),
               ),
             );
             return true;
@@ -427,9 +426,7 @@ abstract final class PiliScheme {
           default:
             if (!selfHandle) {
               // if (kDebugMode) debugPrint('$uri');
-              SmartDialog.showToast(
-                'scheme.unknown_path'.trParams({'uri': '$uri'}),
-              );
+              SmartDialog.showToast('未知路径:$uri，请截图反馈给开发者');
             }
             return false;
         }
@@ -453,15 +450,14 @@ abstract final class PiliScheme {
         }
         if (!selfHandle) {
           // if (kDebugMode) debugPrint('$uri');
-          SmartDialog.showToast(
-            'scheme.unknown_path'.trParams({'uri': '$uri'}),
-          );
+          SmartDialog.showToast('未知路径:$uri，请截图反馈给开发者');
         }
         return false;
     }
   }
 
   static const b23_tv = 'b23.tv';
+  static const bili2233_cn = 'bili2233.cn';
   static const bilibili = 'bilibili.com';
   static const bilibili_m = 'm.$bilibili';
   static const bilibili_t = 't.$bilibili';
@@ -487,13 +483,15 @@ abstract final class PiliScheme {
       }
     }
 
-    if (!host.contains(bilibili) && !host.contains(b23_tv)) {
+    late final redirect = host.contains(b23_tv) || host.contains(bili2233_cn);
+
+    if (!host.contains(bilibili) && !redirect) {
       launchURL();
       return false;
     }
 
     // redirect
-    if (host.contains(b23_tv)) {
+    if (redirect) {
       String? redirectUrl = await UrlUtils.parseRedirectUrl(uri.toString());
       if (redirectUrl != null) {
         uri = Uri.parse(redirectUrl);
@@ -663,7 +661,7 @@ abstract final class PiliScheme {
                 // title: res.title,
                 extraArguments: {
                   'sourceType': SourceType.playlist,
-                  'favTitle': 'scheme.playlist'.tr,
+                  'favTitle': '播放列表',
                   'mediaId': mediaId,
                   'desc': true,
                   'isContinuePlaying': true,
@@ -937,7 +935,7 @@ abstract final class PiliScheme {
       aid ??= IdUtils.bv2av(bvid!);
       bvid ??= IdUtils.av2bv(aid);
       if (showDialog) {
-        SmartDialog.showLoading<dynamic>(msg: 'page.loading'.tr);
+        SmartDialog.showLoading<dynamic>(msg: '获取中...');
       }
       final res = await SearchHttp.ab2cWithDimension(
         bvid: bvid,
@@ -963,7 +961,7 @@ abstract final class PiliScheme {
       }
     } catch (e) {
       SmartDialog.dismiss();
-      SmartDialog.showToast('scheme.video_failed'.trParams({'e': '$e'}));
+      SmartDialog.showToast('video获取失败: $e');
     }
   }
 }

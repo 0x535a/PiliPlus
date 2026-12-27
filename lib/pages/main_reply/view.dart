@@ -28,8 +28,17 @@ class MainReplyPage extends StatefulWidget {
   @override
   State<MainReplyPage> createState() => _MainReplyPageState();
 
-  static void toMainReplyPage({required int oid, required int replyType}) {
-    Get.toNamed('/mainReply', arguments: {'oid': oid, 'replyType': replyType});
+  static void toMainReplyPage({
+    required int oid,
+    required int replyType,
+  }) {
+    Get.toNamed(
+      '/mainReply',
+      arguments: {
+        'oid': oid,
+        'replyType': replyType,
+      },
+    );
   }
 }
 
@@ -57,12 +66,11 @@ class _MainReplyPageState extends State<MainReplyPage>
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
-      appBar: AppBar(title: Text('comment.view_comments'.tr)),
+      appBar: AppBar(title: const Text('查看评论')),
       body: fabAnimWrapper(
         child: refreshIndicator(
           onRefresh: controller.onRefresh,
-          child: Padding(
-            padding: EdgeInsets.only(left: padding.left, right: padding.right),
+          child: ViewSafeArea.horizontal(
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
@@ -75,11 +83,9 @@ class _MainReplyPageState extends State<MainReplyPage>
       ),
       fab: SlideTransition(
         position: fabAnimation,
-        child: Padding(
-          padding: .only(
-            right: kFloatingActionButtonMargin + padding.right,
-            bottom: kFloatingActionButtonMargin + padding.bottom,
-          ),
+        child: ViewSafeArea.fab(
+          minRight: kFloatingActionButtonMargin,
+          minBottom: kFloatingActionButtonMargin,
           child: FloatingActionButton(
             heroTag: null,
             onPressed: () {
@@ -92,7 +98,7 @@ class _MainReplyPageState extends State<MainReplyPage>
                 );
               } catch (_) {}
             },
-            tooltip: 'dyn.tab_reply'.tr,
+            tooltip: '评论',
             child: const Icon(Icons.reply),
           ),
         ),
@@ -153,14 +159,14 @@ class _MainReplyPageState extends State<MainReplyPage>
         child: Row(
           mainAxisAlignment: .spaceBetween,
           children: [
-            Obx(() {
-              final count = controller.count.value;
-              return Text(
-                'common.replies'.trParams({
-                  'var0': count == -1 ? '0' : NumUtils.numFormat(count),
-                }),
-              );
-            }),
+            Obx(
+              () {
+                final count = controller.count.value;
+                return Text(
+                  '${count == -1 ? 0 : NumUtils.numFormat(count)}条回复',
+                );
+              },
+            ),
             TextButton.icon(
               style: Style.buttonStyle,
               onPressed: controller.queryBySort,
@@ -190,14 +196,14 @@ class _MainReplyPageState extends State<MainReplyPage>
     Get.to(
       SimpleScaffold(
         appBar: AppBar(
-          title: Text('common.comments_detail'.tr),
+          title: const Text('评论详情'),
           shape: Border(
             bottom: BorderSide(
               color: colorScheme.outline.withValues(alpha: 0.1),
             ),
           ),
         ),
-        body: ViewSafeArea(
+        body: ViewSafeArea.horizontal(
           child: VideoReplyReplyPanel(
             enableSlide: false,
             id: id,

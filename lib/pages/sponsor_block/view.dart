@@ -1,13 +1,13 @@
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:PiliPlus/http/constants.dart';
+import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/sponsor_block.dart';
+import 'package:PiliPlus/http/sponsor_block_api.dart';
 import 'package:PiliPlus/models/common/sponsor_block/segment_type.dart';
 import 'package:PiliPlus/models/common/sponsor_block/skip_type.dart';
 import 'package:PiliPlus/models_new/sponsor_block/user_info.dart';
 import 'package:PiliPlus/pages/setting/slide_color_picker.dart';
-import 'package:PiliPlus/utils/accounts/account_manager/account_mgr.dart';
 import 'package:PiliPlus/utils/filtering_text.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -30,7 +30,6 @@ class SponsorBlockPage extends StatefulWidget {
 }
 
 class _SponsorBlockPageState extends State<SponsorBlockPage> {
-  final _url = 'https://github.com/hanydd/BilibiliSponsorBlock';
   final _textController = TextEditingController();
   double _blockLimit = Pref.blockLimit;
   final _blockSettings = Pref.blockSettings;
@@ -58,7 +57,8 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
   }
 
   Future<void> _checkServerStatus() async {
-    _serverStatus.value = (await SponsorBlock.uptimeStatus()).isSuccess;
+    _serverStatus.value = null;
+    _serverStatus.value = (await SponsorBlock.ready()).isSuccess;
   }
 
   Future<void> _getUserInfo() async {
@@ -82,10 +82,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           showDialog(
             context: context,
             builder: (_) => AlertDialog(
-              title: Text(
-                'sponsor_block.minimum_segment_duration'.tr,
-                style: titleStyle,
-              ),
+              title: Text('最短片段时长', style: titleStyle),
               content: TextFormField(
                 keyboardType: const .numberWithOptions(decimal: true),
                 controller: _textController,
@@ -97,7 +94,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                 TextButton(
                   onPressed: Get.back,
                   child: Text(
-                    'common.cancel'.tr,
+                    '取消',
                     style: TextStyle(color: theme.colorScheme.outline),
                   ),
                 ),
@@ -112,18 +109,15 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                       SmartDialog.showToast(e.toString());
                     }
                   },
-                  child: Text('dialog.confirm'.tr),
+                  child: const Text('确定'),
                 ),
               ],
             ),
           );
         },
-        title: Text(
-          'sponsor_block.minimum_segment_duration'.tr,
-          style: titleStyle,
-        ),
+        title: Text('最短片段时长', style: titleStyle),
         subtitle: Text(
-          'sponsor_block.ignore_segments_shorter_than_this_duration'.tr,
+          '忽略短于此时长的片段',
           style: subTitleStyle,
         ),
         trailing: Text(
@@ -136,9 +130,9 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
 
   Widget _aboutItem(TextStyle titleStyle, TextStyle subTitleStyle) => ListTile(
     dense: true,
-    title: Text('sponsor_block.about_sponsorblock'.tr, style: titleStyle),
-    subtitle: Text(_url, style: subTitleStyle),
-    onTap: () => PageUtils.launchURL(_url),
+    title: Text('关于空降助手', style: titleStyle),
+    subtitle: Text(SponsorBlockApi.bsbUrl, style: subTitleStyle),
+    onTap: () => PageUtils.launchURL(SponsorBlockApi.bsbUrl),
   );
 
   Widget _userIdItem(
@@ -149,7 +143,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
     builder: (context) {
       return ListTile(
         dense: true,
-        title: Text('sponsor_block.user_id'.tr, style: titleStyle),
+        title: Text('用户ID', style: titleStyle),
         subtitle: Text(_userId, style: subTitleStyle),
         onTap: () {
           final key = GlobalKey<FormFieldState<String>>();
@@ -158,7 +152,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
             context: context,
             builder: (_) {
               return AlertDialog(
-                title: Text('sponsor_block.user_id'.tr, style: titleStyle),
+                title: Text('用户ID', style: titleStyle),
                 content: TextFormField(
                   key: key,
                   minLines: 1,
@@ -171,8 +165,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                   decoration: const InputDecoration(errorMaxLines: 2),
                   validator: (value) {
                     if ((value?.length ?? -1) < 30) {
-                      return 'sponsor_block.user_id_must_be_a_plain_string_at_least_30_characters_long'
-                          .tr;
+                      return '用户ID要求至少为30个字符长度的纯字符串';
                     }
                     return null;
                   },
@@ -187,12 +180,12 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                       setting.put(SettingBoxKey.blockUserID, _userId);
                       (context as Element).markNeedsBuild();
                     },
-                    child: Text('audio.random'.tr),
+                    child: const Text('随机'),
                   ),
                   TextButton(
                     onPressed: Get.back,
                     child: Text(
-                      'common.cancel'.tr,
+                      '取消',
                       style: TextStyle(
                         color: theme.colorScheme.outline,
                       ),
@@ -207,7 +200,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                         (context as Element).markNeedsBuild();
                       }
                     },
-                    child: Text('dialog.confirm'.tr),
+                    child: const Text('确定'),
                   ),
                 ],
               );
@@ -230,7 +223,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         dense: true,
         onTap: update,
         title: Text(
-          'sponsor_block.show_skip_toast'.tr,
+          '显示跳过Toast',
           style: titleStyle,
         ),
         trailing: Transform.scale(
@@ -260,13 +253,12 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         dense: true,
         onTap: update,
         title: Text(
-          'sponsor_block.skip_count_tracking'.tr,
+          '跳过次数统计跟踪',
           style: titleStyle,
         ),
         subtitle: Text(
           // from origin extension
-          'sponsor_block.this_feature_tracks_which_segments_you_skip_to_let_users_know_how_many_people_their_submissions_have_helped_at_the_same_time_liking_serves_as_a_basis_to_ensure_that_spam_does_not_pollute_the_database_every_time_you_skip_a_segment_we_will_send_a_message_to_the_server_we_hope_everyone_enables_this_setting_for_more_accurate_statistics'
-              .tr,
+          '此功能追踪您跳过了哪些片段，让用户知道他们提交的片段帮助了多少人。同时点赞会作为依据，确保垃圾信息不会污染数据库。在您每次跳过片段时，我们都会向服务器发送一条消息。希望大家开启此项设置，以便得到更准确的统计数据。:)',
           style: subTitleStyle,
         ),
         trailing: Transform.scale(
@@ -294,7 +286,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           _getUserInfo();
         },
         title: Text(
-          'sponsor_block.your_information'.tr,
+          '您的信息',
           style: titleStyle,
         ),
         subtitle: switch (_userInfo.value) {
@@ -304,7 +296,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
             style: subTitleStyle,
           ),
           Error(:final errMsg) => Text(
-            errMsg ?? 'http.server_error'.tr,
+            errMsg ?? '服务器错误',
             style: subTitleStyle.copyWith(color: theme.colorScheme.error),
           ),
         },
@@ -325,7 +317,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           showDialog(
             context: context,
             builder: (_) => AlertDialog(
-              title: Text('sponsor_block.server_address'.tr, style: titleStyle),
+              title: Text('服务器地址', style: titleStyle),
               content: TextFormField(
                 keyboardType: TextInputType.url,
                 controller: _textController,
@@ -335,20 +327,19 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                 TextButton(
                   onPressed: () {
                     Get.back();
-                    _blockServer = HttpString.sponsorBlockBaseUrl;
-                    setting.put(SettingBoxKey.blockServer, _blockServer);
-                    AccountManager.blockServer = _blockServer;
+                    _blockServer = SponsorBlockApi.server;
+                    setting.delete(SettingBoxKey.blockServer);
+                    _checkServerStatus();
+                    _getUserInfo();
                     (context as Element).markNeedsBuild();
                   },
-                  child: Text('dialog.reset'.tr),
+                  child: const Text('重置'),
                 ),
                 TextButton(
                   onPressed: Get.back,
                   child: Text(
-                    'common.cancel'.tr,
-                    style: TextStyle(
-                      color: theme.colorScheme.outline,
-                    ),
+                    '取消',
+                    style: TextStyle(color: theme.colorScheme.outline),
                   ),
                 ),
                 TextButton(
@@ -356,19 +347,18 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                     Get.back();
                     _blockServer = _textController.text;
                     setting.put(SettingBoxKey.blockServer, _blockServer);
-                    AccountManager.blockServer = _blockServer;
                     _checkServerStatus();
                     _getUserInfo();
                     (context as Element).markNeedsBuild();
                   },
-                  child: Text('dialog.confirm'.tr),
+                  child: const Text('确定'),
                 ),
               ],
             ),
           );
         },
         title: Text(
-          'sponsor_block.server_address'.tr,
+          '服务器地址',
           style: titleStyle,
         ),
         subtitle: Text(
@@ -387,19 +377,16 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         case null:
           status = '——';
         case true:
-          status = 'sponsor_block.normal'.tr;
+          status = '正常';
           color = theme.colorScheme.primary;
         case false:
-          status = 'dialog.error'.tr;
+          status = '错误';
           color = theme.colorScheme.error;
       }
       return ListTile(
         dense: true,
-        onTap: () {
-          _serverStatus.value = null;
-          _checkServerStatus();
-        },
-        title: Text('sponsor_block.server_status'.tr, style: titleStyle),
+        onTap: _checkServerStatus,
+        title: Text('服务器状态', style: titleStyle),
         trailing: Text(
           status,
           style: TextStyle(fontSize: 13, color: color),
@@ -422,9 +409,9 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         title: Text.rich(
           TextSpan(
             children: [
-              TextSpan(
-                text: '${'common.color_picker'.tr} ',
-                style: const TextStyle(fontSize: 15),
+              const TextSpan(
+                text: 'Color Picker ',
+                style: TextStyle(fontSize: 15),
               ),
               WidgetSpan(
                 alignment: PlaceholderAlignment.middle,
@@ -488,9 +475,8 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
       ),
     );
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text('setting.extra.sponsor_block'.tr)),
+    return SimpleScaffold(
+      appBar: AppBar(title: const Text('空降助手')),
       body: CustomScrollView(
         slivers: [
           dividerL,
@@ -525,11 +511,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           dividerL,
           SliverToBoxAdapter(child: _aboutItem(titleStyle, subTitleStyle)),
           dividerL,
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: 55 + MediaQuery.viewPaddingOf(context).bottom,
-            ),
-          ),
+          const ViewSliverSafeArea.bottom(minBottom: 55),
         ],
       ),
     );

@@ -6,13 +6,14 @@ import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/sliver_wrap.dart';
 import 'package:PiliPlus/common/widgets/view_insets_safe_area.dart';
+import 'package:PiliPlus/common/widgets/view_safe_area.dart';
+import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models_new/search/search_rcmd/data.dart';
 import 'package:PiliPlus/pages/search/controller.dart';
 import 'package:PiliPlus/pages/search/widgets/hot_keyword.dart';
 import 'package:PiliPlus/pages/search/widgets/search_text.dart';
 import 'package:PiliPlus/utils/em.dart' show Em;
-import 'package:PiliPlus/utils/ios/native_navigation.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/utils.dart';
@@ -20,14 +21,7 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchPage extends StatefulWidget {
-  const SearchPage({
-    super.key,
-    this.nativeSearch,
-    this.nativeBottomClearance = 0,
-  });
-
-  final IosSearchSession? nativeSearch;
-  final double nativeBottomClearance;
+  const SearchPage({super.key});
 
   @override
   State<SearchPage> createState() => _SearchPageState();
@@ -38,44 +32,17 @@ class _SearchPageState extends State<SearchPage> {
   late final SSearchController _searchController;
   late ThemeData theme;
   late bool isPortrait;
-  late EdgeInsets padding;
 
   @override
   void initState() {
     super.initState();
-    final nativeSearch = widget.nativeSearch;
-    _searchController = Get.put(
-      SSearchController(_tag, nativeSearch: nativeSearch),
-      tag: _tag,
-    );
-    if (nativeSearch != null) {
-      _searchController.controller.addListener(_updateNativeText);
-      nativeSearch.attach((text) {
-        _searchController.controller.text = text;
-        _searchController.onChange(text);
-      }, _searchController.submit);
-    }
-  }
-
-  void _updateNativeText() {
-    widget.nativeSearch!.updateText(_searchController.controller.text);
-  }
-
-  @override
-  void dispose() {
-    if (widget.nativeSearch case final nativeSearch?) {
-      nativeSearch.detach();
-      _searchController.controller.removeListener(_updateNativeText);
-      Get.delete<SSearchController>(tag: _tag);
-    }
-    super.dispose();
+    _searchController = Get.put(SSearchController(_tag), tag: _tag);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     theme = Theme.of(context);
-    padding = MediaQuery.viewPaddingOf(context);
     isPortrait = MediaQuery.isPortraitOf(context);
   }
 
@@ -88,43 +55,31 @@ class _SearchPageState extends State<SearchPage> {
         ? _buildHotSearch(isTrending: false)
         : null;
 
-    final native = widget.nativeSearch != null;
-    final content = CustomScrollView(
-      slivers: [
-        if (native)
-          SliverToBoxAdapter(
-            child: Align(alignment: .centerRight, child: _uidButton),
-          ),
-        if (_searchController.searchSuggestion) _buildSearchSuggest(),
-        if (isPortrait) ...[
-          ?trending,
-          _buildHistory,
-          ?rcmd,
-        ] else if (trending != null || rcmd != null)
-          SliverCrossAxisGroup(
+    return SimpleScaffold(
+      appBar: _buildAppBar,
+      body: ViewSafeArea.horizontal(
+        child: ViewInsetsSafeArea(
+          child: CustomScrollView(
             slivers: [
-              SliverMainAxisGroup(slivers: [?trending, ?rcmd]),
-              _buildHistory,
+              if (_searchController.searchSuggestion) _buildSearchSuggest(),
+              if (isPortrait) ...[
+                ?trending,
+                _buildHistory,
+                ?rcmd,
+              ] else if (trending != null || rcmd != null)
+                SliverCrossAxisGroup(
+                  slivers: [
+                    SliverMainAxisGroup(slivers: [?trending, ?rcmd]),
+                    _buildHistory,
+                  ],
+                )
+              else
+                _buildHistory,
+              const ViewSliverSafeArea.bottom(),
             ],
-          )
-        else
-          _buildHistory,
-        SliverPadding(
-          padding: .only(
-            bottom: native ? widget.nativeBottomClearance + 10 : padding.bottom,
           ),
         ),
-      ],
-    );
-
-    return SimpleScaffold(
-      appBar: native ? null : _buildAppBar,
-      body: native
-          ? content
-          : Padding(
-              padding: .only(left: padding.left, right: padding.right),
-              child: ViewInsetsSafeArea(child: content),
-            ),
+      ),
     );
   }
 
@@ -136,14 +91,24 @@ class _SearchPageState extends State<SearchPage> {
       ),
     ),
     actions: [
-      _uidButton,
+      Obx(
+        () => _searchController.showUidBtn.value
+            ? IconButton(
+                tooltip: 'UID搜索用户',
+                icon: const Icon(Icons.person_outline, size: 22),
+                onPressed: () => Get.toNamed(
+                  '/member?mid=${_searchController.controller.text}',
+                ),
+              )
+            : const SizedBox.shrink(),
+      ),
       IconButton(
-        tooltip: 'dialog.clear'.tr,
+        tooltip: '清空',
         icon: const Icon(Icons.clear, size: 22),
         onPressed: _searchController.onClear,
       ),
       IconButton(
-        tooltip: 'common.search'.tr,
+        tooltip: '搜索',
         onPressed: _searchController.submit,
         icon: const Icon(Icons.search, size: 22),
       ),
@@ -157,23 +122,11 @@ class _SearchPageState extends State<SearchPage> {
       onChanged: _searchController.onChange,
       decoration: InputDecoration(
         visualDensity: .standard,
-        hintText: _searchController.hintText ?? 'search.search'.tr,
+        hintText: _searchController.hintText ?? '搜索',
         border: InputBorder.none,
       ),
       onSubmitted: (value) => _searchController.submit(),
     ),
-  );
-
-  Widget get _uidButton => Obx(
-    () => _searchController.showUidBtn.value
-        ? IconButton(
-            tooltip: 'search.uid'.tr,
-            icon: const Icon(Icons.person_outline, size: 22),
-            onPressed: () => Get.toNamed(
-              '/member?mid=${_searchController.controller.text}',
-            ),
-          )
-        : const SizedBox.shrink(),
   );
 
   Widget _buildSearchSuggest() {
@@ -223,7 +176,7 @@ class _SearchPageState extends State<SearchPage> {
     bool isTrending = true,
   }) {
     final text = Text(
-      isTrending ? 'search.everyone_is_searching'.tr : 'search.search_found'.tr,
+      isTrending ? '大家都在搜' : '搜索发现',
       strutStyle: const StrutStyle(leading: 0, height: 1),
       style: theme.textTheme.titleMedium!.copyWith(
         height: 1,
@@ -272,7 +225,7 @@ class _SearchPageState extends State<SearchPage> {
                               child: Row(
                                 children: [
                                   Text(
-                                    'search.complete_list'.tr,
+                                    '完整榜单',
                                     strutStyle: const StrutStyle(
                                       leading: 0,
                                       height: 1,
@@ -307,7 +260,7 @@ class _SearchPageState extends State<SearchPage> {
                       color: secondary,
                     ),
                     label: Text(
-                      'search.refresh'.tr,
+                      '刷新',
                       strutStyle: const StrutStyle(leading: 0, height: 1),
                       style: TextStyle(height: 1, color: secondary),
                     ),
@@ -357,7 +310,7 @@ class _SearchPageState extends State<SearchPage> {
                   child: Row(
                     children: [
                       Text(
-                        'search.search_history'.tr,
+                        '搜索历史',
                         strutStyle: const StrutStyle(leading: 0, height: 1),
                         style: theme.textTheme.titleMedium!.copyWith(
                           height: 1,
@@ -383,7 +336,7 @@ class _SearchPageState extends State<SearchPage> {
                           color: secondary,
                         ),
                         label: Text(
-                          'search.clear'.tr,
+                          '清空',
                           style: TextStyle(height: 1, color: secondary),
                         ),
                       ),
@@ -423,9 +376,7 @@ class _SearchPageState extends State<SearchPage> {
       bool enable = _searchController.recordSearchHistory.value;
       return IconButton(
         iconSize: 22,
-        tooltip: enable
-            ? 'search.record_search'.tr
-            : 'search.incognito_search'.tr,
+        tooltip: enable ? '记录搜索' : '无痕搜索',
         icon: DisabledIcon(
           disable: !enable,
           child: Icon(
@@ -452,7 +403,7 @@ class _SearchPageState extends State<SearchPage> {
 
   Widget get _exportBtn => IconButton(
     iconSize: 22,
-    tooltip: 'search.importexport_history'.tr,
+    tooltip: '导入/导出历史记录',
     icon: Icon(
       Icons.import_export_outlined,
       color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
@@ -464,7 +415,7 @@ class _SearchPageState extends State<SearchPage> {
     ),
     onPressed: () => showImportExportDialog<List>(
       context,
-      title: 'search.history'.tr,
+      title: '历史记录',
       localFileName: () => 'search',
       onExport: () => jsonEncode(_searchController.historyList),
       onImport: (json) {

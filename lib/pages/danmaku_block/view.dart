@@ -4,6 +4,8 @@ import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
+import 'package:PiliPlus/common/widgets/view_safe_area.dart';
+import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/models/common/dm_block_type.dart';
 import 'package:PiliPlus/models/user/danmaku_block.dart';
 import 'package:PiliPlus/models/user/danmaku_rule.dart';
@@ -26,18 +28,11 @@ class DanmakuBlockPage extends StatefulWidget {
 class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
   final DanmakuBlockController _controller = Get.put(DanmakuBlockController());
   late PlPlayerController plPlayerController;
-  late EdgeInsets padding;
 
   @override
   void initState() {
     super.initState();
     plPlayerController = Get.arguments as PlPlayerController;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    padding = MediaQuery.viewPaddingOf(context);
   }
 
   @override
@@ -51,7 +46,7 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
-      appBar: AppBar(title: Text('danmaku_block.barrage_blocking'.tr)),
+      appBar: AppBar(title: const Text('弹幕屏蔽')),
       body: Column(
         children: [
           TabBar(
@@ -83,13 +78,11 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
           ),
         ],
       ),
-      fab: Padding(
-        padding: .only(
-          right: kFloatingActionButtonMargin + padding.right,
-          bottom: kFloatingActionButtonMargin + padding.bottom,
-        ),
+      fab: ViewSafeArea.fab(
+        minRight: kFloatingActionButtonMargin,
+        minBottom: kFloatingActionButtonMargin,
         child: FloatingActionButton(
-          tooltip: 'common.add'.tr,
+          tooltip: '添加',
           onPressed: () => _showAddDialog(
             DmBlockType.values[_controller.tabController.index],
           ),
@@ -103,51 +96,58 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
     if (list.isEmpty) {
       return scrollableError;
     }
-    return ListView.builder(
-      itemCount: list.length,
-      padding: .only(bottom: padding.bottom + 100),
-      itemBuilder: (context, itemIndex) {
-        final SimpleRule item = list[itemIndex];
-        final child = iconButton(
-          iconSize: 20,
-          tooltip: 'favorite.delete'.tr,
-          icon: const Icon(Icons.delete_outlined),
-          onPressed: () => showConfirmDialog(
-            context: context,
-            title: Text('danmaku_block.are_you_sure_you_want'.tr),
-            onConfirm: () => _controller.danmakuFilterDel(
-              tabIndex,
-              itemIndex,
-              item.id,
-            ),
-          ),
-        );
-        return ListTile(
-          title: Text(
-            item.filter,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          trailing: tabIndex == 2
-              ? child
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    iconButton(
-                      iconSize: 20,
-                      tooltip: 'favorite.edit'.tr,
-                      icon: const Icon(Icons.edit_outlined),
-                      onPressed: () => _showAddDialog(
-                        DmBlockType.values[_controller.tabController.index],
-                        initFilter: item.filter,
-                        itemIndex: itemIndex,
-                        itemId: item.id,
-                      ),
-                    ),
-                    child,
-                  ],
+    return CustomScrollView(
+      slivers: [
+        ViewSliverSafeArea.bottom(
+          sliver: SliverList.builder(
+            itemCount: list.length,
+            itemBuilder: (context, itemIndex) {
+              final SimpleRule item = list[itemIndex];
+              final child = iconButton(
+                iconSize: 20,
+                tooltip: '删除',
+                icon: const Icon(Icons.delete_outlined),
+                onPressed: () => showConfirmDialog(
+                  context: context,
+                  title: const Text('确定删除该规则？'),
+                  onConfirm: () => _controller.danmakuFilterDel(
+                    tabIndex,
+                    itemIndex,
+                    item.id,
+                  ),
                 ),
-        );
-      },
+              );
+              return ListTile(
+                title: Text(
+                  item.filter,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                trailing: tabIndex == 2
+                    ? child
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          iconButton(
+                            iconSize: 20,
+                            tooltip: '编辑',
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () => _showAddDialog(
+                              DmBlockType.values[_controller
+                                  .tabController
+                                  .index],
+                              initFilter: item.filter,
+                              itemIndex: itemIndex,
+                              itemId: item.id,
+                            ),
+                          ),
+                          child,
+                        ],
+                      ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 
@@ -160,25 +160,15 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
     assert((itemIndex == null) == (itemId == null));
     String filter = initFilter;
     final hintText = switch (type) {
-      DmBlockType.keyword => 'danmaku_block.enter_the_filtered_keywords_for'.tr,
-      DmBlockType.regex =>
-        'danmaku_block.enter_the_regular_expression_between'.tr,
-      DmBlockType.uid => 'danmaku_block.enter_user_uid'.tr,
+      DmBlockType.keyword => '输入过滤的关键词，其它类别请切换标签页后添加',
+      DmBlockType.regex => '输入//之间的正则表达式，无需包含头尾的"/"',
+      DmBlockType.uid => '输入用户UID',
     };
     final isUid = type == DmBlockType.uid;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(
-          'rule.filter_rule'.trParams({
-            'action':
-                (itemId != null
-                        ? 'favorite.edit'.tr
-                        : 'danmaku_block.add_new'.tr)
-                    .toString(),
-            'type': (type.label).toString(),
-          }),
-        ),
+        title: Text('${itemId != null ? "编辑" : "添加新的"}${type.label}规则'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,12 +189,12 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
           TextButton(
             onPressed: Get.back,
             child: Text(
-              'common.cancel'.tr,
+              '取消',
               style: TextStyle(color: Theme.of(context).colorScheme.outline),
             ),
           ),
           TextButton(
-            child: Text('dialog.confirm'.tr),
+            child: const Text('确定'),
             onPressed: () async {
               if (filter != initFilter) {
                 Get.back();
@@ -221,13 +211,7 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
                 );
               } else {
                 SmartDialog.showToast(
-                  'danmaku_block.input_content'.trParams({
-                    'var0':
-                        (filter.isEmpty
-                                ? 'common.not_empty'.tr
-                                : 'danmaku_block.same_as_last_time'.tr)
-                            .toString(),
-                  }),
+                  '输入内容${filter.isEmpty ? "不能为空" : "与上次相同"}',
                 );
               }
             },

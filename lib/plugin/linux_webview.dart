@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import 'package:get/get.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:webview_all_linux/webview_all_linux.dart';
 import 'package:webview_platform_interface/webview_platform_interface.dart';
 
@@ -139,7 +138,7 @@ class _LinuxWebviewState extends State<LinuxWebview> {
   @override
   Widget build(BuildContext context) {
     if (_error != null) {
-      return Center(child: Text('webview.load_failed'.tr));
+      return const Center(child: Text('网页加载失败'));
     }
     if (!_ready) {
       return const Center(child: CircularProgressIndicator());

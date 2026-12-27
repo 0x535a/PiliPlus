@@ -4,15 +4,17 @@ import 'package:PiliPlus/models/common/video/video_type.dart';
 import 'package:PiliPlus/models/video/play/url.dart' show Volume;
 import 'package:PiliPlus/models_new/download/download_info.dart';
 import 'package:PiliPlus/models_new/sponsor_block/segment_item.dart';
+import 'package:PiliPlus/models_new/video/video_detail/dimension.dart';
 import 'package:PiliPlus/models_new/video/video_play_info/subtitle.dart';
 import 'package:PiliPlus/models_new/video/video_play_info/view_point.dart';
+import 'package:PiliPlus/pages/audio/view.dart';
 import 'package:PiliPlus/pages/common/multi_select/base.dart'
     show MultiSelectData;
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
-import 'package:get/get.dart';
+import 'package:get/route_manager.dart';
 import 'package:material_ui/material_ui.dart';
 
 int downloadEntrySort(BiliDownloadEntryInfo a, BiliDownloadEntryInfo b) {
@@ -22,6 +24,7 @@ int downloadEntrySort(BiliDownloadEntryInfo a, BiliDownloadEntryInfo b) {
 class BiliDownloadEntryInfo with MultiSelectData {
   int mediaType;
   bool hasDashAudio;
+  bool audioOnly;
   bool isCompleted;
   int totalBytes;
   int downloadedBytes;
@@ -29,11 +32,11 @@ class BiliDownloadEntryInfo with MultiSelectData {
   String? typeTag;
   final String cover;
   int? videoQuality;
+  int? audioQuality;
   int preferedVideoQuality;
-
-  /// 缓存时选择的音质，null 表示跟随设置中的默认音质
   int? preferedAudioQuality;
   String qualityPithyDescription;
+  String? audioQualityPithyDescription;
   final int guessedTotalBytes;
   int totalTimeMilli;
   final int danmakuCount;
@@ -76,15 +79,23 @@ class BiliDownloadEntryInfo with MultiSelectData {
     return title;
   }
 
-  Widget get qaBadge => PBadge(
-    text: videoQuality != null
-        ? VideoQuality.safeFromCode(videoQuality!)?.shortDesc ??
-              qualityPithyDescription
-        : qualityPithyDescription,
-    right: 6.0,
-    top: 6.0,
-    type: .gray,
-  );
+  Widget get qaBadge {
+    final String badge;
+    if (audioOnly) {
+      badge = '音频';
+    } else {
+      badge = videoQuality != null
+          ? VideoQuality.safeFromCode(videoQuality!)?.shortDesc ??
+                qualityPithyDescription
+          : qualityPithyDescription;
+    }
+    return PBadge(
+      text: badge,
+      right: 6.0,
+      top: 6.0,
+      type: .gray,
+    );
+  }
 
   DownloadPageInfo toDownloadPageInfo(String pageId, {int? sortKey}) =>
       DownloadPageInfo(
@@ -96,6 +107,36 @@ class BiliDownloadEntryInfo with MultiSelectData {
         seasonType: ep?.seasonType,
         entries: [this],
       );
+
+  void toVideoPage() {
+    if (ep case final ep?) {
+      if (ep.from == VideoType.pugv.name) {
+        PageUtils.viewPugv(
+          seasonId: seasonId,
+          epId: ep.episodeId,
+        );
+      } else {
+        PageUtils.viewPgc(
+          seasonId: seasonId,
+          epId: ep.episodeId,
+        );
+      }
+      return;
+    }
+    PageUtils.toVideoPage(
+      aid: avid,
+      bvid: bvid,
+      cid: cid,
+      epId: ep?.episodeId,
+      title: title,
+      cover: cover,
+      dimension: pageData?.dimension,
+    );
+  }
+
+  void toAudioPage() {
+    AudioPage.toAudioPage(offline: true, cid: cid);
+  }
 
   Widget moreBtn(ColorScheme colorScheme) => SizedBox(
     width: 29,
@@ -111,65 +152,31 @@ class BiliDownloadEntryInfo with MultiSelectData {
       itemBuilder: (_) => [
         PopupMenuItem(
           height: 38,
-          child: Text(
-            'download.view_details'.tr,
-            style: const TextStyle(fontSize: 13),
-          ),
-          onTap: () {
-            if (ep case final ep?) {
-              if (ep.from == VideoType.pugv.name) {
-                PageUtils.viewPugv(
-                  seasonId: seasonId,
-                  epId: ep.episodeId,
-                );
-              } else {
-                PageUtils.viewPgc(
-                  seasonId: seasonId,
-                  epId: ep.episodeId,
-                );
-              }
-              return;
-            }
-            PageUtils.toVideoPage(
-              aid: avid,
-              bvid: bvid,
-              cid: cid,
-              epId: ep?.episodeId,
-              title: title,
-              cover: cover,
-              isVertical: pageData?.isVertical ?? false,
-            );
-          },
+          onTap: toAudioPage,
+          child: const Text('听音频', style: TextStyle(fontSize: 13)),
+        ),
+        PopupMenuItem(
+          height: 38,
+          onTap: toVideoPage,
+          child: const Text('查看详情页', style: TextStyle(fontSize: 13)),
         ),
         if (PlatformUtils.isDesktop)
           PopupMenuItem(
             height: 38,
-            child: Text(
-              'download.open_folder'.tr,
-              style: const TextStyle(fontSize: 13),
-            ),
+            child: const Text('打开本地文件夹', style: TextStyle(fontSize: 13)),
             onTap: () => PathUtils.openDir(entryDirPath),
           )
         else
           PopupMenuItem(
             height: 38,
-            child: Text(
-              'download.copy_cache_path'.tr,
-              style: const TextStyle(fontSize: 13),
-            ),
+            child: const Text('复制缓存路径', style: TextStyle(fontSize: 13)),
             onTap: () => Utils.copyText(entryDirPath),
           ),
         if (ownerId case final mid?)
           PopupMenuItem(
             height: 38,
             child: Text(
-              'download.visit_path'.trParams({
-                'var0':
-                    (ownerName != null
-                            ? '：$ownerName'
-                            : 'member.view_homepage'.tr)
-                        .toString(),
-              }),
+              '访问${ownerName != null ? '：$ownerName' : '用户主页'}',
               style: const TextStyle(fontSize: 13),
             ),
             onTap: () => Get.toNamed('/member?mid=$mid'),
@@ -181,6 +188,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
   BiliDownloadEntryInfo({
     this.mediaType = 1,
     this.hasDashAudio = false,
+    this.audioOnly = false,
     required this.isCompleted,
     required this.totalBytes,
     required this.downloadedBytes,
@@ -188,9 +196,11 @@ class BiliDownloadEntryInfo with MultiSelectData {
     this.typeTag,
     required this.cover,
     this.videoQuality,
+    this.audioQuality,
     required this.preferedVideoQuality,
     this.preferedAudioQuality,
     this.qualityPithyDescription = '',
+    this.audioQualityPithyDescription,
     required this.guessedTotalBytes,
     required this.totalTimeMilli,
     required this.danmakuCount,
@@ -220,6 +230,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
   ) => BiliDownloadEntryInfo(
     mediaType: json['media_type'] as int,
     hasDashAudio: json['has_dash_audio'] as bool,
+    audioOnly: json['audio_only'] ?? false,
     isCompleted: json['is_completed'] as bool,
     totalBytes: json['total_bytes'] as int,
     downloadedBytes: json['downloaded_bytes'] as int,
@@ -227,9 +238,12 @@ class BiliDownloadEntryInfo with MultiSelectData {
     typeTag: json['type_tag'] as String?,
     cover: json['cover'] as String,
     videoQuality: json['video_quality'] as int?,
+    audioQuality: json['audio_quality'] as int?,
     preferedVideoQuality: json['prefered_video_quality'] as int,
     preferedAudioQuality: json['prefered_audio_quality'] as int?,
     qualityPithyDescription: json['quality_pithy_description'] as String,
+    audioQualityPithyDescription:
+        json['audio_quality_pithy_description'] as String?,
     guessedTotalBytes: json['guessed_total_bytes'] as int,
     totalTimeMilli: json['total_time_milli'] as int,
     danmakuCount: json['danmaku_count'] as int,
@@ -266,6 +280,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
   Map<String, dynamic> toJson() => <String, dynamic>{
     'media_type': mediaType,
     'has_dash_audio': hasDashAudio,
+    'audio_only': audioOnly,
     'is_completed': isCompleted,
     'total_bytes': totalBytes,
     'downloaded_bytes': downloadedBytes,
@@ -273,9 +288,11 @@ class BiliDownloadEntryInfo with MultiSelectData {
     'type_tag': ?typeTag,
     'cover': cover,
     'video_quality': ?videoQuality,
+    'audio_quality': ?audioQuality,
     'prefered_video_quality': preferedVideoQuality,
     'prefered_audio_quality': ?preferedAudioQuality,
     'quality_pithy_description': qualityPithyDescription,
+    'audio_quality_pithy_description': ?audioQualityPithyDescription,
     'guessed_total_bytes': guessedTotalBytes,
     'total_time_milli': totalTimeMilli,
     'danmaku_count': danmakuCount,
@@ -378,9 +395,10 @@ class PageInfo {
   final String? downloadTitle;
   final String? downloadSubtitle;
 
-  bool get cacheWidth => width <= height;
+  bool get isCacheWidth => width <= height;
 
-  bool get isVertical => rotate == 1 ? width > height : height > width;
+  Dimension get dimension =>
+      Dimension(rotate: rotate == 1, width: width, height: height);
 
   PageInfo({
     required this.cid,
@@ -525,23 +543,23 @@ class EpInfo {
 }
 
 enum DownloadStatus {
-  downloading('general.downloading'),
-  audioDownloading('general.downloading_audio'),
-  getDanmaku('general.get_barrage'),
-  getPlayUrl('general.get_playback_address'),
+  downloading('正在下载'),
+  audioDownloading('正在下载音频'),
+  getDanmaku('获取弹幕'),
+  getPlayUrl('获取播放地址'),
   //
-  completed('general.download_completed'),
-  failDownload('general.download_failed'),
-  failDownloadAudio('general.audio_download_failed'),
-  failDanmaku('general.failed_to_obtain_barrage'),
-  failPlayUrl('general.failed_to_obtain_playback_address'),
-  pause('general.paused'),
-  wait('general.waiting'),
+  completed('下载完成'),
+  failDownload('下载失败'),
+  failDownloadAudio('音频下载失败'),
+  failDanmaku('获取弹幕失败'),
+  failPlayUrl('获取播放地址失败'),
+  noAudioFile('无独立音频文件'),
+  pause('暂停中'),
+  wait('等待中'),
   ;
 
-  final String _messageKey;
-  String get message => _messageKey.tr;
-  const DownloadStatus(this._messageKey);
+  final String message;
+  const DownloadStatus(this.message);
 
   bool get isDownloading => index <= 3;
 }

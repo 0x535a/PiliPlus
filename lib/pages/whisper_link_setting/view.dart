@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/widgets/pendant_avatar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models_new/msg/im_user_infos/datum.dart';
 import 'package:PiliPlus/models_new/msg/msg_dnd/uid_setting.dart';
@@ -47,45 +48,53 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
       indent: 16,
       color: theme.colorScheme.outline.withValues(alpha: 0.1),
     );
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text('whisper.chat_settings'.tr)),
-      body: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
-        ),
-        children: [
-          divider,
-          Obx(
-            () => _buildUserInfo(theme, divider, _controller.userState.value),
-          ),
-          Obx(
-            () => _buildSessionSs(
-              theme,
-              divider,
-              divider2,
-              _controller.sessionSs.value,
+    return SimpleScaffold(
+      appBar: AppBar(title: const Text('聊天设置')),
+      body: CustomScrollView(
+        slivers: [
+          ViewSliverSafeArea.bottom(
+            sliver: SliverList.list(
+              children: [
+                divider,
+                Obx(
+                  () => _buildUserInfo(
+                    theme,
+                    divider,
+                    _controller.userState.value,
+                  ),
+                ),
+                Obx(
+                  () => _buildSessionSs(
+                    theme,
+                    divider,
+                    divider2,
+                    _controller.sessionSs.value,
+                  ),
+                ),
+                Obx(
+                  () {
+                    if (_controller.sessionSs.value case Success(
+                      :final response,
+                    )) {
+                      return _buildBlockItem(response.followStatus == 128);
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
+                divider2,
+                ListTile(
+                  dense: true,
+                  onTap: _controller.report,
+                  title: const Text('举报', style: TextStyle(fontSize: 14)),
+                  trailing: Icon(
+                    Icons.keyboard_arrow_right,
+                    color: theme.colorScheme.outline,
+                  ),
+                ),
+                divider,
+              ],
             ),
           ),
-          Obx(
-            () {
-              if (_controller.sessionSs.value case Success(:final response)) {
-                return _buildBlockItem(response.followStatus == 128);
-              }
-              return const SizedBox.shrink();
-            },
-          ),
-          divider2,
-          ListTile(
-            dense: true,
-            onTap: _controller.report,
-            title: Text('report.title'.tr, style: const TextStyle(fontSize: 14)),
-            trailing: Icon(
-              Icons.keyboard_arrow_right,
-              color: theme.colorScheme.outline,
-            ),
-          ),
-          divider,
         ],
       ),
     );
@@ -95,7 +104,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
     return ListTile(
       dense: true,
       onTap: () => _controller.setBlock(isBlocked),
-      title: Text('whisper.add_blacklist'.tr, style: const TextStyle(fontSize: 14)),
+      title: const Text('加入黑名单', style: TextStyle(fontSize: 14)),
       trailing: Transform.scale(
         alignment: Alignment.centerRight,
         scale: 0.8,
@@ -192,9 +201,9 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
                 ListTile(
                   dense: true,
                   onTap: () => _controller.setPush(response.pushSetting == 0),
-                  title: Text('whisper.receive_push'.tr, style: const TextStyle(fontSize: 14)),
+                  title: const Text('接收消息推送', style: TextStyle(fontSize: 14)),
                   subtitle: Text(
-                    'whisper.receive_push_desc'.tr,
+                    '若关闭此开关，你将不再收到该账号的图文消息与稿件推送，但通知类消息不受影响',
                     style: subTitleS,
                   ),
                   trailing: Transform.scale(
@@ -212,7 +221,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
                 () => ListTile(
                   dense: true,
                   onTap: _controller.setPin,
-                  title: Text('whisper.pin_chat'.tr, style: const TextStyle(fontSize: 14)),
+                  title: const Text('置顶聊天', style: TextStyle(fontSize: 14)),
                   trailing: Transform.scale(
                     alignment: Alignment.centerRight,
                     scale: 0.8,
@@ -242,7 +251,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
             ? ListTile(
                 dense: true,
                 onTap: () => _controller.setMute(response.first.setting == 1),
-                title: Text('whisper.do_not_disturb'.tr, style: const TextStyle(fontSize: 14)),
+                title: const Text('消息免打扰', style: TextStyle(fontSize: 14)),
                 trailing: Transform.scale(
                   alignment: Alignment.centerRight,
                   scale: 0.8,

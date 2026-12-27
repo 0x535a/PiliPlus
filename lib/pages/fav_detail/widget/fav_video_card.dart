@@ -99,52 +99,43 @@ class FavVideoCardH extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AspectRatio(
-                aspectRatio: Style.aspectRatio,
-                child: LayoutBuilder(
-                  builder: (context, boxConstraints) {
-                    double maxWidth = boxConstraints.maxWidth;
-                    double maxHeight = boxConstraints.maxHeight;
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        NetworkImgLayer(
-                          src: item.cover,
-                          width: maxWidth,
-                          height: maxHeight,
-                        ),
-                        PBadge(
-                          text: DurationUtils.formatDuration(item.duration),
-                          right: 6.0,
-                          bottom: 6.0,
-                          type: PBadgeType.gray,
-                        ),
-                        if (item.type == 12)
-                          PBadge(
-                            text: 'download.audio'.tr,
-                            top: 6.0,
-                            right: 6.0,
-                            type: PBadgeType.gray,
-                          )
-                        else
-                          PBadge(
-                            text: item.ogv?.typeName,
-                            top: 6.0,
-                            right: 6.0,
-                            bottom: null,
-                            left: null,
-                          ),
-                        if (!isSort)
-                          Positioned.fill(
-                            child: selectMask(
-                              colorScheme,
-                              item.checked,
-                            ),
-                          ),
-                      ],
-                    );
-                  },
-                ),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  NetworkImgLayer(
+                    width: 160,
+                    height: 100,
+                    src: item.cover,
+                  ),
+                  PBadge(
+                    text: DurationUtils.formatDuration(item.duration),
+                    right: 6.0,
+                    bottom: 6.0,
+                    type: PBadgeType.gray,
+                  ),
+                  if (item.type == 12)
+                    const PBadge(
+                      text: '音频',
+                      top: 6.0,
+                      right: 6.0,
+                      type: PBadgeType.gray,
+                    )
+                  else
+                    PBadge(
+                      text: item.ogv?.typeName,
+                      top: 6.0,
+                      right: 6.0,
+                      bottom: null,
+                      left: null,
+                    ),
+                  if (!isSort)
+                    Positioned.fill(
+                      child: selectMask(
+                        colorScheme,
+                        item.checked,
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(width: 10),
               content(context, colorScheme, isOwner),
@@ -216,18 +207,18 @@ class FavVideoCardH extends StatelessWidget {
               bottom: -8,
               child: iconButton(
                 icon: const Icon(Icons.clear),
-                tooltip: 'common.unfavorite'.tr,
+                tooltip: '取消收藏',
                 iconColor: colorScheme.outline,
                 onPressed: () => showDialog(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: Text('dialog.info'.tr),
-                    content: Text('fav_detail.do_you_want_to_cancel'.tr),
+                    title: const Text('提示'),
+                    content: const Text('要取消收藏吗?'),
                     actions: [
                       TextButton(
                         onPressed: Get.back,
                         child: Text(
-                          'common.cancel'.tr,
+                          '取消',
                           style: TextStyle(color: colorScheme.outline),
                         ),
                       ),
@@ -236,7 +227,7 @@ class FavVideoCardH extends StatelessWidget {
                           Get.back();
                           ctr!.onCancelFav(index!, item.id!, item.type!);
                         },
-                        child: Text('fav_detail.confirm_cancellation'.tr),
+                        child: const Text('确定取消'),
                       ),
                     ],
                   ),

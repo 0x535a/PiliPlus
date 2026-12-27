@@ -5,6 +5,7 @@ import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -70,7 +71,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
-      appBar: AppBar(title: Text('member_profile.account_info'.tr)),
+      appBar: AppBar(title: const Text('账号资料')),
       body: _buildBody(),
     );
   }
@@ -132,105 +133,109 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
     return switch (_loadingState) {
       Loading() => m3eLoading,
-      Success(:final response) => ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewPaddingOf(context).bottom + 25,
-        ),
-        children: [
-          divider1,
-          _item(
-            title: 'member_profile.avatar'.tr,
-            widget: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
-              child: NetworkImgLayer(
-                width: 55,
-                height: 55,
-                type: .avatar,
-                src: response.face,
-              ),
+      Success(:final response) => CustomScrollView(
+        slivers: [
+          ViewSliverSafeArea.bottom(
+            minBottom: 25,
+            sliver: SliverList.list(
+              children: [
+                divider1,
+                _item(
+                  title: '头像',
+                  widget: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: NetworkImgLayer(
+                      width: 55,
+                      height: 55,
+                      type: .avatar,
+                      src: response.face,
+                    ),
+                  ),
+                  onTap: () => EasyThrottle.throttle(
+                    'imagePicker',
+                    const Duration(milliseconds: 500),
+                    _pickImg,
+                  ),
+                ),
+                divider,
+                _item(
+                  title: '昵称',
+                  text: response.name,
+                  onTap: () {
+                    if (response.coins! < 6) {
+                      SmartDialog.showToast('硬币不足');
+                    } else {
+                      _editDialog(
+                        type: ProfileType.uname,
+                        title: '昵称',
+                        text: response.name!,
+                      );
+                    }
+                  },
+                ),
+                divider,
+                _item(
+                  title: '性别',
+                  text: _sex(response.sex!),
+                  onTap: () => showDialog(
+                    context: context,
+                    builder: (context_) => _sexDialog(response.sex!),
+                  ),
+                ),
+                divider,
+                _item(
+                  title: '出生年月',
+                  text: response.birthday,
+                  onTap: () =>
+                      showDatePicker(
+                        context: context,
+                        initialDate: DateTime.parse(response.birthday!),
+                        firstDate: DateTime(0001, 1, 1),
+                        lastDate: DateTime.now(),
+                      ).then((res) {
+                        if (res != null) {
+                          _update(
+                            type: ProfileType.birthday,
+                            datum: DateFormatUtils.longFormat.format(res),
+                          );
+                        }
+                      }),
+                ),
+                divider,
+                _item(
+                  title: '个性签名',
+                  text: response.sign,
+                  onTap: () => _editDialog(
+                    type: ProfileType.sign,
+                    title: '个性签名',
+                    text: response.sign ?? '',
+                  ),
+                ),
+                divider1,
+                _item(
+                  title: '头像挂件',
+                  onTap: () => PageUtils.inAppWebview(
+                    'https://www.bilibili.com/h5/mall/pendant/home',
+                  ),
+                ),
+                divider1,
+                _item(
+                  title: 'UID',
+                  needIcon: false,
+                  text: response.mid.toString(),
+                  onTap: () => Utils.copyText(response.mid.toString()),
+                ),
+                divider1,
+                _item(
+                  title: '哔哩哔哩认证',
+                  onTap: () => PageUtils.inAppWebview(
+                    'https://account.bilibili.com/official/mobile/home',
+                  ),
+                ),
+                divider1,
+              ],
             ),
-            onTap: () => EasyThrottle.throttle(
-              'imagePicker',
-              const Duration(milliseconds: 500),
-              _pickImg,
-            ),
           ),
-          divider,
-          _item(
-            title: 'member_profile.nickname'.tr,
-            text: response.name,
-            onTap: () {
-              if (response.coins! < 6) {
-                SmartDialog.showToast('video.not_enough_coins'.tr);
-              } else {
-                _editDialog(
-                  type: ProfileType.uname,
-                  title: 'member_profile.nickname'.tr,
-                  text: response.name!,
-                );
-              }
-            },
-          ),
-          divider,
-          _item(
-            title: 'member.gender'.tr,
-            text: _sex(response.sex!),
-            onTap: () => showDialog(
-              context: context,
-              builder: (context_) => _sexDialog(response.sex!),
-            ),
-          ),
-          divider,
-          _item(
-            title: 'member_profile.date_of_birth'.tr,
-            text: response.birthday,
-            onTap: () =>
-                showDatePicker(
-                  context: context,
-                  initialDate: DateTime.parse(response.birthday!),
-                  firstDate: DateTime(0001, 1, 1),
-                  lastDate: DateTime.now(),
-                ).then((res) {
-                  if (res != null) {
-                    _update(
-                      type: ProfileType.birthday,
-                      datum: DateFormatUtils.longFormat.format(res),
-                    );
-                  }
-                }),
-          ),
-          divider,
-          _item(
-            title: 'member_profile.bio'.tr,
-            text: response.sign,
-            onTap: () => _editDialog(
-              type: ProfileType.sign,
-              title: 'member_profile.bio'.tr,
-              text: response.sign ?? '',
-            ),
-          ),
-          divider1,
-          _item(
-            title: 'member_profile.avatar_frame'.tr,
-            onTap: () => PageUtils.inAppWebview(
-              'https://www.bilibili.com/h5/mall/pendant/home',
-            ),
-          ),
-          divider1,
-          _item(
-            title: 'UID',
-            needIcon: false,
-            text: response.mid.toString(),
-            onTap: () => Utils.copyText(response.mid.toString()),
-          ),
-          divider1,
-          _item(
-            title: 'member_profile.bilibili_verification'.tr,
-            onTap: () => PageUtils.inAppWebview(
-              'https://account.bilibili.com/official/mobile/home',
-            ),
-          ),
-          divider1,
         ],
       ),
       Error(:final errMsg) => scrollErrorWidget(
@@ -245,9 +250,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
       clipBehavior: Clip.hardEdge,
       contentPadding: const EdgeInsets.symmetric(vertical: 12),
       children: [
-        _sexDialogItem(1, current, 'member_profile.male'.tr),
-        _sexDialogItem(0, current, 'member_profile.confidential'.tr),
-        _sexDialogItem(2, current, 'member_profile.female'.tr),
+        _sexDialogItem(1, current, '男'),
+        _sexDialogItem(0, current, '保密'),
+        _sexDialogItem(2, current, '女'),
       ],
     );
   }
@@ -287,9 +292,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       builder: (BuildContext context) {
         final theme = Theme.of(context);
         return AlertDialog(
-          title: Text(
-            'member_profile.modify'.trParams({'var0': (title).toString()}),
-          ),
+          title: Text('修改$title'),
           content: TextField(
             controller: _textController,
             minLines: lines,
@@ -316,23 +319,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
             TextButton(
               onPressed: Get.back,
               child: Text(
-                'common.cancel'.tr,
+                '取消',
                 style: TextStyle(color: theme.colorScheme.outline),
               ),
             ),
             TextButton(
               onPressed: () {
                 if (_textController.text == text) {
-                  SmartDialog.showToast(
-                    'member_profile.same_as_original'.trParams({
-                      'var0': (title).toString(),
-                    }),
-                  );
+                  SmartDialog.showToast('与原$title相同');
                 } else {
                   _update(type: type);
                 }
               },
-              child: Text('dialog.confirm'.tr),
+              child: const Text('确定'),
             ),
           ],
         );
@@ -346,7 +345,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }) async {
     final accessKey = Accounts.main.accessKey;
     if (accessKey == null || accessKey.isEmpty) {
-      SmartDialog.showToast('video_menu.re_login'.tr);
+      SmartDialog.showToast('请退出账号后重新登录');
       return;
     }
     final data = <String, String>{
@@ -400,7 +399,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             } else if (type == ProfileType.sex) {
               data.sex = datum;
             }
-            SmartDialog.showToast('follow.modified_successfully'.tr);
+            SmartDialog.showToast('修改成功');
             if (mounted) {
               setState(() {});
             }
@@ -415,10 +414,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   String _sex(int sex) {
     return switch (sex) {
-      0 => 'member_profile.confidential'.tr,
-      1 => 'member_profile.male'.tr,
-      2 => 'member_profile.female'.tr,
-      _ => 'common.unknown'.tr,
+      0 => '保密',
+      1 => '男',
+      2 => '女',
+      _ => '未知',
     };
   }
 
@@ -431,7 +430,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }) {
     return ListTile(
       onTap: onTap,
-      dense: title != 'member_profile.avatar'.tr,
+      dense: title != '头像',
       leading: Text(
         title,
         style: const TextStyle(
@@ -482,7 +481,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             ?.split('/')
             .elementAtOrNull(1);
         if (mimeType == 'gif') {
-          SmartDialog.showToast('video.album_not_gif'.tr);
+          SmartDialog.showToast('不能选GIF');
           return;
         }
         if (PlatformUtils.isMobile) {
@@ -490,7 +489,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             sourcePath: imagePath,
             uiSettings: [
               AndroidUiSettings(
-                toolbarTitle: 'enum.video_fit.cover'.tr,
+                toolbarTitle: '裁剪',
                 toolbarColor: theme.colorScheme.secondaryContainer,
                 toolbarWidgetColor: theme.colorScheme.onSecondaryContainer,
                 statusBarLight: theme.isLight,
@@ -501,7 +500,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 initAspectRatio: const CropAspectRatioPresetCustom(),
               ),
               IOSUiSettings(
-                title: 'enum.video_fit.cover'.tr,
+                title: '裁剪',
                 aspectRatioPresets: const [CropAspectRatioPresetCustom()],
                 cropStyle: CropStyle.circle,
                 aspectRatioLockEnabled: true,
@@ -528,8 +527,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
               )
               .then((res) {
                 if (res.data['code'] == 0) {
-                  SmartDialog.showToast('follow.modified_successfully'.tr);
-                  Future.delayed(const Duration(milliseconds: 500), () {
+                  SmartDialog.showToast('修改成功');
+                  Timer(const Duration(milliseconds: 500), () {
                     if (mounted) {
                       _getInfo();
                     }

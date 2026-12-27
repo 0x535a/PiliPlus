@@ -59,6 +59,23 @@ class ImageModel {
       _isLivePhoto ??= enableLivePhoto && liveUrl?.isNotEmpty == true;
 
   static bool enableLivePhoto = Pref.enableLivePhoto;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is ImageModel) {
+      return url == other.url &&
+          width == other.width &&
+          height == other.height &&
+          liveUrl == other.liveUrl;
+    }
+    return false;
+  }
+
+  @override
+  int get hashCode => Object.hash(url, width, height, liveUrl);
 }
 
 class ImageGridView extends StatelessWidget {
@@ -103,6 +120,7 @@ class ImageGridView extends StatelessWidget {
             sources: imgList,
             initIndex: index,
             quality: GlobalData().imgQuality,
+            hideSystemBar: false,
           ),
           enableDrag: false,
         );
@@ -252,8 +270,8 @@ class ImageGridView extends StatelessWidget {
                   height: height,
                   borderRadius: borderRadius,
                   alignment: item.isLongPic ? .topCenter : .center,
-                  cacheWidth: item.width <= item.height,
-                  getPlaceHolder: () => placeHolder,
+                  isCacheWidth: item.width <= item.height,
+                  placeHolder: () => placeHolder,
                 ),
                 if (item.isLivePhoto)
                   PBadge(

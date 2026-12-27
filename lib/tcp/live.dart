@@ -1,5 +1,3 @@
-import 'package:get/get.dart';
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -49,9 +47,13 @@ class PackageHeaderRes extends PackageHeader {
   final int totalSize;
   final int headerSize;
 
+  /// 固定头长度：totalSize(4) + headerSize(2) + protocolVer(2)
+  /// + operationCode(4) + seq(4)，即读取 seq 至少需要 16 字节。
+  static const int fixedHeaderSize = 0x10;
+
   static PackageHeaderRes? fromBytesData(Uint8List data) {
-    if (data.length < 10) {
-      logger.w('general.insufficient_data_to_parse_packageheader'.tr);
+    if (data.length < fixedHeaderSize) {
+      logger.w('数据不足以解析PackageHeader');
       return null;
     }
     final byteData = ByteData.sublistView(data);
@@ -61,6 +63,17 @@ class PackageHeaderRes extends PackageHeader {
     final protocolVer = byteData.getUint16(6, Endian.big);
     final operationCode = byteData.getUint32(8, Endian.big);
     final seq = byteData.getUint32(12, Endian.big);
+
+    if (headerSize < fixedHeaderSize || headerSize > data.length) {
+      logger.w('PackageHeader 头长非法: headerSize=$headerSize len=${data.length}');
+      return null;
+    }
+    if (totalSize < headerSize) {
+      logger.w(
+        'PackageHeader 总长非法: totalSize=$totalSize headerSize=$headerSize',
+      );
+      return null;
+    }
 
     return PackageHeaderRes(
       totalSize: totalSize,
@@ -210,11 +223,7 @@ class LiveMessageStream {
       );
       _channel?.sink.add(authPackage.marshal());
     } catch (e) {
-      SmartDialog.showToast(
-        'general.barrage_address_link_failed'.trParams({
-          'var0': (e).toString(),
-        }),
-      );
+      SmartDialog.showToast("弹幕地址链接失败: $e");
     }
   }
 
@@ -250,13 +259,7 @@ class LiveMessageStream {
       close();
       return;
     }
-    if (kDebugMode)
-      logger.i(
-        'general.live_broadcast_room_information_flow'.trParams({
-          'var0': (logTag).toString(),
-          'var1': (hashCode).toString(),
-        }),
-      );
+    if (kDebugMode) logger.i("$logTag 直播间信息流认证成功 $hashCode");
     int heartBeatCount = 1;
     _timer ??= Timer.periodic(const Duration(seconds: 30), (timer) {
       if (!_active) {

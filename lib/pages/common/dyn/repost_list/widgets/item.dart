@@ -1,5 +1,4 @@
-import 'package:get/get.dart';
-import 'package:PiliPlus/common/widgets/emote_tooltip.dart';
+import 'package:PiliPlus/common/widgets/emote_tooltip_builder.dart';
 import 'package:PiliPlus/common/widgets/gesture/tap_gesture_recognizer.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/image_grid/image_grid_view.dart';
@@ -243,9 +242,7 @@ List<InlineSpan> _parseSummary(
                 )
                 ..add(
                   TextSpan(
-                    text: 'dynamics.vote'.trParams({
-                      'var0': (e.rawText).toString(),
-                    }),
+                    text: '投票：${e.rawText}',
                     style: TextStyle(color: colorScheme.primary),
                     recognizer: (NoDeadlineTapGestureRecognizer()
                       ..onTap = () => showVoteDialog(

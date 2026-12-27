@@ -1,12 +1,12 @@
-import 'dart:async';
+import 'dart:async' show Timer;
 
-import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/player_bar.dart';
+import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/mine_tab_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
@@ -17,13 +17,13 @@ import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/mine/controller.dart';
 import 'package:PiliPlus/pages/mine/widgets/fav_item.dart';
 import 'package:PiliPlus/pages/mine/widgets/history_item.dart';
+import 'package:PiliPlus/pages/mine/widgets/item_layout.dart';
 import 'package:PiliPlus/pages/mine/widgets/later_item.dart';
 import 'package:PiliPlus/pages/mine/widgets/sub_item.dart';
 import 'package:PiliPlus/utils/bili_utils.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
-import 'package:PiliPlus/utils/ios/native_navigation.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:flutter_svg/svg.dart';
@@ -32,7 +32,10 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:material_ui/material_ui.dart' hide ListTile;
 
 class MinePage extends StatefulWidget {
-  const MinePage({super.key, this.showBackBtn = false});
+  const MinePage({
+    super.key,
+    this.showBackBtn = false,
+  });
 
   final bool showBackBtn;
 
@@ -45,6 +48,8 @@ class _MediaPageState extends CommonPageState<MinePage>
   final MineController controller = Get.putOrFind(MineController.new);
   late final MainController _mainController = Get.find<MainController>();
   late ThemeData theme;
+  late Color secondary;
+  ColorScheme get colorScheme => theme.colorScheme;
 
   @override
   bool get wantKeepAlive => true;
@@ -73,12 +78,12 @@ class _MediaPageState extends CommonPageState<MinePage>
   void didChangeDependencies() {
     super.didChangeDependencies();
     theme = Theme.of(context);
+    secondary = colorScheme.secondary;
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final secondary = theme.colorScheme.secondary;
     return Column(
       children: [
         Padding(
@@ -92,13 +97,11 @@ class _MediaPageState extends CommonPageState<MinePage>
               onRefresh: controller.onRefresh,
               child: onBuild(
                 ListView(
-                  padding: .only(
-                    bottom: MainNavigationClearance.of(context, fallback: 150),
-                  ),
+                  padding: .zero,
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    _buildUserInfo(theme, secondary),
-                    _buildActions(secondary),
+                    _buildUserInfo(),
+                    _buildActions(),
                     for (final tab in controller.mineTabs)
                       switch (tab) {
                         .favorite => Obx(_buildFav),
@@ -106,6 +109,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                         .later => Obx(_buildLater),
                         .sub => Obx(_buildSub),
                       },
+                    const ViewSafeArea.bottom(minBottom: 100),
                   ],
                 ),
               ),
@@ -116,37 +120,25 @@ class _MediaPageState extends CommonPageState<MinePage>
     );
   }
 
-  Widget _buildActions(Color primary) {
-    return Row(
-      mainAxisAlignment: .spaceEvenly,
-      children: controller.list
-          .map(
-            (e) => Flexible(
-              child: InkWell(
-                onTap: e.onTap,
-                borderRadius: Style.mdRadius,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 80),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: Column(
-                      spacing: 6,
-                      mainAxisSize: .min,
-                      mainAxisAlignment: .center,
-                      children: [
-                        Icon(e.icon, color: primary),
-                        Text(
-                          e.title,
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          )
-          .toList(),
+  Widget _buildActions() {
+    return MineItemLayout(
+      children: controller.list.map(_buildAction).toList(),
+    );
+  }
+
+  Widget _buildAction(MineAction action) {
+    return InkWell(
+      onTap: action.onTap,
+      borderRadius: Style.mdRadius,
+      child: Column(
+        spacing: 6,
+        mainAxisSize: .min,
+        mainAxisAlignment: .center,
+        children: [
+          Icon(action.icon, color: secondary),
+          Text(action.title, style: const TextStyle(fontSize: 13)),
+        ],
+      ),
     );
   }
 
@@ -166,15 +158,14 @@ class _MediaPageState extends CommonPageState<MinePage>
         mainAxisSize: .min,
         children: [
           if (!_mainController.hasHome) ...[
-            if (!IosNavigation.isAvailable)
-              IconButton(
-                iconSize: iconSize,
-                padding: padding,
-                style: style,
-                tooltip: 'common.search'.tr,
-                onPressed: () => Get.toNamed('/search'),
-                icon: const Icon(Icons.search),
-              ),
+            IconButton(
+              iconSize: iconSize,
+              padding: padding,
+              style: style,
+              tooltip: '搜索',
+              onPressed: () => Get.toNamed('/search'),
+              icon: const Icon(Icons.search),
+            ),
             msgBadge(_mainController),
           ],
           if (GStorage.reply != null)
@@ -182,7 +173,7 @@ class _MediaPageState extends CommonPageState<MinePage>
               iconSize: iconSize,
               padding: padding,
               style: style,
-              tooltip: 'mine.comment_record'.tr,
+              tooltip: '评论记录',
               onPressed: () => Get.toNamed('/myReply'),
               icon: const Icon(Icons.message_outlined),
             ),
@@ -193,10 +184,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                 iconSize: iconSize,
                 padding: padding,
                 style: style,
-                tooltip: 'mine.incognito_mode'.trParams({
-                  'var0': (anonymity ? 'live_room.exit'.tr : 'mine.enter'.tr)
-                      .toString(),
-                }),
+                tooltip: "${anonymity ? '退出' : '进入'}无痕模式",
                 onPressed: MineController.onChangeAnonymity,
                 icon: anonymity
                     ? const Icon(MdiIcons.incognito)
@@ -208,7 +196,7 @@ class _MediaPageState extends CommonPageState<MinePage>
             iconSize: iconSize,
             padding: padding,
             style: style,
-            tooltip: 'setting.switch_account'.tr,
+            tooltip: '切换账号',
             onPressed: () => LoginPageController.switchAccountDialog(context),
             icon: const Icon(Icons.switch_account_outlined),
           ),
@@ -217,9 +205,7 @@ class _MediaPageState extends CommonPageState<MinePage>
               iconSize: iconSize,
               padding: padding,
               style: style,
-              tooltip: 'mine.switch_to_theme'.trParams({
-                'var0': (controller.nextThemeType.label).toString(),
-              }),
+              tooltip: '切换至${controller.nextThemeType.label}主题',
               onPressed: controller.onChangeTheme,
               icon: controller.themeType.value.icon,
             ),
@@ -228,7 +214,7 @@ class _MediaPageState extends CommonPageState<MinePage>
             iconSize: iconSize,
             padding: padding,
             style: style,
-            tooltip: 'about.setting'.tr,
+            tooltip: '设置',
             onPressed: () => Get.toNamed('/setting', preventDuplicates: false),
             icon: const Icon(Icons.settings_outlined),
           ),
@@ -238,7 +224,7 @@ class _MediaPageState extends CommonPageState<MinePage>
     );
   }
 
-  Widget _buildUserInfo(ThemeData theme, Color secondary) {
+  Widget _buildUserInfo() {
     final style = TextStyle(
       fontSize: theme.textTheme.titleMedium!.fontSize,
       fontWeight: FontWeight.bold,
@@ -295,7 +281,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                               child: SvgPicture.asset(
                                 Assets.vipIcon,
                                 height: 19,
-                                semanticsLabel: 'enum.badge.vip'.tr,
+                                semanticsLabel: "大会员",
                               ),
                             ),
                         ],
@@ -306,7 +292,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                           height: 55,
                           cacheHeight: 55.cacheSize(context),
                           Assets.avatarPlaceHolder,
-                          semanticLabel: 'mine.default_avatar'.tr,
+                          semanticLabel: "默认头像",
                         ),
                       ),
                 const SizedBox(width: 16),
@@ -321,7 +307,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                         children: [
                           Flexible(
                             child: Text(
-                              userInfo.uname ?? 'mine.click_to_log_in'.tr,
+                              userInfo.uname ?? '点击登录',
                               style: theme.textTheme.titleMedium!.copyWith(
                                 height: 1,
                                 color: isVip && userInfo.vipType == 2
@@ -344,7 +330,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                         TextSpan(
                           children: [
                             TextSpan(
-                              text: 'mine.coins_label'.tr,
+                              text: '硬币 ',
                               style: coinLabelStyle,
                             ),
                             TextSpan(
@@ -352,7 +338,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                               style: coinValStyle,
                             ),
                             TextSpan(
-                              text: 'mine.experience_label'.tr,
+                              text: "      经验 ",
                               style: coinLabelStyle,
                             ),
                             TextSpan(
@@ -395,21 +381,21 @@ class _MediaPageState extends CommonPageState<MinePage>
               _btn(
                 count: userStat.dynamicCount,
                 countStyle: style,
-                name: 'video.dynamic_tag'.tr,
+                name: '动态',
                 labelStyle: labelStyle,
                 onTap: () => controller.push('memberDynamics'),
               ),
               _btn(
                 count: userStat.following,
                 countStyle: style,
-                name: 'follow.title'.tr,
+                name: '关注',
                 labelStyle: labelStyle,
                 onTap: () => controller.push('follow'),
               ),
               _btn(
                 count: userStat.follower,
                 countStyle: style,
-                name: 'follow.fans'.tr,
+                name: '粉丝',
                 labelStyle: labelStyle,
                 onTap: () => controller.push('fan'),
               ),
@@ -427,31 +413,17 @@ class _MediaPageState extends CommonPageState<MinePage>
     required TextStyle? labelStyle,
     required VoidCallback onTap,
   }) {
-    return Flexible(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: Style.mdRadius,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 80),
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: Column(
-              spacing: 4,
-              mainAxisSize: .min,
-              mainAxisAlignment: .center,
-              children: [
-                Text(
-                  count?.toString() ?? '-',
-                  style: countStyle,
-                ),
-                Text(
-                  name,
-                  style: labelStyle,
-                ),
-              ],
-            ),
-          ),
-        ),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: Style.mdRadius,
+      child: Column(
+        spacing: 4,
+        mainAxisSize: .min,
+        mainAxisAlignment: .center,
+        children: [
+          Text(count?.toString() ?? '-', style: countStyle),
+          Text(name, style: labelStyle),
+        ],
       ),
     );
   }
@@ -525,7 +497,7 @@ class _MediaPageState extends CommonPageState<MinePage>
   }) {
     final Widget child;
     switch (tabCtr.loadingState.value) {
-      case Loading():
+      case Loading _:
         return const SizedBox.shrink();
       case Success(:final response):
         if (response == null || response.isEmpty) {
@@ -555,18 +527,14 @@ class _MediaPageState extends CommonPageState<MinePage>
           child: Center(child: Text(errMsg, textAlign: .center)),
         );
     }
-    final secondary = theme.colorScheme.secondary;
     return Column(
       children: [
-        Divider(
-          height: 20,
-          color: theme.colorScheme.outline.withValues(alpha: 0.1),
-        ),
+        Divider(height: 20, color: colorScheme.outline.withValues(alpha: 0.1)),
         ListTile(
           dense: true,
           onTap: onPushDetail,
           title: Padding(
-            padding: const EdgeInsets.only(left: 10),
+            padding: const .only(left: 10),
             child: Text.rich(
               TextSpan(
                 children: [
@@ -591,7 +559,7 @@ class _MediaPageState extends CommonPageState<MinePage>
             ),
           ),
           trailing: IconButton(
-            tooltip: 'search.refresh'.tr,
+            tooltip: '刷新',
             onPressed: tabCtr.onRefresh,
             icon: const Icon(Icons.refresh, size: 20),
           ),

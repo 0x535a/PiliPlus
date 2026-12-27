@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
@@ -8,16 +7,13 @@ import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
-import 'package:PiliPlus/pages/dynamics/view.dart';
 import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
-import 'package:PiliPlus/pages/main/ios_navigation_host.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/desktop/tray_controller.dart';
 import 'package:PiliPlus/utils/desktop/window_controller.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
-import 'package:PiliPlus/utils/ios/native_navigation.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -36,7 +32,6 @@ class MainApp extends StatefulWidget {
 class _MainAppState extends PopScopeState<MainApp>
     with RouteAware, RouteAwareMixin, WidgetsBindingObserver {
   final _mainController = Get.put(MainController());
-  final _drawerOpen = ValueNotifier(false);
   late EdgeInsets _padding;
   late ColorScheme _colorScheme;
   Brightness? _brightness;
@@ -76,10 +71,8 @@ class _MainAppState extends PopScopeState<MainApp>
         );
       }
     }
-    if (IosNavigation.isAvailable) {
-      _mainController.useBottomNav = false;
-    } else if (!_mainController.useSideBar) {
-      _mainController.useBottomNav = MediaQuery.isPortraitOf(context);
+    if (!_mainController.useSideBar) {
+      _mainController.isPortrait = MediaQuery.isPortraitOf(context);
     }
   }
 
@@ -120,7 +113,6 @@ class _MainAppState extends PopScopeState<MainApp>
     }
     removeObserverMobile(this);
     PiliScheme.listener?.cancel();
-    _drawerOpen.dispose();
     GStorage.close();
     super.dispose();
   }
@@ -245,13 +237,59 @@ class _MainAppState extends PopScopeState<MainApp>
   Widget _sideBar() {
     if (_mainController.navigationBars.length > 1) {
       if (MediaQuery.isTabletOf(context) && _mainController.optTabletNav) {
-        return Obx(_tabletSideBar);
+        return Padding(
+          padding: const .only(top: 25),
+          child: MediaQuery.removePadding(
+            context: context,
+            removeRight: true,
+            child: Obx(
+              () => DrawerTheme(
+                data: DrawerThemeData(
+                  width:
+                      (_mainController.hideSideBarLabel ? 80 : 130) +
+                      _padding.left,
+                ),
+                child: NavigationDrawer(
+                  /// apply `lib/scripts/navigation_drawer.patch`
+                  flex: 5,
+                  backgroundColor: Colors.transparent,
+                  onDestinationSelected: _mainController.setIndex,
+                  selectedIndex: _mainController.selectedIndex.value,
+                  header: Expanded(flex: 4, child: userAndSearchVertical()),
+                  tilePadding: const .symmetric(vertical: 5, horizontal: 12),
+                  indicatorShape: _mainController.hideSideBarLabel
+                      ? const RoundedRectangleBorder(
+                          borderRadius: .all(.circular(12)),
+                        )
+                      : const RoundedRectangleBorder(
+                          borderRadius: .all(.circular(16)),
+                        ),
+                  children: _mainController.navigationBars
+                      .map(
+                        (e) => NavigationDrawerDestination(
+                          label: _mainController.hideSideBarLabel
+                              ? Semantics(
+                                  label: e.label,
+                                  child: const SizedBox.shrink(),
+                                )
+                              : Text(e.label),
+                          icon: _buildIcon(type: e),
+                          selectedIcon: _buildIcon(
+                            type: e,
+                            selected: true,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+            ),
+          ),
+        );
       }
       return Obx(
         () => NavigationRail(
-          groupAlignment: 0,
-          minWidth: 80,
-          scrollable: true,
+          groupAlignment: 0.5,
           labelType: _mainController.hideSideBarLabel ? .none : .selected,
           leading: userAndSearchVertical(),
           backgroundColor: Colors.transparent,
@@ -260,15 +298,7 @@ class _MainAppState extends PopScopeState<MainApp>
           destinations: _mainController.navigationBars
               .map(
                 (e) => NavigationRailDestination(
-                  label: SizedBox(
-                    width: 64,
-                    child: Text(
-                      e.label,
-                      maxLines: 2,
-                      overflow: .ellipsis,
-                      textAlign: .center,
-                    ),
-                  ),
+                  label: Text(e.label),
                   icon: _buildIcon(type: e),
                   selectedIcon: _buildIcon(type: e, selected: true),
                 ),
@@ -284,204 +314,24 @@ class _MainAppState extends PopScopeState<MainApp>
     );
   }
 
-  Widget _tabletSideBar() {
-    final theme = Theme.of(context);
-    final drawerTheme = NavigationDrawerTheme.of(context);
-    final textScaler = MediaQuery.textScalerOf(context);
-    final textDirection = Directionality.of(context);
-    const tilePadding = EdgeInsets.symmetric(vertical: 5, horizontal: 12);
-    var labelWidth = 0.0;
-    var iconWidth = 24.0;
-
-    // Reserve space for either state so selecting a destination cannot resize it.
-    for (final states in [
-      <WidgetState>{},
-      <WidgetState>{.selected},
-    ]) {
-      final labelStyle =
-          drawerTheme.labelTextStyle?.resolve(states) ??
-          theme.textTheme.labelLarge!;
-      iconWidth = math.max(
-        iconWidth,
-        drawerTheme.iconTheme?.resolve(states)?.size ?? 24,
-      );
-      for (final destination in _mainController.navigationBars) {
-        final painter = TextPainter(
-          text: TextSpan(text: destination.label, style: labelStyle),
-          textScaler: textScaler,
-          textDirection: textDirection,
-          maxLines: 1,
-        )..layout();
-        labelWidth = math.max(labelWidth, painter.width.ceilToDouble());
-        painter.dispose();
-      }
-    }
-
-    // NavigationDrawer's row has a 16px inset and a 12px icon/label gap.
-    final horizontalSpace = tilePadding.horizontal + 16 + iconWidth + 12 + 16;
-    final maxWidth = math.min(240.0, MediaQuery.sizeOf(context).width * 0.35);
-    final width = _mainController.hideSideBarLabel
-        ? 80.0
-        : (labelWidth + horizontalSpace).clamp(130.0, maxWidth);
-    final destinationsHeight =
-        ((drawerTheme.tileHeight ?? 56) + tilePadding.vertical) *
-        _mainController.navigationBars.length;
-
-    return SizedBox(
-      width: width + _padding.left,
-      child: SafeArea(
-        right: false,
-        child: CustomMultiChildLayout(
-          delegate: _TabletSideBarLayout(),
-          children: [
-            LayoutId(
-              id: _TabletSideBarSlot.header,
-              child: Padding(
-                padding: const .only(top: 25),
-                child: userAndSearchVertical(),
-              ),
-            ),
-            LayoutId(
-              id: _TabletSideBarSlot.destinations,
-              child: SizedBox(
-                height: destinationsHeight,
-                child: MediaQuery.removePadding(
-                  context: context,
-                  removeTop: true,
-                  removeBottom: true,
-                  removeLeft: true,
-                  removeRight: true,
-                  child: DrawerTheme(
-                    data: DrawerThemeData(width: width),
-                    child: NavigationDrawer(
-                      backgroundColor: Colors.transparent,
-                      onDestinationSelected: _mainController.setIndex,
-                      selectedIndex: _mainController.selectedIndex.value,
-                      tilePadding: tilePadding,
-                      indicatorShape: const RoundedRectangleBorder(
-                        borderRadius: .all(.circular(16)),
-                      ),
-                      children: _mainController.navigationBars
-                          .map(
-                            (e) => NavigationDrawerDestination(
-                              label: _mainController.hideSideBarLabel
-                                  ? Semantics(
-                                      label: e.label,
-                                      child: const SizedBox.shrink(),
-                                    )
-                                  : Tooltip(
-                                      message: e.label,
-                                      excludeFromSemantics: true,
-                                      child: SizedBox(
-                                        width: width - horizontalSpace,
-                                        child: Text(
-                                          e.label,
-                                          maxLines: 1,
-                                          overflow: .ellipsis,
-                                        ),
-                                      ),
-                                    ),
-                              icon: _buildIcon(type: e),
-                              selectedIcon: _buildIcon(type: e, selected: true),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final useIosNavigation = IosNavigation.isAvailable;
-    final pages = _mainController.navigationBars.map((destination) {
-      return switch (destination) {
-        .home when useIosNavigation => const HomePage(useIosNavigation: true),
-        .dynamics when useIosNavigation => DynamicsPage(
-          useIosNavigation: true,
-          onDrawerChanged: (open) => _drawerOpen.value = open,
-        ),
-        _ => destination.page,
-      };
-    }).toList();
     Widget child;
     if (_mainController.mainTabBarView) {
       child = TabBarView(
         controller: _mainController.controller,
         physics: const NeverScrollableScrollPhysics(),
-        scrollDirection: _mainController.useBottomNav || useIosNavigation
-            ? .horizontal
-            : .vertical,
-        children: pages,
+        scrollDirection: _mainController.useBottomNav ? .horizontal : .vertical,
+        children: _mainController.navigationBars.map((i) => i.page).toList(),
       );
     } else {
       child = PageView(
         controller: _mainController.controller,
         physics: const NeverScrollableScrollPhysics(),
-        children: pages,
+        children: _mainController.navigationBars.map((i) => i.page).toList(),
       );
     }
 
-    child = useIosNavigation
-        ? _withIosNavigation(child)
-        : _withFlutterNavigation(child);
-
-    if (PlatformUtils.isMobile) {
-      return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarBrightness: _colorScheme.brightness,
-          statusBarIconBrightness: _colorScheme.brightness.reverse,
-          systemStatusBarContrastEnforced: false,
-          systemNavigationBarColor: Colors.transparent,
-          systemNavigationBarIconBrightness: _colorScheme.brightness.reverse,
-        ),
-        child: child,
-      );
-    }
-
-    return child;
-  }
-
-  Widget _withIosNavigation(Widget child) {
-    return Material(
-      child: Obx(() {
-        final destinations = _mainController.navigationBars;
-        final dynCount = _mainController.dynCount.value;
-        final badge = dynCount <= 0
-            ? null
-            : switch (_mainController.dynamicBadgeMode) {
-                .hidden => null,
-                .point => '',
-                .number => dynCount.toString(),
-              };
-        final defaultSearch =
-            _mainController.homeController.defaultSearch.value;
-        return IosNavigationHost(
-          destinations: destinations,
-          selected: destinations[_mainController.selectedIndex.value],
-          onSelected: (type) =>
-              _mainController.setIndex(destinations.indexOf(type)),
-          dynamicBadge: badge,
-          searchHint:
-              _mainController.homeController.enableSearchWord &&
-                  defaultSearch.isNotEmpty
-              ? defaultSearch
-              : null,
-          drawerOpen: _drawerOpen,
-          child: child,
-        );
-      }),
-    );
-  }
-
-  Widget _withFlutterNavigation(Widget child) {
     Widget? sideBar;
     Widget? bottomNav;
     final EdgeInsets padding;
@@ -509,13 +359,29 @@ class _MainAppState extends PopScopeState<MainApp>
       padding = .only(top: _padding.top, right: _padding.right);
     }
 
-    return Material(
+    child = Material(
       child: MainLayout(
         sideBar: sideBar,
         bottomNav: bottomNav,
         body: Padding(padding: padding, child: child),
       ),
     );
+
+    if (PlatformUtils.isMobile) {
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarBrightness: _colorScheme.brightness,
+          statusBarIconBrightness: _colorScheme.brightness.reverse,
+          systemStatusBarContrastEnforced: false,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: _colorScheme.brightness.reverse,
+        ),
+        child: child,
+      );
+    }
+
+    return child;
   }
 
   Widget _buildIcon({required NavigationBarType type, bool selected = false}) {
@@ -539,53 +405,19 @@ class _MainAppState extends PopScopeState<MainApp>
 
   Widget userAndSearchVertical() {
     return Column(
-      mainAxisSize: .min,
       children: [
         userAvatar(colorScheme: _colorScheme, mainController: _mainController),
         const SizedBox(height: 8),
         msgBadge(_mainController),
         IconButton(
-          tooltip: 'common.search'.tr,
-          icon: Icon(
+          tooltip: '搜索',
+          icon: const Icon(
             Icons.search_outlined,
-            semanticLabel: 'common.search'.tr,
+            semanticLabel: '搜索',
           ),
           onPressed: () => Get.toNamed('/search'),
         ),
       ],
     );
   }
-}
-
-enum _TabletSideBarSlot { header, destinations }
-
-class _TabletSideBarLayout extends MultiChildLayoutDelegate {
-  @override
-  void performLayout(Size size) {
-    final header = layoutChild(
-      _TabletSideBarSlot.header,
-      BoxConstraints.loose(size),
-    );
-    positionChild(
-      _TabletSideBarSlot.header,
-      Offset((size.width - header.width) / 2, 0),
-    );
-
-    final minimumTop = header.height + 16;
-    final destinations = layoutChild(
-      _TabletSideBarSlot.destinations,
-      BoxConstraints(
-        minWidth: size.width,
-        maxWidth: size.width,
-        maxHeight: math.max(0, size.height - minimumTop),
-      ),
-    );
-    positionChild(
-      _TabletSideBarSlot.destinations,
-      Offset(0, math.max(minimumTop, (size.height - destinations.height) / 2)),
-    );
-  }
-
-  @override
-  bool shouldRelayout(_TabletSideBarLayout oldDelegate) => false;
 }

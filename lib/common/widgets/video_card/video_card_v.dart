@@ -1,8 +1,8 @@
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
+import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/stat/stat.dart';
-import 'package:PiliPlus/common/widgets/video_card/video_cover_preview.dart';
 import 'package:PiliPlus/common/widgets/video_popup_menu.dart';
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/models/home/rcmd/result.dart';
@@ -15,7 +15,6 @@ import 'package:PiliPlus/utils/extension/dimension_ext.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
-import 'package:get/get.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,18 +38,15 @@ class VideoCardV extends StatelessWidget {
       case 'av':
         var bvid = videoItem.bvid ?? IdUtils.av2bv(videoItem.aid!);
         var cid = videoItem.cid;
-        bool isVertical = false;
         Dimension? dimension;
         if (videoItem is RcmdVideoItemAppModel) {
-          if (videoItem.uri case final uri?) {
-            isVertical = uri.isVerticalFromUri;
-          }
+          dimension = videoItem.uri?.dimension;
         }
         if (cid == null) {
           if (await SearchHttp.ab2cWithDimension(aid: videoItem.aid, bvid: bvid)
               case final res?) {
             cid = res.cid;
-            dimension = res.dimension;
+            dimension ??= res.dimension;
           }
         }
         if (cid != null) {
@@ -60,7 +56,6 @@ class VideoCardV extends StatelessWidget {
             cid: cid,
             cover: videoItem.cover,
             title: videoItem.title,
-            isVertical: isVertical,
             dimension: dimension,
           );
         }
@@ -99,45 +94,27 @@ class VideoCardV extends StatelessWidget {
             child: Column(
               crossAxisAlignment: .start,
               children: [
-                AspectRatio(
-                  aspectRatio: Style.aspectRatio,
-                  child: LayoutBuilder(
-                    builder: (context, boxConstraints) {
-                      double maxWidth = boxConstraints.maxWidth;
-                      double maxHeight = boxConstraints.maxHeight;
-                      return Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          VideoCoverPreview(
-                            cover: videoItem.cover,
-                            width: maxWidth,
-                            height: maxHeight,
-                            aid: videoItem.aid,
-                            bvid: videoItem.bvid,
-                            cid: videoItem.cid,
-                            isVertical:
-                                videoItem is RcmdVideoItemAppModel &&
-                                videoItem.uri?.isVerticalFromUri == true,
-                            enabled:
-                                videoItem.goto == 'av' &&
-                                (videoItem.aid != null ||
-                                    videoItem.bvid?.isNotEmpty == true),
-                            type: .emote,
-                          ),
-                          if (videoItem.duration > 0)
-                            PBadge(
-                              bottom: 6,
-                              right: 7,
-                              size: .small,
-                              type: .gray,
-                              text: DurationUtils.formatDuration(
-                                videoItem.duration,
-                              ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    AspectRatio(
+                      aspectRatio: Style.aspectRatio,
+                      child: NetworkImgLayer.adaptive(
+                        src: videoItem.cover,
+                        borderRadius: const .vertical(top: .circular(12)),
+                      ),
+                    ),
+                    if (videoItem.duration > 0)
+                      PBadge(
+                        bottom: 6,
+                        right: 7,
+                        size: .small,
+                        type: .gray,
+                        text: DurationUtils.formatDuration(
+                          videoItem.duration,
+                        ),
+                      ),
+                  ],
                 ),
                 content(context),
               ],
@@ -196,16 +173,16 @@ class VideoCardV extends StatelessWidget {
                     type: .secondary,
                   ),
                 if (videoItem.goto == 'picture')
-                  PBadge(
-                    text: 'video.dynamic_tag'.tr,
+                  const PBadge(
+                    text: '动态',
                     isStack: false,
                     size: .small,
                     type: .line_primary,
                     fontSize: 9,
                   ),
                 if (videoItem.isFollowed)
-                  PBadge(
-                    text: 'video.followed_tag'.tr,
+                  const PBadge(
+                    text: '已关注',
                     isStack: false,
                     size: .small,
                     type: .secondary,

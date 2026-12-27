@@ -1,6 +1,6 @@
 import 'dart:math' show max;
 
-import 'package:PiliPlus/common/widgets/custom_icon.dart';
+import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/filtering_text.dart';
@@ -14,24 +14,32 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
 
 List<SettingsModel> get dmSettings => [
-  SwitchModel(
-    title: 'setting.play.dm_switch'.tr,
-    subtitle: 'setting.play.dm_switch_desc'.tr,
-    leading: const Icon(CustomIcons.dm_settings),
+  const SwitchModel(
+    title: '弹幕开关',
+    subtitle: '是否展示弹幕',
+    leading: Icon(CustomIcons.dm_settings),
     setKey: SettingBoxKey.enableShowDanmaku,
     defaultVal: true,
   ),
-  if (PlatformUtils.isMobile)
-    SwitchModel(
-      title: 'setting.play.tap_dm'.tr,
-      subtitle: 'setting.play.tap_dm_desc'.tr,
-      leading: const Icon(Icons.touch_app_outlined),
+  if (PlatformUtils.isMobile) ...[
+    const SwitchModel(
+      title: '启用点击弹幕',
+      subtitle: '点击弹幕悬停，支持点赞、复制、举报操作',
+      leading: Icon(Icons.touch_app_outlined),
       setKey: SettingBoxKey.enableTapDm,
       defaultVal: true,
     ),
+    const SwitchModel(
+      title: '双指双击开关弹幕',
+      subtitle: '播放页双指双击屏幕快捷开启或关闭弹幕',
+      leading: Icon(CustomIcons.dm_settings),
+      setKey: SettingBoxKey.enableTwoFingerDoubleTapDm,
+      defaultVal: true,
+    ),
+  ],
   NormalModel(
-    title: 'setting.extra.dm_line_height'.tr,
-    subtitle: 'setting.extra.default_1_6'.tr,
+    title: '弹幕行高',
+    subtitle: '默认1.6',
     leading: const Icon(CustomIcons.dm_settings),
     getTrailing: (theme) => Text(
       Pref.danmakuLineHeight.toString(),
@@ -39,16 +47,16 @@ List<SettingsModel> get dmSettings => [
     ),
     onTap: _showDmHeightDialog,
   ),
-  SwitchModel(
-    title: 'setting.extra.show_vip_dm'.tr,
-    leading: const Icon(MdiIcons.gradientHorizontal),
+  const SwitchModel(
+    title: '显示会员彩色弹幕',
+    leading: Icon(MdiIcons.gradientHorizontal),
     setKey: SettingBoxKey.showVipDanmaku,
     defaultVal: true,
   ),
-  SwitchModel(
-    title: 'setting.extra.merge_danmaku'.tr,
-    subtitle: 'setting.extra.merge_danmaku_desc'.tr,
-    leading: const Icon(Icons.merge),
+  const SwitchModel(
+    title: '合并弹幕',
+    subtitle: '合并一段时间内获取到的相同弹幕',
+    leading: Icon(Icons.merge),
     setKey: SettingBoxKey.mergeDanmaku,
     defaultVal: false,
   ),
@@ -59,7 +67,7 @@ void _showDmHeightDialog(BuildContext context, VoidCallback setState) {
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('setting.extra.dm_line_height'.tr),
+      title: const Text('弹幕行高'),
       content: TextFormField(
         autofocus: true,
         initialValue: danmakuLineHeight,
@@ -71,7 +79,7 @@ void _showDmHeightDialog(BuildContext context, VoidCallback setState) {
         TextButton(
           onPressed: Get.back,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(color: ColorScheme.of(context).outline),
           ),
         ),
@@ -89,7 +97,7 @@ void _showDmHeightDialog(BuildContext context, VoidCallback setState) {
               SmartDialog.showToast(e.toString());
             }
           },
-          child: Text('common.confirm'.tr),
+          child: const Text('确定'),
         ),
       ],
     ),

@@ -4,6 +4,7 @@ import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show platformClampingPhysics;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
+import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/http/danmaku.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/publish_panel_type.dart';
@@ -90,49 +91,53 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
   }
 
   Widget get _buildColorPanel => Expanded(
-    child: Obx(() {
-      final bool isCustomColor = !_colorList.contains(_color.value);
-      final int length = _colorList.length + (isCustomColor ? 1 : 0) + 1;
-      return GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.zero,
-        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 42,
-          crossAxisSpacing: 4,
-          mainAxisSpacing: 4,
-        ),
-        itemCount: length,
-        itemBuilder: (context, index) {
-          if (index == length - 1) {
-            return GestureDetector(
-              onTap: _showColorPicker,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.secondaryContainer,
-                  borderRadius: const BorderRadius.all(Radius.circular(8)),
+    child: Obx(
+      () {
+        final bool isCustomColor = !_colorList.contains(_color.value);
+        final int length = _colorList.length + (isCustomColor ? 1 : 0) + 1;
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 42,
+            crossAxisSpacing: 4,
+            mainAxisSpacing: 4,
+          ),
+          itemCount: length,
+          itemBuilder: (context, index) {
+            if (index == length - 1) {
+              return GestureDetector(
+                onTap: _showColorPicker,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.secondaryContainer,
+                    borderRadius: const BorderRadius.all(
+                      Radius.circular(8),
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  margin: const EdgeInsets.all(2),
+                  child: Icon(
+                    size: 22,
+                    Icons.edit,
+                    color: theme.colorScheme.onSecondaryContainer,
+                  ),
                 ),
-                alignment: Alignment.center,
-                margin: const EdgeInsets.all(2),
-                child: Icon(
-                  size: 22,
-                  Icons.edit,
-                  color: theme.colorScheme.onSecondaryContainer,
-                ),
-              ),
-            );
-          } else if (index == length - 2 && isCustomColor) {
-            return _buildColorItem(_color.value);
-          }
-          return _buildColorItem(_colorList[index]);
-        },
-      );
-    }),
+              );
+            } else if (index == length - 2 && isCustomColor) {
+              return _buildColorItem(_color.value);
+            }
+            return _buildColorItem(_colorList[index]);
+          },
+        );
+      },
+    ),
   );
 
   @override
   Widget build(BuildContext context) {
-    return ViewSafeArea(
+    return ViewSafeArea.horizontal(
       child: Align(
         alignment: Alignment.bottomCenter,
         child: Container(
@@ -163,60 +168,64 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
         ),
       ),
     ),
-    child: ListView(
+    child: CustomScrollView(
       physics: platformClampingPhysics,
-      padding: .only(
-        top: 12,
-        bottom: 12 + MediaQuery.viewPaddingOf(context).bottom,
-      ),
-      children: [
-        Row(
-          children: [
-            Text(
-              'video.danmaku_font_size'.tr,
-              style: TextStyle(
-                fontSize: 15,
-                color: theme.colorScheme.onSurface,
+      slivers: [
+        ViewSliverSafeArea.bottom(
+          minTop: 12,
+          minBottom: 12,
+          sliver: SliverList.list(
+            children: [
+              Row(
+                children: [
+                  Text(
+                    '弹幕字号',
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  _buildFontSizeItem(18, '小'),
+                  const SizedBox(width: 5),
+                  _buildFontSizeItem(25, '标准'),
+                ],
               ),
-            ),
-            const SizedBox(width: 16),
-            _buildFontSizeItem(18, 'video.small'.tr),
-            const SizedBox(width: 5),
-            _buildFontSizeItem(25, 'video.standard'.tr),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Text(
-              'video.barrage_style'.tr,
-              style: TextStyle(
-                fontSize: 15,
-                color: theme.colorScheme.onSurface,
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Text(
+                    '弹幕样式',
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  _buildPositionItem(1, '滚动'),
+                  const SizedBox(width: 5),
+                  _buildPositionItem(5, '顶部'),
+                  const SizedBox(width: 5),
+                  _buildPositionItem(4, '底部'),
+                ],
               ),
-            ),
-            const SizedBox(width: 16),
-            _buildPositionItem(1, 'video.scroll'.tr),
-            const SizedBox(width: 5),
-            _buildPositionItem(5, 'video.top'.tr),
-            const SizedBox(width: 5),
-            _buildPositionItem(4, 'video.bottom'.tr),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'video.barrage_color'.tr,
-              style: TextStyle(
-                fontSize: 15,
-                color: theme.colorScheme.onSurface,
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '弹幕颜色',
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  _buildColorPanel,
+                ],
               ),
-            ),
-            const SizedBox(width: 16),
-            _buildColorPanel,
-          ],
+            ],
+          ),
         ),
       ],
     ),
@@ -231,7 +240,10 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
           borderRadius: const BorderRadius.all(Radius.circular(8)),
           border: _color.value != color
               ? null
-              : Border.all(width: 2, color: theme.colorScheme.primary),
+              : Border.all(
+                  width: 2,
+                  color: theme.colorScheme.primary,
+                ),
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -247,7 +259,10 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
                       decoration: const BoxDecoration(
                         borderRadius: BorderRadius.all(Radius.circular(6)),
                         gradient: LinearGradient(
-                          colors: [Color(0xFFDD94DA), Color(0xFF72B2EA)],
+                          colors: [
+                            Color(0xFFDD94DA),
+                            Color(0xFF72B2EA),
+                          ],
                         ),
                       ),
                     ),
@@ -327,30 +342,34 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
       padding: const EdgeInsets.only(left: 8, top: 2, right: 8),
       child: Row(
         children: [
-          Obx(() {
-            final isEmoji = panelType.value == PanelType.emoji;
-            return iconButton(
-              tooltip: 'video.barrage_style'.tr,
-              iconSize: 24,
-              onPressed: () => updatePanelType(isEmoji ? .keyboard : .emoji),
-              icon: const Icon(Icons.text_format),
-              iconColor: isEmoji
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.onSurfaceVariant,
-            );
-          }),
+          Obx(
+            () {
+              final isEmoji = panelType.value == PanelType.emoji;
+              return iconButton(
+                tooltip: '弹幕样式',
+                iconSize: 24,
+                onPressed: () => updatePanelType(isEmoji ? .keyboard : .emoji),
+                icon: const Icon(Icons.text_format),
+                iconColor: isEmoji
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
+              );
+            },
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
               controller: editController,
               autofocus: false,
-              inputFormatters: [LengthLimitingTextInputFormatter(100)],
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(100),
+              ],
               onChanged: onChanged,
               textInputAction: TextInputAction.send,
               onSubmitted: onSubmitted,
               focusNode: focusNode,
               decoration: InputDecoration(
-                hintText: 'common.enter_the_barrage_content'.tr,
+                hintText: "输入弹幕内容",
                 border: InputBorder.none,
                 hintStyle: TextStyle(
                   fontSize: 15,
@@ -376,7 +395,7 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
           const SizedBox(width: 12),
           Obx(
             () => iconButton(
-              tooltip: 'common.send'.tr,
+              tooltip: '发送',
               iconSize: 22,
               iconColor: enablePublish.value
                   ? theme.colorScheme.primary
@@ -396,7 +415,7 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
       builder: (context) => AlertDialog(
         clipBehavior: Clip.hardEdge,
         contentPadding: const EdgeInsets.symmetric(vertical: 16),
-        title: Text('common.color_picker'.tr),
+        title: const Text('Color Picker'),
         content: SlideColorPicker(
           color: _color.value,
           onChanged: (Color? color) {
@@ -411,7 +430,7 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
 
   @override
   Future<void> onCustomPublish({List? pictures}) async {
-    SmartDialog.showLoading(msg: 'video.sending'.tr);
+    SmartDialog.showLoading(msg: '发送中...');
     bool isColorful = _color.value == Colors.transparent;
     final res = await DanmakuHttp.shootDanmaku(
       oid: widget.cid,
@@ -427,7 +446,7 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
     if (res case Success(:final response)) {
       hasPub = true;
       Get.back();
-      SmartDialog.showToast('common.send_success'.tr);
+      SmartDialog.showToast('发送成功');
       VideoDanmaku? extra;
       if (response.dmid case final dmid?) {
         extra = VideoDanmaku(

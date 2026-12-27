@@ -62,7 +62,6 @@ class _LaterPageState extends State<LaterPage>
 
   @override
   Widget build(BuildContext context) {
-    final padding = MediaQuery.viewPaddingOf(context);
     return Obx(
       () {
         final enableMultiSelect = _baseCtr.enableMultiSelect.value;
@@ -75,42 +74,16 @@ class _LaterPageState extends State<LaterPage>
           },
           child: SimpleScaffold(
             appBar: _buildAppbar(enableMultiSelect),
-            fab: Padding(
-              padding: .only(
-                right: kFloatingActionButtonMargin + padding.right,
-                bottom: kFloatingActionButtonMargin + padding.bottom,
-              ),
+            fab: ViewSafeArea.fab(
+              minRight: kFloatingActionButtonMargin,
+              minBottom: kFloatingActionButtonMargin,
               child: Obx(
                 () => currCtr().loadingState.value.isSuccess
-                    ? AnimatedSlide(
-                        offset: _baseCtr.isPlayAll.value
-                            ? Offset.zero
-                            : const Offset(0.75, 0),
-                        duration: const Duration(milliseconds: 120),
-                        child: GestureDetector(
-                          onHorizontalDragDown: (details) =>
-                              _baseCtr.dx = details.localPosition.dx,
-                          onHorizontalDragStart: (details) =>
-                              _baseCtr.setIsPlayAll(
-                                details.localPosition.dx < _baseCtr.dx,
-                              ),
-                          child: FloatingActionButton.extended(
-                            onPressed: () {
-                              if (_baseCtr.isPlayAll.value) {
-                                currCtr().toViewPlayAll();
-                              } else {
-                                _baseCtr.setIsPlayAll(true);
-                              }
-                            },
-                            label: Text('player.play_all'.tr),
-                            icon: const Icon(Icons.playlist_play),
-                          ),
-                        ),
-                      )
+                    ? _baseCtr.playAllBtn(currCtr().toViewPlayAll)
                     : const SizedBox.shrink(),
               ),
             ),
-            body: ViewSafeArea(
+            body: ViewSafeArea.horizontal(
               child: Column(
                 children: [
                   TabBar(
@@ -174,7 +147,7 @@ class _LaterPageState extends State<LaterPage>
               mid: ctr.mid,
             );
           },
-          child: Text('common.copy'.tr, style: textStyle),
+          child: Text('复制', style: textStyle),
         ),
         TextButton(
           style: btnStyle,
@@ -188,14 +161,14 @@ class _LaterPageState extends State<LaterPage>
               mid: ctr.mid,
             );
           },
-          child: Text('common.move'.tr, style: textStyle),
+          child: Text('移动', style: textStyle),
         ),
       ],
       child: AppBar(
-        title: Text('live.watch_later'.tr),
+        title: const Text('稍后再看'),
         actions: [
           IconButton(
-            tooltip: 'search.search'.tr,
+            tooltip: '搜索',
             onPressed: () {
               final mid = Accounts.main.mid;
               Get.toNamed(
@@ -204,7 +177,7 @@ class _LaterPageState extends State<LaterPage>
                   'type': 0,
                   'mediaId': mid,
                   'mid': mid,
-                  'title': 'video_menu.watch_later'.tr,
+                  'title': '稍后再看',
                   'count': _baseCtr.counts[LaterViewType.all.index],
                 },
               );
@@ -217,7 +190,7 @@ class _LaterPageState extends State<LaterPage>
               final value = currCtr().asc.value;
               return PopupMenuButton(
                 initialValue: value,
-                tooltip: 'common.sort'.tr,
+                tooltip: '排序',
                 onSelected: (value) => currCtr()
                   ..asc.value = value
                   ..onReload(),
@@ -233,7 +206,7 @@ class _LaterPageState extends State<LaterPage>
                     ),
                     TextSpan(
                       children: [
-                        TextSpan(text: value ? 'history.earliest_added'.tr : 'history.latest_added'.tr),
+                        TextSpan(text: value ? '最早添加' : '最近添加'),
                         WidgetSpan(
                           alignment: .middle,
                           child: Icon(
@@ -248,20 +221,20 @@ class _LaterPageState extends State<LaterPage>
                   ),
                 ),
                 itemBuilder: (_) => [
-                  PopupMenuItem(
+                  const PopupMenuItem(
                     value: false,
-                    child: Text('history.latest_added'.tr),
+                    child: Text('最近添加'),
                   ),
-                  PopupMenuItem(
+                  const PopupMenuItem(
                     value: true,
-                    child: Text('history.earliest_added'.tr),
+                    child: Text('最早添加'),
                   ),
                 ],
               );
             },
           ),
           PopupMenuButton(
-            tooltip: 'search.clear'.tr,
+            tooltip: '清空',
             borderRadius: const .all(.circular(20)),
             child: Padding(
               padding: const .symmetric(horizontal: 12, vertical: 6),
@@ -274,7 +247,7 @@ class _LaterPageState extends State<LaterPage>
                 ),
                 TextSpan(
                   children: [
-                    TextSpan(text: 'search.clear'.tr),
+                    const TextSpan(text: '清空'),
                     WidgetSpan(
                       alignment: .middle,
                       child: Icon(
@@ -291,15 +264,15 @@ class _LaterPageState extends State<LaterPage>
             itemBuilder: (_) => [
               PopupMenuItem(
                 onTap: () => currCtr().toViewClear(context, 1),
-                child: Text('setting.clear_invalid'.tr),
+                child: const Text('清空失效'),
               ),
               PopupMenuItem(
                 onTap: () => currCtr().toViewClear(context, 2),
-                child: Text('setting.clear_watched'.tr),
+                child: const Text('清空看完'),
               ),
               PopupMenuItem(
                 onTap: () => currCtr().toViewClear(context),
-                child: Text('setting.clear_all'.tr),
+                child: const Text('清空全部'),
               ),
             ],
           ),

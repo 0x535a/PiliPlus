@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import 'package:PiliPlus/common/widgets/color_palette.dart';
 import 'package:PiliPlus/common/widgets/custom_toast.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
-import 'package:PiliPlus/common/widgets/emote_tooltip.dart'
+import 'package:PiliPlus/common/widgets/emote_tooltip_builder.dart'
     show enableEmoteTooltip;
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/pendant_avatar.dart';
@@ -77,7 +77,7 @@ List<SettingsModel> get styleSettings => [
     subtitle: 'setting.style.horizontal_screen_desc'.tr,
     leading: const Icon(Icons.phonelink_outlined),
     setKey: SettingBoxKey.horizontalScreen,
-    defaultVal: Pref.horizontalScreen,
+    defaultVal: GlobalData().horizontalScreen,
     onChanged: _onHorizontalScreenChanged,
   ),
   SwitchModel(
@@ -203,7 +203,7 @@ List<SettingsModel> get styleSettings => [
     subtitle: 'setting.style.dynamics_waterfall_desc'.tr,
     leading: const Icon(Icons.view_array_outlined),
     setKey: SettingBoxKey.dynamicsWaterfallFlow,
-    defaultVal: Pref.horizontalScreen,
+    defaultVal: GlobalData().horizontalScreen,
     needReboot: true,
   ),
   PopupModel(
@@ -951,6 +951,7 @@ Widget _themeTrailing(ThemeData theme) {
 }
 
 void _onHorizontalScreenChanged(bool value) {
+  GlobalData().horizontalScreen = value;
   if (value) {
     fullMode();
   } else {

@@ -1,5 +1,4 @@
-import 'package:get/get.dart';
-import 'package:PiliPlus/common/widgets/custom_icon.dart';
+import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/models_new/dynamic/dyn_topic_top/topic_item.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,7 +43,7 @@ class DynTopicItem extends StatelessWidget {
         subtitle: Padding(
           padding: const EdgeInsets.only(left: 23),
           child: Text(
-            'dynamics_topic.viewed_by_discussion_by'.trParams({'var0': (NumUtils.numFormat(item.view)).toString(), 'var1': (NumUtils.numFormat(item.discuss)).toString()}),
+            '${NumUtils.numFormat(item.view)}浏览 · ${NumUtils.numFormat(item.discuss)}讨论',
             style: TextStyle(color: Theme.of(context).colorScheme.outline),
           ),
         ),

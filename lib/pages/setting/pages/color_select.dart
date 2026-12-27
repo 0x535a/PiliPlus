@@ -6,6 +6,8 @@ import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/animated_height.dart';
 import 'package:PiliPlus/common/widgets/color_palette.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/view_safe_area.dart';
+import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/main.dart' show MyApp;
 import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
@@ -54,7 +56,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
   Future<void> _onChanged([bool? val]) async {
     val ??= !ctr.dynamicColor.value;
     if (val && !await MyApp.initPlatformState()) {
-      SmartDialog.showToast('setting.style.dynamic_color_unsupported'.tr);
+      SmartDialog.showToast('设备可能不支持动态取色');
       if (kReleaseMode) {
         return;
       }
@@ -78,89 +80,101 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
     final subTitleStyle = theme.textTheme.labelMedium!.copyWith(
       color: theme.colorScheme.outline,
     );
-    final padding = MediaQuery.viewPaddingOf(
-      context,
-    ).copyWith(top: 0, bottom: 0);
     return SimpleScaffold(
-      appBar: AppBar(title: Text('setting.style.color_select_title'.tr)),
-      body: ListView(
-        padding: .only(
-          bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
-        ),
-        children: [
-          ListTile(
-            onTap: () async {
-              final result = await showDialog<ThemeType>(
-                context: context,
-                builder: (context) => SelectDialog<ThemeType>(
-                  title: 'setting.style.theme_mode'.tr,
-                  value: ctr.themeType.value,
-                  values: ThemeType.values.map((e) => (e, e.label)).toList(),
-                ),
-              );
-              if (result != null) {
-                try {
-                  Get.find<MineController>().themeType.value = result;
-                } catch (_) {}
-                ctr.themeType.value = result;
-                GStorage.setting.put(SettingBoxKey.themeMode, result.index);
-                Get.changeThemeMode(ThemeUtils.themeMode = result.toThemeMode);
-              }
-            },
-            leading: const Icon(Icons.flashlight_on_outlined),
-            title: Text('setting.style.theme_mode'.tr, style: titleStyle),
-            subtitle: Obx(
-              () => Text(
-                'setting.style.theme_mode_cur'.trParams({
-                  'value': (ctr.themeType.value.label).toString(),
-                }),
-                style: subTitleStyle,
-              ),
-            ),
-          ),
-          Obx(
-            () => PopupListTile<FlexSchemeVariant>(
-              enabled: !ctr.dynamicColor.value,
-              leading: const Icon(Icons.palette_outlined),
-              title: Text('setting.style.palette_style'.tr),
-              value: () =>
-                  (_dynamicSchemeVariant, _dynamicSchemeVariant.variantName),
-              itemBuilder: (_) => FlexSchemeVariant.values
-                  .map(
-                    (e) => PopupMenuItem(value: e, child: Text(e.variantName)),
-                  )
-                  .toList(),
-              onSelected: (value, setState) {
-                _dynamicSchemeVariant = value;
-                GStorage.setting
-                    .put(SettingBoxKey.schemeVariant, value.index)
-                    .whenComplete(Get.updateMyAppTheme);
-              },
-            ),
-          ),
-          if (!Platform.isIOS)
-            Obx(
-              () => ListTile(
-                title: Text('setting.style.dynamic_color'.tr),
-                leading: ExcludeFocus(
-                  child: Checkbox(
-                    value: ctr.dynamicColor.value,
-                    onChanged: _onChanged,
-                    materialTapTargetSize: .shrinkWrap,
-                    visualDensity: const .new(horizontal: -4, vertical: -4),
+      appBar: AppBar(title: const Text('选择应用主题')),
+      body: CustomScrollView(
+        slivers: [
+          SliverList.list(
+            children: [
+              ListTile(
+                onTap: () async {
+                  final result = await showDialog<ThemeType>(
+                    context: context,
+                    builder: (context) => SelectDialog<ThemeType>(
+                      title: '主题模式',
+                      value: ctr.themeType.value,
+                      values: ThemeType.values
+                          .map((e) => (e, e.label))
+                          .toList(),
+                    ),
+                  );
+                  if (result != null) {
+                    try {
+                      Get.find<MineController>().themeType.value = result;
+                    } catch (_) {}
+                    ctr.themeType.value = result;
+                    GStorage.setting.put(
+                      SettingBoxKey.themeMode,
+                      result.index,
+                    );
+                    Get.changeThemeMode(
+                      ThemeUtils.themeMode = result.toThemeMode,
+                    );
+                  }
+                },
+                leading: const Icon(Icons.flashlight_on_outlined),
+                title: Text('主题模式', style: titleStyle),
+                subtitle: Obx(
+                  () => Text(
+                    '当前模式：${ctr.themeType.value.label}',
+                    style: subTitleStyle,
                   ),
                 ),
-                onTap: _onChanged,
               ),
-            ),
-          Padding(
-            padding: padding + const .all(12),
-            child: Obx(_buildColorPanel),
+              Obx(
+                () => PopupListTile<FlexSchemeVariant>(
+                  enabled: !ctr.dynamicColor.value,
+                  leading: const Icon(Icons.palette_outlined),
+                  title: const Text('调色板风格'),
+                  value: () => (
+                    _dynamicSchemeVariant,
+                    _dynamicSchemeVariant.variantName,
+                  ),
+                  itemBuilder: (_) => FlexSchemeVariant.values
+                      .map(
+                        (e) => PopupMenuItem(
+                          value: e,
+                          child: Text(e.variantName),
+                        ),
+                      )
+                      .toList(),
+                  onSelected: (value, setState) {
+                    _dynamicSchemeVariant = value;
+                    GStorage.setting
+                        .put(SettingBoxKey.schemeVariant, value.index)
+                        .whenComplete(Get.updateMyAppTheme);
+                  },
+                ),
+              ),
+              if (!Platform.isIOS)
+                Obx(
+                  () => ListTile(
+                    title: const Text('动态取色'),
+                    leading: ExcludeFocus(
+                      child: Checkbox(
+                        value: ctr.dynamicColor.value,
+                        onChanged: _onChanged,
+                        materialTapTargetSize: .shrinkWrap,
+                        visualDensity: const .new(
+                          horizontal: -4,
+                          vertical: -4,
+                        ),
+                      ),
+                    ),
+                    onTap: _onChanged,
+                  ),
+                ),
+              ViewSafeArea.horizontal(
+                minTop: 12,
+                minLeft: 12,
+                minRight: 12,
+                minBottom: 12,
+                child: Obx(_buildColorPanel),
+              ),
+              const SafeArea(top: false, child: _Preview()),
+            ],
           ),
-          Padding(
-            padding: padding,
-            child: const _Preview(),
-          ),
+          const ViewSliverSafeArea.bottom(),
         ],
       ),
     );
@@ -190,7 +204,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
                     builder: (context) => AlertDialog(
                       clipBehavior: .hardEdge,
                       contentPadding: const .symmetric(vertical: 16),
-                      title: Text('common.color_picker'.tr),
+                      title: const Text('Color Picker'),
                       content: SlideColorPicker(
                         color: color,
                         onChanged: (Color? color) {
@@ -217,7 +231,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
                       selected: isCurr,
                     ),
                     Text(
-                      'common.custom'.tr,
+                      '自定义',
                       style: TextStyle(
                         fontSize: 12,
                         color: isCurr
@@ -381,7 +395,7 @@ class _Preview extends StatelessWidget {
       child: IgnorePointer(
         child: Center(
           child: ConstrainedBox(
-            constraints: const .new(maxWidth: 380),
+            constraints: const .new(maxWidth: 420),
             child: child,
           ),
         ),

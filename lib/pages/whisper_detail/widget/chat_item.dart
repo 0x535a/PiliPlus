@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
-import 'package:PiliPlus/common/widgets/emote_tooltip.dart';
+import 'package:PiliPlus/common/widgets/emote_tooltip_builder.dart';
 import 'package:PiliPlus/common/widgets/gesture/tap_gesture_recognizer.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/hero.dart';
@@ -18,13 +18,11 @@ import 'package:PiliPlus/pages/article/view.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
-import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ChatItem extends StatelessWidget {
@@ -117,7 +115,7 @@ class ChatItem extends StatelessWidget {
                 isPic ? const SizedBox(height: 7) : const SizedBox(height: 2),
                 if (item.msgStatus == 1)
                   Text(
-                    'whisper_detail.withdrawn'.tr,
+                    '  已撤回',
                     style: theme.textTheme.labelSmall!.copyWith(
                       color: theme.colorScheme.onErrorContainer,
                     ),
@@ -129,7 +127,7 @@ class ChatItem extends StatelessWidget {
                     color: theme.colorScheme.outline.withValues(alpha: 0.2),
                   ),
                   Text(
-                    'whisper_detail.this_message_is_an_automatic'.tr,
+                    '此条消息为自动回复',
                     style: theme.textTheme.labelMedium!.copyWith(
                       color: theme.colorScheme.outline,
                     ),
@@ -200,7 +198,7 @@ class ChatItem extends StatelessWidget {
   }
 
   Widget msgTypeCommonShareCard_14(dynamic content, Color textColor) {
-    if (content['source'] == 'general.live_broadcast'.tr) {
+    if (content['source'] == '直播') {
       return GestureDetector(
         behavior: .opaque,
         onTap: () {
@@ -230,9 +228,7 @@ class ChatItem extends StatelessWidget {
             ),
             const SizedBox(height: 1),
             Text(
-              'whisper_detail.live_broadcast'.trParams({
-                'author': content['author']?.toString() ?? '',
-              }),
+              '${content['author']} · 直播',
               style: TextStyle(
                 letterSpacing: 0.6,
                 height: 1.5,
@@ -352,9 +348,7 @@ class ChatItem extends StatelessWidget {
                       SmartDialog.showToast(err.toString());
                     }
                   } else {
-                    SmartDialog.showToast(
-                      'whisper_detail.bv_number_not_matched'.tr,
-                    );
+                    SmartDialog.showToast('未匹配到 BV 号');
                     PageUtils.handleWebview(i['jump_url']);
                   }
                 },
@@ -410,7 +404,11 @@ class ChatItem extends StatelessWidget {
     );
   }
 
-  Widget msgTypeVideoCard_11(ThemeData theme, content, Color textColor) {
+  Widget msgTypeVideoCard_11(
+    ThemeData theme,
+    content,
+    Color textColor,
+  ) {
     String? attachMsg;
     try {
       attachMsg = content['attach_msg']?['content'];
@@ -423,88 +421,85 @@ class ChatItem extends StatelessWidget {
           borderRadius: Style.mdRadius,
           color: theme.colorScheme.onInverseSurface,
         ),
-        child: LayoutBuilder(
-          builder: (_, constrains) {
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () async {
-                try {
-                  SmartDialog.showLoading();
-                  final bvid = content["bvid"];
-                  final res = await SearchHttp.ab2cWithDimension(bvid: bvid);
-                  final cid = res?.cid;
-                  SmartDialog.dismiss();
-                  if (cid != null) {
-                    PageUtils.toVideoPage(
-                      bvid: bvid,
-                      cid: cid,
-                      cover: content['cover'],
-                      dimension: res!.dimension,
-                      // title: res.title,
-                    );
-                  }
-                } catch (err) {
-                  SmartDialog.dismiss();
-                  SmartDialog.showToast(err.toString());
-                }
-              },
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: GestureDetector(
+          behavior: .opaque,
+          onTap: () async {
+            try {
+              SmartDialog.showLoading();
+              final bvid = content["bvid"];
+              final res = await SearchHttp.ab2cWithDimension(
+                bvid: bvid,
+              );
+              final cid = res?.cid;
+              SmartDialog.dismiss();
+              if (cid != null) {
+                PageUtils.toVideoPage(
+                  bvid: bvid,
+                  cid: cid,
+                  cover: content['cover'],
+                  dimension: res!.dimension,
+                  // title: res.title,
+                );
+              }
+            } catch (err) {
+              SmartDialog.dismiss();
+              SmartDialog.showToast(err.toString());
+            }
+          },
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              Stack(
+                clipBehavior: .none,
                 children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      NetworkImgLayer(
-                        width: constrains.maxWidth,
-                        height: constrains.maxWidth / Style.aspectRatio16x9,
-                        src: content['cover'],
-                        borderRadius: const .vertical(top: Style.imgRadius),
-                      ),
-                      PBadge(
-                        left: 6,
-                        bottom: 6,
-                        type: .gray,
-                        text: content['times'] == 0
-                            ? '--:--'
-                            : DurationUtils.formatDuration(content['times']),
-                      ),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    child: Text(
-                      content['times'] == 0
-                          ? 'whisper_detail.content_has_expired'.tr
-                          : content['title'],
-                      style: TextStyle(
-                        letterSpacing: 0.6,
-                        height: 1.5,
-                        color: textColor,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  AspectRatio(
+                    aspectRatio: Style.aspectRatio16x9,
+                    child: NetworkImgLayer.adaptive(
+                      src: content['cover'],
+                      borderRadius: const .vertical(top: Style.imgRadius),
                     ),
                   ),
-                  if (attachMsg?.isNotEmpty ?? false)
-                    Container(
-                      margin: const .fromLTRB(12, 0, 12, 8),
-                      padding: const .symmetric(horizontal: 11, vertical: 3.5),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        borderRadius: const .all(.circular(6)),
-                      ),
-                      child: msgTypeText_1(
-                        theme,
-                        content: content['attach_msg'],
-                        textColor: textColor,
-                      ),
-                    ),
+                  PBadge(
+                    left: 6,
+                    bottom: 6,
+                    type: .gray,
+                    text: content['times'] == 0
+                        ? '--:--'
+                        : DurationUtils.formatDuration(content['times']),
+                  ),
                 ],
               ),
-            );
-          },
+              Padding(
+                padding: const .symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Text(
+                  content['times'] == 0 ? '内容已失效' : content['title'],
+                  style: TextStyle(
+                    letterSpacing: 0.6,
+                    height: 1.5,
+                    color: textColor,
+                    fontWeight: .bold,
+                  ),
+                ),
+              ),
+              if (attachMsg?.isNotEmpty ?? false)
+                Container(
+                  margin: const .fromLTRB(12, 0, 12, 8),
+                  padding: const .symmetric(horizontal: 11, vertical: 3.5),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface,
+                    borderRadius: const .all(.circular(6)),
+                  ),
+                  child: msgTypeText_1(
+                    theme,
+                    content: content['attach_msg'],
+                    textColor: textColor,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -516,13 +511,13 @@ class ChatItem extends StatelessWidget {
     switch (content['source']) {
       // album
       case 2:
-        type = 'whisper_detail.photo_album'.tr;
+        type = '相簿';
         onTap = () => PageUtils.pushDynFromId(rid: content['id']);
         break;
 
       // video
       case 5:
-        type = 'common.video'.tr;
+        type = '视频';
         onTap = () async {
           dynamic aid = content['id'];
           if (aid is String) {
@@ -530,8 +525,7 @@ class ChatItem extends StatelessWidget {
           }
           dynamic bvid = content["bvid"];
           if (aid == null && bvid == null) {
-            SmartDialog.showToast('video.resource_not_found'.tr);
-            return;
+            SmartDialog.showToast('null');
           }
           bvid ??= IdUtils.av2bv(aid);
           SmartDialog.showLoading();
@@ -555,7 +549,7 @@ class ChatItem extends StatelessWidget {
 
       // article
       case 6:
-        type = 'whisper_detail.column'.tr;
+        type = '专栏';
         onTap = () => ArticlePage.toArticlePage(
           id: content['id'].toString(),
           type: .read,
@@ -564,7 +558,7 @@ class ChatItem extends StatelessWidget {
 
       // dynamic
       case 11:
-        type = 'whisper_detail.dynamic'.tr;
+        type = '动态';
         onTap = () => PageUtils.pushDynFromId(id: content['id']);
         break;
 
@@ -575,9 +569,7 @@ class ChatItem extends StatelessWidget {
 
       default:
         onTap = () => SmartDialog.showToast(
-          'whisper_detail.unsupported_source'.trParams({
-            'type': '${content['source']}',
-          }),
+          'unsupported source type: ${content['source']}',
         );
     }
     return GestureDetector(
@@ -617,10 +609,7 @@ class ChatItem extends StatelessWidget {
           if (content['author'] != null) ...[
             const SizedBox(height: 1),
             Text(
-              'video.var_key'.trParams({
-                'var0': content['author'].toString(),
-                'var1': type != null ? ' · $type' : ''.toString(),
-              }),
+              '${content['author']}${type != null ? ' · $type' : ''}',
               style: TextStyle(
                 letterSpacing: 0.6,
                 height: 1.5,
@@ -752,9 +741,7 @@ class ChatItem extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: () => PiliScheme.routePushFromUrl(uri),
             child: Text(
-              text != null && text.isNotEmpty
-                  ? text
-                  : 'whisper_detail.view_details'.tr,
+              text != null && text.isNotEmpty ? text : '查看详情',
             ),
           ),
         ];
@@ -812,44 +799,25 @@ class ChatItem extends StatelessWidget {
 
   Widget msgTypePictureCard_13(dynamic content) {
     final String? url = content['jump_url'];
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final maxWidth = math.max(400.0, constraints.maxWidth);
-        Widget child = ClipRRect(
-          borderRadius: Style.mdRadius,
-          child: CachedNetworkImage(
-            width: maxWidth,
-            gaplessPlayback: true,
-            memCacheWidth: maxWidth.cacheSize(context),
-            imageUrl: ImageUtils.thumbnailUrl(content['pic_url']),
-            placeholder: (_, _) => const SizedBox.shrink(),
-          ),
-        );
-        if (url != null && url.isNotEmpty) {
-          child = GestureDetector(
-            onTap: () => PiliScheme.routePushFromUrl(url),
-            child: child,
-          );
-        }
-        return Align(
-          alignment: Alignment.topCenter,
-          child: SizedBox(
-            width: maxWidth,
-            child: child,
-          ),
-        );
-      },
+    Widget child = ClipRRect(
+      borderRadius: Style.mdRadius,
+      child: CachedNetworkImage(
+        gaplessPlayback: true,
+        imageUrl: ImageUtils.thumbnailUrl(content['pic_url']),
+      ),
     );
+    if (url != null && url.isNotEmpty) {
+      child = GestureDetector(
+        onTap: () => PiliScheme.routePushFromUrl(url),
+        child: child,
+      );
+    }
+    return SizedBox(width: 400.0, child: child);
   }
 
   Widget def(Color textColor, {err}) {
     return Text(
-      'video.var_key'.trParams({
-        'var0': item.content.toString(),
-        'var1': err != null
-            ? '\n\ntype: ${msgTypeFromValue(item.msgType)}\nerr: $err'
-            : ''.toString(),
-      }),
+      '${item.content}${err != null ? '\n\ntype: ${msgTypeFromValue(item.msgType)}\nerr: $err' : ''}',
       style: TextStyle(
         letterSpacing: 0.6,
         height: 1.5,

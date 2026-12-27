@@ -1,7 +1,6 @@
 import 'package:PiliPlus/common/style.dart';
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
-import 'package:PiliPlus/common/widgets/custom_icon.dart';
+import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/stat/stat.dart';
@@ -62,7 +61,7 @@ class SearchArchiveGrpc extends StatelessWidget {
                 cid: arc.firstCid.toInt(),
                 cover: arc.pic,
                 title: titleStr,
-                isVertical: arc.dimension.isVertical,
+                dimension: arc.dimension.toDimension,
               );
             },
             child: Padding(
@@ -71,43 +70,34 @@ class SearchArchiveGrpc extends StatelessWidget {
                 vertical: 5,
               ),
               child: Row(
+                spacing: 10,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  AspectRatio(
-                    aspectRatio: Style.aspectRatio,
-                    child: LayoutBuilder(
-                      builder: (context, boxConstraints) {
-                        final double maxWidth = boxConstraints.maxWidth;
-                        final double maxHeight = boxConstraints.maxHeight;
-                        return Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            NetworkImgLayer(
-                              src: arc.pic,
-                              width: maxWidth,
-                              height: maxHeight,
-                            ),
-                            if (item.isPugv)
-                              PBadge(
-                                text: 'enum.fav_tab.cheese'.tr,
-                                top: 6.0,
-                                right: 6.0,
-                              ),
-                            if (arc.duration > Int64.ZERO)
-                              PBadge(
-                                text: DurationUtils.formatDuration(
-                                  arc.duration.toInt(),
-                                ),
-                                right: 6.0,
-                                bottom: 6.0,
-                                type: PBadgeType.gray,
-                              ),
-                          ],
-                        );
-                      },
-                    ),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      NetworkImgLayer(
+                        width: 160,
+                        height: 100,
+                        src: arc.pic,
+                      ),
+                      if (item.isPugv)
+                        const PBadge(
+                          text: '课堂',
+                          top: 6.0,
+                          right: 6.0,
+                        ),
+                      if (arc.duration > Int64.ZERO)
+                        PBadge(
+                          text: DurationUtils.formatDuration(
+                            arc.duration.toInt(),
+                          ),
+                          right: 6.0,
+                          bottom: 6.0,
+                          type: PBadgeType.gray,
+                        ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
                   content(context, regTitle),
                 ],
               ),
@@ -141,11 +131,11 @@ class SearchArchiveGrpc extends StatelessWidget {
                 PopupMenuItem(
                   height: 45,
                   onTap: () => UserHttp.toViewLater(bvid: bvid),
-                  child: Row(
+                  child: const Row(
                     spacing: 6,
                     children: [
                       Icon(MdiIcons.clockTimeEightOutline, size: 16),
-                      Text('video_menu.watch_later'.tr, style: TextStyle(fontSize: 13)),
+                      Text('稍后再看', style: TextStyle(fontSize: 13)),
                     ],
                   ),
                 ),

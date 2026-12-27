@@ -1,7 +1,6 @@
 import 'dart:io' show File, Platform;
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/grpc/bilibili/app/listener/v1.pb.dart' show DetailItem;
 import 'package:PiliPlus/models_new/download/bili_download_entry_info.dart';
@@ -65,6 +64,18 @@ typedef _StatusConfig = (
   double speed,
 );
 
+const _skipToPrevious = MediaControl(
+  androidIcon: 'drawable/ic_player_skip_previous',
+  label: 'Previous',
+  action: .skipToPrevious,
+);
+
+const _skipToNext = MediaControl(
+  androidIcon: 'drawable/ic_player_skip_next',
+  label: 'Next',
+  action: .skipToNext,
+);
+
 class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
   VideoPlayerServiceHandler() {
     // Android 14 dispatches volume keys from the activity straight to the
@@ -94,6 +105,7 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
   Future<void>? Function(Duration position)? onSeek;
   void Function()? onSkipToNext;
   void Function()? onSkipToPrevious;
+  bool Function()? hasEpisodes;
 
   @override
   Future<void> play() {
@@ -115,9 +127,11 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
       final tag = playOwner.tag;
       try {
         return switch (playOwner.type) {
-          UgcIntroController _ => Get.find<UgcIntroController>(tag: tag),
-          PgcIntroController _ => Get.find<PgcIntroController>(tag: tag),
-          LocalIntroController _ => Get.find<LocalIntroController>(tag: tag),
+          const (UgcIntroController) => Get.find<UgcIntroController>(tag: tag),
+          const (PgcIntroController) => Get.find<PgcIntroController>(tag: tag),
+          const (LocalIntroController) => Get.find<LocalIntroController>(
+            tag: tag,
+          ),
           _ => throw UnimplementedError(playOwner.type.toString()),
         };
       } catch (_) {
@@ -210,7 +224,7 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
         playing = true;
         processingState = isBuffering ? .buffering : .ready;
       case .paused:
-        playing = false;
+        playing = isBuffering;
         processingState = isBuffering ? .buffering : .ready;
     }
     _updateState(
@@ -222,6 +236,10 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     );
   }
 
+  bool get _hasEpisodes {
+    return hasEpisodes?.call() ?? _findIntroController()?.hasEpisodes ?? false;
+  }
+
   void _updateState(
     AudioProcessingState state,
     bool playing,
@@ -229,35 +247,21 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     required Duration position,
     required double speed,
   }) {
-    final showLiveActions = isLive && Platform.isAndroid;
+    final hasEpisodes = !isLive && _hasEpisodes;
     playbackState.add(
       playbackState.value.copyWith(
         processingState: state,
         updatePosition: position,
         speed: speed,
         controls: [
-          if (!isLive &&
-              (onSkipToPrevious != null ||
-                  PlPlayerController.playOwner != null))
-            MediaControl.skipToPrevious.copyWith(
-              label: 'player.previous_track'.tr,
-            ),
-          if (showLiveActions) _refresh else if (!isLive) _rewind,
+          if (hasEpisodes) _skipToPrevious,
+          if (isLive) _refresh else _rewind,
           if (playing) _pause else _play,
-          if (showLiveActions) _dm else if (!isLive) _fastForward,
-          if (!isLive &&
-              (onSkipToNext != null || PlPlayerController.playOwner != null))
-            MediaControl.skipToNext.copyWith(label: 'player.next_track'.tr),
+          if (isLive) _dm else _fastForward,
+          if (hasEpisodes) _skipToNext,
         ],
         playing: playing,
-        systemActions: {
-          .seek,
-          if (Platform.isIOS || Platform.isMacOS) ...{
-            .play,
-            .pause,
-            .playPause,
-          },
-        },
+        systemActions: const {.seek},
       ),
     );
     if (Platform.isAndroid &&
@@ -402,40 +406,40 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
   }
 }
 
-MediaControl get _refresh => MediaControl(
+const _refresh = MediaControl(
   androidIcon: 'drawable/ic_player_refresh',
-  label: 'search.refresh'.tr,
+  label: 'Refresh',
   action: .custom,
-  customAction: const CustomMediaAction(name: 'ACTION_REFRESH'),
+  customAction: CustomMediaAction(name: 'ACTION_REFRESH'),
 );
 
-MediaControl get _dm => MediaControl(
+const _dm = MediaControl(
   androidIcon: 'drawable/ic_state_danmaku',
-  label: 'live_room.toggle_danmaku'.tr,
+  label: 'Danmaku',
   action: .custom,
-  customAction: const CustomMediaAction(name: 'ACTION_DM'),
+  customAction: CustomMediaAction(name: 'ACTION_DM'),
 );
 
-MediaControl get _play => MediaControl(
+const _play = MediaControl(
   androidIcon: 'drawable/ic_player_play',
-  label: 'player.play'.tr,
+  label: 'Play',
   action: .play,
 );
 
-MediaControl get _pause => MediaControl(
+const _pause = MediaControl(
   androidIcon: 'drawable/ic_player_pause',
-  label: 'player.pause'.tr,
+  label: 'Pause',
   action: .pause,
 );
 
-MediaControl get _rewind => MediaControl(
+const _rewind = MediaControl(
   androidIcon: 'drawable/ic_player_rewind_10s',
-  label: 'player.rewind'.tr,
+  label: 'Rewind',
   action: .rewind,
 );
 
-MediaControl get _fastForward => MediaControl(
+const _fastForward = MediaControl(
   androidIcon: 'drawable/ic_player_fast_forward_10s',
-  label: 'player.fast_forward'.tr,
+  label: 'Fast Forward',
   action: .fastForward,
 );
