@@ -5,7 +5,6 @@ class PlaybackSpeedIndicator extends StatelessWidget {
     super.key,
     required this.speed,
     required this.lockProgress,
-    this.visible = true,
     required this.onReset,
   });
 
@@ -13,7 +12,6 @@ class PlaybackSpeedIndicator extends StatelessWidget {
 
   final double speed;
   final double lockProgress;
-  final bool visible;
   final VoidCallback onReset;
 
   @override
@@ -33,7 +31,7 @@ class PlaybackSpeedIndicator extends StatelessWidget {
           ?child,
         ],
       ),
-      child: !visible || speed == 1.0
+      child: speed == 1.0
           ? const SizedBox.shrink(key: ValueKey(false))
           : SizedBox.square(
               dimension: diameter,

@@ -3,14 +3,11 @@ import 'dart:io';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
-import 'package:PiliPlus/plugin/pl_player/widgets/playback_speed_indicator.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -152,87 +149,6 @@ void main() {
     expect(controller.playbackSpeed, 1.5);
     expect(controller.speedLockProgress, 0.0);
   });
-
-  testWidgets(
-    'the lock indicator fades one second after reaching the threshold',
-    (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Center(
-            child: Obx(
-              () => PlaybackSpeedIndicator(
-                speed: controller.playbackSpeed,
-                lockProgress: controller.speedLockProgress,
-                visible: controller.showPlaybackSpeedIndicator,
-                onReset: () => controller.setPlaybackSpeed(1.0),
-              ),
-            ),
-          ),
-        ),
-      );
-      await controller.handleSpeedLongPress(pointer);
-      controller.updateLongPressSpeedLock(pointer, 80);
-      await tester.pump();
-
-      final label = find.text('3x');
-      final ring = find.byType(CircularProgressIndicator);
-      await tester.pump(const Duration(milliseconds: 999));
-      expect(controller.showPlaybackSpeedIndicator, isTrue);
-      expect(label, findsOneWidget);
-      expect(tester.widget<CircularProgressIndicator>(ring).value, 1.0);
-
-      await tester.pump(const Duration(milliseconds: 1));
-      expect(controller.showPlaybackSpeedIndicator, isFalse);
-      await tester.pump();
-      expect(label, findsOneWidget);
-      expect(ring, findsOneWidget);
-      expect(
-        tester.widget<AnimatedSwitcher>(find.byType(AnimatedSwitcher)).duration,
-        const Duration(milliseconds: 150),
-      );
-
-      await tester.pump(const Duration(milliseconds: 149));
-      expect(label, findsOneWidget);
-      expect(ring, findsOneWidget);
-
-      await tester.pumpAndSettle();
-      expect(label, findsNothing);
-      expect(ring, findsNothing);
-      expect(controller.playbackSpeed, 3.0);
-
-      await controller.endLongPressSpeed(pointer);
-      expect(controller.playbackSpeed, 3.0);
-      expect(controller.showPlaybackSpeedIndicator, isFalse);
-
-      await controller.handleSpeedLongPress(pointer);
-      expect(controller.playbackSpeed, 1.0);
-      expect(controller.speedLockProgress, 0.0);
-    },
-  );
-
-  testWidgets(
-    'manually selecting the same speed restores a persistent indicator',
-    (
-      tester,
-    ) async {
-      for (final delay in [
-        const Duration(milliseconds: 500),
-        const Duration(seconds: 1),
-      ]) {
-        await controller.setPlaybackSpeed(1.0);
-        await controller.handleSpeedLongPress(pointer);
-        controller.updateLongPressSpeedLock(pointer, 80);
-        await tester.pump(delay);
-
-        await controller.setPlaybackSpeed(3.0);
-        await tester.pump(const Duration(seconds: 2));
-        expect(controller.showPlaybackSpeedIndicator, isTrue);
-        expect(controller.speedLockProgress, 0.0);
-      }
-    },
-  );
 
   test(
     'only entering, locking and holding to reset give light feedback',
