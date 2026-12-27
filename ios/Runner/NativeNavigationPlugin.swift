@@ -190,7 +190,13 @@ private final class NativeNavigationController: UITabBarController,
     }
 
     if let id = state["selected"] as? String {
-      if activeID != id { setCompacted(false, animated: false) }
+      if activeID != id {
+        setCompacted(false, animated: false)
+        if searching {
+          finishSearch()
+          searchController.isActive = false
+        }
+      }
       activeID = id
       if !searching, let target = tabs.first(where: { $0.identifier == id }) {
         if selectedTab !== target { selectedTab = target }
@@ -319,6 +325,15 @@ private final class NativeNavigationController: UITabBarController,
         searching = true
         reportInsetsSoon()
         channel.invokeMethod("searchStarted", arguments: nil)
+      }
+      if traitCollection.horizontalSizeClass == .regular {
+        // On iPad the regular tab layout can select Search without activating
+        // its navigation-bar field. Focus it on the next layout pass.
+        DispatchQueue.main.async { [weak self] in
+          guard let self, searching, !overlay.isHidden, selectedTab === searchTab else { return }
+          if !searchController.isActive { searchController.isActive = true }
+          searchController.searchBar.searchTextField.becomeFirstResponder()
+        }
       }
     } else if searching {
       // UIKit may restore the previous tab before the search delegate finishes.
