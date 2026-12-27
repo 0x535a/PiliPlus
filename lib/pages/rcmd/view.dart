@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/skeleton/video_card_v.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -44,10 +43,7 @@ class _RcmdPageState extends State<RcmdPage>
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverPadding(
-              padding: .only(
-                top: Style.cardSpace,
-                bottom: MainNavigationClearance.of(context),
-              ),
+              padding: const .only(top: Style.cardSpace, bottom: 100),
               sliver: Obx(
                 () => _buildBody(colorScheme, controller.loadingState.value),
               ),

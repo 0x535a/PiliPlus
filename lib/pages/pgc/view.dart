@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/more_btn.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -213,7 +212,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
       padding: const EdgeInsets.only(
         left: Style.safeSpace,
         right: Style.safeSpace,
-        bottom: MainNavigationClearance.of(context),
+        bottom: 100,
       ),
       sliver: Obx(
         () => _buildRcmdBody(controller.loadingState.value),

@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -76,7 +75,7 @@ class _HotPageState extends State<HotPage>
                   children: [
                     _buildEntranceItem(
                       iconUrl: 'https://i0.hdslb.com/bfs/archive/a3f11218aaf4521b4967db2ae164ecd3052586b9.png',
-                      title: 'hot.ranking_list'.tr,
+                      title: '排行榜',
                       onTap: () {
                         try {
                           final homeController = Get.find<HomeController>();
@@ -87,12 +86,11 @@ class _HotPageState extends State<HotPage>
                             homeController.tabController.animateTo(index);
                           } else {
                             Get.to(
-                              Scaffold(
-                                resizeToAvoidBottomInset: false,
-                                appBar: AppBar(
-                                  title: Text('hot.ranking_list'.tr),
+                              SimpleScaffold(
+                                appBar: AppBar(title: const Text('排行榜')),
+                                body: const ViewSafeArea.horizontal(
+                                  child: RankPage(),
                                 ),
-                                body: const ViewSafeArea(child: RankPage()),
                               ),
                             );
                           }
@@ -101,12 +99,12 @@ class _HotPageState extends State<HotPage>
                     ),
                     _buildEntranceItem(
                       iconUrl: 'https://i0.hdslb.com/bfs/archive/552ebe8c4794aeef30ebd1568b59ad35f15e21ad.png',
-                      title: 'common.mustsee_every_week'.tr,
+                      title: '每周必看',
                       onTap: () => Get.toNamed('/popularSeries'),
                     ),
                     _buildEntranceItem(
                       iconUrl: 'https://i0.hdslb.com/bfs/archive/3693ec9335b78ca57353ac0734f36a46f3d179a9.png',
-                      title: 'common.a_mustdo_when_entering_the'.tr,
+                      title: '入站必刷',
                       onTap: () => Get.toNamed('/popularPrecious'),
                     ),
                   ],
@@ -114,10 +112,7 @@ class _HotPageState extends State<HotPage>
               ),
             ),
           SliverPadding(
-            padding: EdgeInsets.only(
-              top: 7,
-              bottom: MainNavigationClearance.of(context),
-            ),
+            padding: const EdgeInsets.only(top: 7, bottom: 100),
             sliver: Obx(
               () => _buildBody(controller.loadingState.value),
             ),

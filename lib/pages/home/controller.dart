@@ -7,7 +7,6 @@ import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/pages/common/common_controller.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/services/account_service.dart';
-import 'package:PiliPlus/utils/ios/native_navigation.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -38,8 +37,7 @@ class HomeController extends GetxController
   void onInit() {
     super.onInit();
 
-    hideTopBar =
-        !IosNavigation.isAvailable && !Pref.useSideBar && Pref.hideTopBar;
+    hideTopBar = !Pref.useSideBar && Pref.hideTopBar;
     if (hideTopBar) {
       final mainCtr = Get.find<MainController>();
       switch (mainCtr.barHideType) {

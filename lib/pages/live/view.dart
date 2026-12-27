@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/skeleton/video_card_v.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -66,9 +65,7 @@ class _LivePageState extends State<LivePage>
           slivers: [
             Obx(() => _buildTop(controller.topState.value)),
             Obx(() => _buildBody(controller.loadingState.value)),
-            SliverPadding(
-              padding: .only(bottom: MainNavigationClearance.of(context)),
-            ),
+            const SliverPadding(padding: .only(bottom: 100)),
           ],
         ),
       ),
