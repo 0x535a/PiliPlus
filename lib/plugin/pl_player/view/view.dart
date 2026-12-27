@@ -1181,13 +1181,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               ? const Duration(milliseconds: 300)
               : null,
         )
-        ..onLongPressStart = ((_) => plPlayerController.handleSpeedLongPress())
-        ..onLongPressMoveUpdate = (details) =>
-            plPlayerController.updateLongPressSpeedLock(
-              details.offsetFromOrigin.dy,
-            )
-        ..onLongPressEnd = ((_) => plPlayerController.endLongPressSpeed())
-        ..onLongPressCancel = (() => plPlayerController.endLongPressSpeed());
+        ..onLongPressStart = ((_) =>
+            plPlayerController.setLongPressStatus(true))
+        ..onLongPressEnd = ((_) => plPlayerController.setLongPressStatus(false))
+        ..onLongPressCancel = (() =>
+            plPlayerController.setLongPressStatus(false));
   late final ImmediateTapGestureRecognizer _tapGestureRecognizer;
   TwoFingerDoubleTapGestureRecognizer? _twoFingerDoubleTapRecognizer;
   late final DoubleTapGestureRecognizer _doubleTapGestureRecognizer;
@@ -1390,7 +1388,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                 child: Obx(
                   () => AnimatedOpacity(
                     curve: Curves.easeInOut,
-                    opacity: plPlayerController.showPlaybackSpeedIndicator
+                    opacity: plPlayerController.longPressStatus.value
                         ? 1.0
                         : 0.0,
                     duration: const Duration(milliseconds: 150),
