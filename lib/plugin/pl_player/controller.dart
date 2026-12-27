@@ -115,7 +115,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   Object? _longPressSpeedOwner;
   static const _speedLockDistance = 80.0;
   final RxDouble _speedLockProgress = 0.0.obs;
+  final RxBool _speedLockIndicatorExpired = false.obs;
+  Timer? _speedLockIndicatorTimer;
+
   double get speedLockProgress => _speedLockProgress.value;
+  bool get showPlaybackSpeedIndicator =>
+      playbackSpeed != 1.0 && !_speedLockIndicatorExpired.value;
 
   final RxDouble volume = RxDouble(
     PlatformUtils.isDesktop ? Pref.desktopVolume : 1.0,
@@ -1205,10 +1210,17 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   /// 设置倍速
-  Future<void> setPlaybackSpeed(double speed) {
+  Future<void> setPlaybackSpeed(double speed) async {
+    _clearSpeedLock();
+    await _applyPlaybackSpeed(speed);
+    _speedLockIndicatorExpired.value = false;
+  }
+
+  void _clearSpeedLock() {
     _longPressSpeedOwner = null;
+    _speedLockIndicatorTimer?.cancel();
+    _speedLockIndicatorTimer = null;
     _speedLockProgress.value = 0.0;
-    return _applyPlaybackSpeed(speed);
   }
 
   Future<void> _applyPlaybackSpeed(double speed) {
@@ -1400,8 +1412,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       await _applyPlaybackSpeed(speed);
     } catch (_) {
       if (ownsLongPressSpeed(owner) || speedLockProgress == 1.0) {
-        _longPressSpeedOwner = null;
-        _speedLockProgress.value = 0.0;
+        _clearSpeedLock();
+        _speedLockIndicatorExpired.value = false;
       }
       rethrow;
     }
@@ -1414,6 +1426,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (progress == 1.0) {
       _longPressSpeedOwner = null;
       HapticFeedback.lightImpact();
+      _speedLockIndicatorTimer = Timer(const Duration(seconds: 1), () {
+        _speedLockIndicatorTimer = null;
+        _speedLockIndicatorExpired.value = true;
+      });
     }
     _speedLockProgress.value = progress;
   }
@@ -1709,6 +1725,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     _playerCount = 0;
+    _speedLockIndicatorTimer?.cancel();
     if (removeSafeArea) {
       showSystemBar();
     }
