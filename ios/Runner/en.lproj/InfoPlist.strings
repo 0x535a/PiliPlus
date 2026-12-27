@@ -1,0 +1,4 @@
+"NSAppleMusicUsageDescription" = "Allow PiliPlus to access your media library.";
+"NSPhotoLibraryUsageDescription" = "Allow PiliPlus to access your photo library.";
+"NSLocalNetworkUsageDescription" = "PiliPlus needs local network access to find and connect to DLNA casting devices.";
+"NSCameraUsageDescription" = "Allow PiliPlus to use your camera.";
