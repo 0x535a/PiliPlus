@@ -1340,6 +1340,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   Timer? longPressTimer;
+  final RxDouble speedLockProgress = 0.0.obs;
+  bool _speedLocked = false;
+  bool get showPlaybackSpeedIndicator => speedLockProgress.value > 0;
   void cancelLongPressTimer() {
     longPressTimer?.cancel();
     longPressTimer = null;
@@ -1369,6 +1372,31 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       longPressStatus.value = val;
       await setPlaybackSpeed(lastPlaybackSpeed);
     }
+  }
+
+  Future<void> handleSpeedLongPress() async {
+    if (_speedLocked) {
+      _speedLocked = false;
+      speedLockProgress.value = 0;
+      await setPlaybackSpeed(1.0);
+      return;
+    }
+    await setLongPressStatus(true);
+  }
+
+  void updateLongPressSpeedLock(double distance) {
+    if (!longPressStatus.value || _speedLocked || distance <= 0) return;
+    speedLockProgress.value = (distance / 80).clamp(0, 1);
+    if (speedLockProgress.value >= 1) {
+      _speedLocked = true;
+      HapticFeedback.mediumImpact();
+    }
+  }
+
+  Future<void> endLongPressSpeed() async {
+    if (_speedLocked) return;
+    speedLockProgress.value = 0;
+    await setLongPressStatus(false);
   }
 
   bool get isCompleted =>
