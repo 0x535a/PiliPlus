@@ -1175,17 +1175,32 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   }
 
   LongPressGestureRecognizer? _longPressRecognizer;
+  void _onSpeedLongPressStart(LongPressStartDetails _) {
+    unawaited(plPlayerController.handleSpeedLongPress());
+  }
+
+  void _onSpeedLongPressMove(LongPressMoveUpdateDetails details) {
+    plPlayerController.updateLongPressSpeedLock(details.offsetFromOrigin.dy);
+  }
+
+  void _onSpeedLongPressEnd(LongPressEndDetails _) {
+    unawaited(plPlayerController.endLongPressSpeed());
+  }
+
+  void _onSpeedLongPressCancel() {
+    unawaited(plPlayerController.endLongPressSpeed());
+  }
+
   LongPressGestureRecognizer get longPressRecognizer => _longPressRecognizer ??=
       LongPressGestureRecognizer(
           duration: plPlayerController.enableTapDm
               ? const Duration(milliseconds: 300)
               : null,
         )
-        ..onLongPressStart = ((_) =>
-            plPlayerController.setLongPressStatus(true))
-        ..onLongPressEnd = ((_) => plPlayerController.setLongPressStatus(false))
-        ..onLongPressCancel = (() =>
-            plPlayerController.setLongPressStatus(false));
+        ..onLongPressStart = _onSpeedLongPressStart
+        ..onLongPressMoveUpdate = _onSpeedLongPressMove
+        ..onLongPressEnd = _onSpeedLongPressEnd
+        ..onLongPressCancel = _onSpeedLongPressCancel;
   late final ImmediateTapGestureRecognizer _tapGestureRecognizer;
   TwoFingerDoubleTapGestureRecognizer? _twoFingerDoubleTapRecognizer;
   late final DoubleTapGestureRecognizer _doubleTapGestureRecognizer;
@@ -1388,7 +1403,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                 child: Obx(
                   () => AnimatedOpacity(
                     curve: Curves.easeInOut,
-                    opacity: plPlayerController.longPressStatus.value
+                    opacity: plPlayerController.showPlaybackSpeedIndicator ||
+                        plPlayerController.longPressStatus.value
                         ? 1.0
                         : 0.0,
                     duration: const Duration(milliseconds: 150),
