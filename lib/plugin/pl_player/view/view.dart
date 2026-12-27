@@ -1188,7 +1188,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               : null,
         )
         ..onLongPressStart = (_) {
-          unawaited(plPlayerController.handleSpeedLongPress(this));
+          unawaited(plPlayerController.startLongPressSpeed(this));
         }
         ..onLongPressMoveUpdate = (details) {
           plPlayerController.updateLongPressSpeedLock(
@@ -1237,7 +1237,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       if (controlsUnlock) {
         if (!plPlayerController.isLive) {
           _doubleTapGestureRecognizer.addPointer(event);
-          if (plPlayerController.canHandleSpeedLongPress) {
+          if (plPlayerController.canStartLongPressSpeed) {
             longPressRecognizer.addPointer(event);
           }
         }
@@ -1251,7 +1251,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       } else {
         _tapGestureRecognizer.addPointer(event);
         _doubleTapGestureRecognizer.addPointer(event);
-        if (plPlayerController.canHandleSpeedLongPress) {
+        if (plPlayerController.canStartLongPressSpeed) {
           longPressRecognizer.addPointer(event);
         }
       }
