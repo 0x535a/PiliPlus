@@ -1190,10 +1190,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         ..onLongPressStart = (_) {
           unawaited(plPlayerController.startLongPressSpeed(this));
         }
-        ..onLongPressEnd = (_) {
-          unawaited(plPlayerController.endLongPressSpeed(this));
+        ..onLongPressMoveUpdate = (details) {
+          plPlayerController.updateLongPressSpeedLock(
+            this,
+            details.offsetFromOrigin.dy,
+          );
         }
-        ..onLongPressCancel = () {
+        ..onLongPressEnd = (_) {
           unawaited(plPlayerController.endLongPressSpeed(this));
         };
   late final ImmediateTapGestureRecognizer _tapGestureRecognizer;
@@ -1275,6 +1278,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
   void _onPointerCancel(PointerCancelEvent event) {
     _pendingFullScreenToggle = null;
+    if (event.pointer == _longPressRecognizer?.primaryPointer) {
+      unawaited(plPlayerController.endLongPressSpeed(this));
+    }
   }
 
   void _onPointerPanZoomUpdate(PointerPanZoomUpdateEvent event) {
@@ -1404,7 +1410,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   () => Transform.translate(
                     offset: Offset(
                       0,
-                      plPlayerController.playbackSpeed == 1.0 ? 0 : 44,
+                      plPlayerController.playbackSpeed == 1.0
+                          ? 0
+                          : PlaybackSpeedIndicator.diameter,
                     ),
                     child: AnimatedOpacity(
                       curve: Curves.easeInOut,
@@ -1967,6 +1975,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               child: Obx(
                 () => PlaybackSpeedIndicator(
                   speed: plPlayerController.playbackSpeed,
+                  lockProgress: plPlayerController.speedLockProgress,
                   onReset: () => plPlayerController.setPlaybackSpeed(1.0),
                 ),
               ),
