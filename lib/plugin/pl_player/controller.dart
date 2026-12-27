@@ -1363,17 +1363,30 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   bool get isLongPressSpeedActive => _longPressSpeedOwner != null;
 
-  bool get canStartLongPressSpeed =>
+  bool get canHandleSpeedLongPress =>
       !isLive &&
       !_processing &&
       !controlsLock.value &&
       playerStatus.isPlaying &&
-      playbackSpeed == 1.0 &&
       !isLongPressSpeedActive &&
       !_playbackSpeedLock.locked;
 
+  bool get canStartLongPressSpeed =>
+      playbackSpeed == 1.0 && canHandleSpeedLongPress;
+
   bool ownsLongPressSpeed(Object owner) =>
       identical(_longPressSpeedOwner, owner);
+
+  Future<void> handleSpeedLongPress(Object owner) async {
+    if (!canHandleSpeedLongPress) return;
+
+    if (playbackSpeed == 1.0) {
+      await startLongPressSpeed(owner);
+    } else {
+      HapticFeedback.lightImpact();
+      await setPlaybackSpeed(1.0);
+    }
+  }
 
   Future<void> startLongPressSpeed(Object owner) async {
     if (!canStartLongPressSpeed) return;
@@ -1400,6 +1413,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     final progress = (downwardDistance / _speedLockDistance).clamp(0.0, 1.0);
     if (progress == 1.0) {
       _longPressSpeedOwner = null;
+      HapticFeedback.lightImpact();
     }
     _speedLockProgress.value = progress;
   }
