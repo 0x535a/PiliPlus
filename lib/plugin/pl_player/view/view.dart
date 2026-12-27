@@ -1186,8 +1186,12 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             plPlayerController.updateLongPressSpeedLock(
               details.offsetFromOrigin.dy,
             )
-        ..onLongPressEnd = ((_) => plPlayerController.endLongPressSpeed())
-        ..onLongPressCancel = (() => plPlayerController.endLongPressSpeed());
+        ..onLongPressEnd = (_) {
+          plPlayerController.endLongPressSpeed();
+        }
+        ..onLongPressCancel = () {
+          plPlayerController.endLongPressSpeed();
+        };
   late final ImmediateTapGestureRecognizer _tapGestureRecognizer;
   TwoFingerDoubleTapGestureRecognizer? _twoFingerDoubleTapRecognizer;
   late final DoubleTapGestureRecognizer _doubleTapGestureRecognizer;
