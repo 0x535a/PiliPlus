@@ -31,7 +31,9 @@ abstract final class SettingBoxKey {
       audioPlayMode = 'audioPlayMode',
       showBatteryLevel = 'showBatteryLevel',
       playerVolume = 'playerVolume',
-      maxVolume = 'maxVolume';
+      maxVolume = 'maxVolume',
+      enableVideoCoverPreview = 'enableVideoCoverPreview',
+      videoCoverPreviewDelay = 'videoCoverPreviewDelay';
 
   static const String enableVerticalExpand = 'enableVerticalExpand',
       feedBackEnable = 'feedBackEnable',
@@ -259,6 +261,7 @@ abstract final class SettingBoxKey {
       liveCdnUrl = 'liveCdnUrl',
       saveReply = 'saveReply',
       appFont = 'appFont',
+      language = 'language',
       foldDepth = 'foldDepth';
 }
 
