@@ -196,9 +196,7 @@ private final class NativeNavigationController: UITabBarController,
         installTabs(nextItems)
       }
       items = nextItems
-      for (tab, item) in zip(tabs, items) {
-        if tab.badgeValue != item.badge { tab.badgeValue = item.badge }
-      }
+      updateTabBadges(visibleIdentifiers: compactTabIdentifiers)
     }
 
     if let id = state["selected"] as? String {
@@ -297,8 +295,16 @@ private final class NativeNavigationController: UITabBarController,
     } else {
       identifiers = nil
     }
+    if compact {
+      // Clear badges before UIKit animates their tabs out of the bar.
+      UIView.performWithoutAnimation {
+        updateTabBadges(visibleIdentifiers: identifiers)
+        view.layoutIfNeeded()
+      }
+    }
     let update = {
       self.compactTabIdentifiers = identifiers
+      if !compact { self.updateTabBadges(visibleIdentifiers: nil) }
       self.view.layoutIfNeeded()
     }
     if animated && !UIAccessibility.isReduceMotionEnabled {
@@ -310,6 +316,13 @@ private final class NativeNavigationController: UITabBarController,
       )
     } else {
       update()
+    }
+  }
+
+  private func updateTabBadges(visibleIdentifiers: [String]?) {
+    for (tab, item) in zip(tabs, items) {
+      let badge = visibleIdentifiers?.contains(tab.identifier) == false ? nil : item.badge
+      if tab.badgeValue != badge { tab.badgeValue = badge }
     }
   }
 
