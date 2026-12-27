@@ -52,12 +52,16 @@ class VideoCardVMemberHome extends StatelessWidget {
           }
         }
         if (cid != null) {
+          final isVertical =
+              dimension?.isVertical ??
+              videoItem.uri?.isVerticalFromUri ??
+              false;
           PageUtils.toVideoPage(
             bvid: bvid,
             cid: cid,
             cover: videoItem.cover,
             title: videoItem.title,
-            dimension: dimension ?? videoItem.uri?.dimension,
+            isVertical: isVertical,
           );
         }
         break;

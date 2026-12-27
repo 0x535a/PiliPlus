@@ -30,7 +30,6 @@ import 'package:PiliPlus/models_new/download/bili_download_entry_info.dart';
 import 'package:PiliPlus/models_new/media_list/media_list.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/result.dart';
 import 'package:PiliPlus/models_new/video/video_detail/data.dart';
-import 'package:PiliPlus/models_new/video/video_detail/dimension.dart';
 import 'package:PiliPlus/models_new/video/video_detail/episode.dart' as ugc;
 import 'package:PiliPlus/models_new/video/video_pbp/data.dart';
 import 'package:PiliPlus/models_new/video/video_play_info/subtitle.dart';
@@ -55,6 +54,7 @@ import 'package:PiliPlus/services/download/download_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/connectivity_utils.dart';
 import 'package:PiliPlus/utils/extension/nested_scroll_ext.dart';
+import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -68,7 +68,7 @@ import 'package:PiliPlus/utils/video_utils.dart';
 import 'package:collection/collection.dart';
 import 'package:dio/dio.dart' show Options;
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart'
-    show ExtendedNestedScrollViewState, NestedScrollPosition;
+    show ExtendedNestedScrollViewState;
 import 'package:flutter/foundation.dart' show kDebugMode, compute;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_volume_controller/flutter_volume_controller.dart';
@@ -189,19 +189,17 @@ class VideoDetailController extends GetxController
 
   PlayerStatus? playerStatus;
 
-  late final nestedKey = GlobalKey<ExtendedNestedScrollViewState>();
-  ScrollController? _nestedScrollController;
-  ScrollController get nestedScrollController =>
-      _nestedScrollController ??= ScrollController();
-
-  late double ratio;
-  late bool verticalLayout;
+  late final scrollKey = GlobalKey<ExtendedNestedScrollViewState>();
   late final RxBool isVertical;
   late final RxDouble scrollRatio = 0.0.obs;
 
-  late double videoHeight;
+  ScrollController? _scrollCtr;
+  ScrollController get scrollCtr => _scrollCtr ??= ScrollController();
+
   late double minVideoHeight;
   late double maxVideoHeight;
+  late double videoHeight;
+  double? tmpVideoHeight;
   late double lastPinnedHeight = maxVideoHeight;
 
   void onSetVideoConstraints(
@@ -214,15 +212,12 @@ class VideoDetailController extends GetxController
     this.maxVideoHeight = maxVideoHeight;
   }
 
-  void _refreshPage() {
-    final positions = _nestedScrollController?.positions;
-    if (positions == null || positions.isEmpty) return;
-    (positions.single as NestedScrollPosition).localJumpTo(0);
-    nestedKey.currentState?.refresh();
+  void refreshPage() {
+    scrollKey.currentState?.refresh();
   }
 
   void animToTop([_]) {
-    nestedKey.currentState?.animToTop();
+    scrollKey.currentState?.animToTop();
   }
 
   bool _needRefreshOnDimensionChanged(bool isVertical) {
@@ -246,10 +241,10 @@ class VideoDetailController extends GetxController
           final part = ugcIntroCtr.videoDetail.value.pages?.firstWhereOrNull(
             (e) => e.cid == cid,
           );
-          if (part != null && part.dimension != null) {
+          if (part != null) {
             final dimension = part.dimension!;
-            width = dimension.width;
-            height = dimension.height;
+            width = dimension.width!;
+            height = dimension.height!;
           } else {
             return;
           }
@@ -257,15 +252,9 @@ class VideoDetailController extends GetxController
           return;
         }
       }
-
-      final layoutInfo = Dimension.calcLayoutInfo(width, height);
-      final newRatio = layoutInfo.ratio;
-      final newIsVertical = layoutInfo.isVertical;
-      verticalLayout = layoutInfo.verticalLayout;
-      final needsRefresh = ratio != newRatio;
-      ratio = newRatio;
-
-      if (_nestedScrollController?.hasClients != true) {
+      final newIsVertical = height > width;
+      if (_scrollCtr?.hasClients != true) {
+        videoHeight = newIsVertical ? maxVideoHeight : minVideoHeight;
         if (isVertical.rawValue != newIsVertical) {
           isVertical.value = newIsVertical;
           _needRefreshOnDimensionChanged(newIsVertical);
@@ -274,11 +263,48 @@ class VideoDetailController extends GetxController
       }
       if (isVertical.rawValue != newIsVertical) {
         isVertical.value = newIsVertical;
-        if (_needRefreshOnDimensionChanged(newIsVertical) || needsRefresh) {
-          _refreshPage();
+        final newVideoHeight = newIsVertical ? maxVideoHeight : minVideoHeight;
+        if (videoHeight != newVideoHeight) {
+          if (newVideoHeight > videoHeight) {
+            // current minVideoHeight
+            videoHeight = maxVideoHeight;
+            if (_needRefreshOnDimensionChanged(newIsVertical)) {
+              tmpVideoHeight = maxVideoHeight;
+              refreshPage();
+            }
+          } else {
+            // current maxVideoHeight
+            final currentHeight = (maxVideoHeight - scrollCtr.offset)
+                .toPrecision(2);
+            double minVideoHeightPrecise = minVideoHeight.toPrecision(2);
+            if (currentHeight == minVideoHeightPrecise) {
+              videoHeight = minVideoHeight;
+              if (_needRefreshOnDimensionChanged(newIsVertical)) {
+                tmpVideoHeight = minVideoHeight;
+                refreshPage();
+              }
+            } else if (currentHeight < minVideoHeightPrecise) {
+              // expand
+              videoHeight = minVideoHeight;
+              if (_needRefreshOnDimensionChanged(newIsVertical)) {
+                tmpVideoHeight = minVideoHeight;
+                refreshPage();
+              }
+            } else {
+              // collapse
+              videoHeight = minVideoHeight;
+              if (_needRefreshOnDimensionChanged(newIsVertical)) {
+                tmpVideoHeight = minVideoHeight;
+                refreshPage();
+              }
+            }
+          }
         }
-      } else if (needsRefresh) {
-        _refreshPage();
+      } else {
+        if (scrollCtr.offset != 0 && autoPlay) {
+          tmpVideoHeight = maxVideoHeight;
+          refreshPage();
+        }
       }
     } catch (_) {}
   }
@@ -367,12 +393,7 @@ class VideoDetailController extends GetxController
     pgcType = args['pgcType'];
     heroTag = args['heroTag'];
     cover = RxString(args['cover'] ?? '');
-
-    final Dimension? dimension = args['dimension'];
-    final layoutInfo = dimension?.layoutInfo ?? Dimension.kVideoLayoutInfo;
-    ratio = layoutInfo.ratio;
-    isVertical = RxBool(layoutInfo.isVertical);
-    verticalLayout = layoutInfo.verticalLayout;
+    isVertical = RxBool(args['isVertical'] ?? false);
 
     sourceType = args['sourceType'] ?? SourceType.normal;
     isFileSource = sourceType == SourceType.file;
@@ -489,7 +510,7 @@ class VideoDetailController extends GetxController
                   );
                   if (res.isSuccess) {
                     mediaList.removeAt(index);
-                    SmartDialog.showToast('dyn.cancel_fav'.tr);
+                    SmartDialog.showToast('取消收藏');
                   } else {
                     res.toast();
                   }
@@ -571,23 +592,17 @@ class VideoDetailController extends GetxController
               padding: const .symmetric(horizontal: 8, vertical: 4),
               fontSize: 14,
               text: item is SegmentModel
-                  ? 'video.skip'.trParams({
-                      'var0': (item.segmentType.shortTitle).toString(),
-                    })
-                  : 'video.last_watched_click_to_jump'.trParams({
-                      'var0': ((item as int) + 1).toString(),
-                    }),
+                  ? '跳过: ${item.segmentType.shortTitle}'
+                  : '上次看到第${(item as int) + 1}P，点击跳转',
               onTap: (_) {
                 if (item is int) {
                   try {
                     final part = ugcIntroCtr.videoDetail.value.pages![item];
                     ugcIntroCtr.onChangeEpisode(part);
-                    SmartDialog.showToast(
-                      'video.jumped_to_part'.trParams({'part': '${item + 1}P'}),
-                    );
+                    SmartDialog.showToast('已跳至第${item + 1}P');
                   } catch (e) {
                     if (kDebugMode) debugPrint('$e');
-                    SmartDialog.showToast('video.jump_failed'.tr);
+                    SmartDialog.showToast('跳转失败');
                   }
                   onRemoveItem(listData.indexOf(item), item);
                 } else if (item is SegmentModel) {
@@ -608,7 +623,7 @@ class VideoDetailController extends GetxController
   /// 发送弹幕
   Future<void> showShootDanmakuSheet() async {
     if (plPlayerController.dmState.contains(cid.value)) {
-      SmartDialog.showToast('video.up_has_disabled_danmaku'.tr);
+      SmartDialog.showToast('UP主已关闭弹幕');
       return;
     }
     final isPlaying =
@@ -725,8 +740,16 @@ class VideoDetailController extends GetxController
     seek ??= getFirstSegment();
     await plPlayerController.setDataSource(
       isFileSource
-          ? FileSource.fromEntry(entry)
-          : NetworkSource(videoSource: videoUrl!, audioSource: audioUrl),
+          ? FileSource(
+              dir: entry.entryDirPath,
+              typeTag: entry.typeTag!,
+              isMp4: entry.mediaType == 1,
+              hasDashAudio: entry.hasDashAudio,
+            )
+          : NetworkSource(
+              videoSource: videoUrl!,
+              audioSource: audioUrl,
+            ),
       seekTo: seek,
       duration: data.timeLength == null
           ? null
@@ -777,7 +800,7 @@ class VideoDetailController extends GetxController
   void setLanguage(String language) {
     if (currLang.value == language) return;
     if (!isLoginVideo) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
     currLang.value = language;
@@ -875,9 +898,9 @@ class VideoDetailController extends GetxController
         }
       }
 
-      if (data.acceptDesc?.contains('video.try_it_out'.tr) == true) {
+      if (data.acceptDesc?.contains('试看') == true) {
         SmartDialog.showToast(
-          'video.exclusive_preview'.tr,
+          '该视频为专属视频，仅提供试看',
           displayTime: const Duration(seconds: 3),
         );
       }
@@ -916,7 +939,7 @@ class VideoDetailController extends GetxController
           await initPlayerIfNeeded(autoFullScreenFlag);
           return;
         } else {
-          SmartDialog.showToast('video.resource_not_found'.tr);
+          SmartDialog.showToast('视频资源不存在');
           _autoPlay.value = false;
           videoState.value = false;
           if (plPlayerController.isFullScreen.value) {
@@ -1252,7 +1275,7 @@ class VideoDetailController extends GetxController
     introScrollCtr?.dispose();
     introScrollCtr = null;
     tabCtr.dispose();
-    _nestedScrollController?.dispose();
+    _scrollCtr?.dispose();
     subtitles.clear();
     vttSubtitles.clear();
     _toolbarAnimCtr?.dispose();
@@ -1540,19 +1563,19 @@ class VideoDetailController extends GetxController
       context: Get.context!,
       builder: (context) => AlertDialog(
         constraints: Style.dialogFixedConstraints,
-        title: Text('video.play_url'.tr),
+        title: const Text('播放地址'),
         content: Column(
           spacing: 20,
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             textField(
-              label: 'video.video_url'.tr,
+              label: 'Video Url',
               initialValue: videoUrl,
               onChanged: (value) => videoUrl = value,
             ),
             textField(
-              label: 'video.audio_url'.tr,
+              label: 'Audio Url',
               initialValue: audioUrl,
               onChanged: (value) => audioUrl = value,
             ),
@@ -1566,7 +1589,7 @@ class VideoDetailController extends GetxController
               this.audioUrl = audioUrl;
               playerInit();
             },
-            child: Text('common.confirm'.tr),
+            child: const Text('确定'),
           ),
         ],
       ),
@@ -1586,7 +1609,7 @@ class VideoDetailController extends GetxController
     if (res case Success(:final response)) {
       final first = response.durl?.firstOrNull;
       if (first == null || first.playUrls.isEmpty) {
-        SmartDialog.showToast('video.screen_casting_not_supported'.tr);
+        SmartDialog.showToast('不支持投屏');
         return;
       }
       final url = VideoUtils.getCdnUrl(first.playUrls);

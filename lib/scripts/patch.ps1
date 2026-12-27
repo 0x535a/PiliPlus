@@ -90,10 +90,6 @@ $MediaQueryPatch = "lib/scripts/media_query.patch"
 
 $HeroPatch = "lib/scripts/hero.patch"
 
-$SliverListPatch = "lib/scripts/sliver_list.patch"
-
-$SliverPersistentHeaderPatch = "lib/scripts/sliver_persistent_header.patch"
-
 # TODO: remove
 # https://github.com/flutter/flutter/issues/124078
 # https://github.com/flutter/flutter/pull/183261
@@ -137,7 +133,7 @@ $patches = @($ModalBarrierPatch, $TextSelectionPatch, $MouseCursorPatch,
             $ScrollPositionPatch, $ScrollablePatch, $ScrollableGesturePatch,
             $DraggableScrollableSheetPatch, $ScaffoldPatch, $TextPatch,
             $TextPainterPatch, $SliverPatch,$DoubleTapGesturePatch,
-            $MediaQueryPatch, $HeroPatch, $SliverListPatch, $SliverPersistentHeaderPatch)
+            $MediaQueryPatch, $HeroPatch)
 
 switch ($platform.ToLower()) {
     "android" {
@@ -217,13 +213,9 @@ $TabsPatchMaterial = "lib/scripts/material/tabs.patch"
 
 $HeroControllerPatchMaterial = "lib/scripts/material/hero_controller.patch"
 
-$AppBarPatchMaterial = "lib/scripts/material/app_bar.patch"
-
-$FlexibleSpaceBarPatchMaterial = "lib/scripts/material/flexible_space_bar.patch"
-
 $patches_material = @($ModalBarrierPatchMaterial, $NavigationDrawerPatchMaterial, $PopupMenuPatchMaterial,
                     $FABPatchMaterial, $TextFieldPatchMaterial, $ScaffoldPatchMaterial, $TabsPatchMaterial,
-                    $HeroControllerPatchMaterial, $AppBarPatchMaterial, $FlexibleSpaceBarPatchMaterial)
+                    $HeroControllerPatchMaterial)
 
 $PubCacheDir = "~/.pub-cache"
 
@@ -251,14 +243,6 @@ try {
 
     if ($MaterialUiDir) {
         Remove-Item -Path $MaterialUiDir.FullName -Recurse -Force
-    }
-
-    $CupertinoUiDir = Get-ChildItem "$PubCacheDir/hosted/pub.dev" -Directory |
-        Where-Object { $_.Name -like "cupertino_ui-*" } |
-        Select-Object -Last 1
-
-    if ($CupertinoUiDir) {
-        Remove-Item -Path $CupertinoUiDir.FullName -Recurse -Force
     }
 } catch {
 }
@@ -293,9 +277,7 @@ foreach ($patch in $patches_material) {
 
 $BottomSheetIOSFlutterPatchCupertino = "lib/scripts/cupertino/bottom_sheet_ios_flutter.patch"
 
-$NavBarPatchCupertino = "lib/scripts/cupertino/nav_bar.patch"
-
-$patches_cupertino = @($NavBarPatchCupertino)
+$patches_cupertino = @()
 
 switch ($platform.ToLower()) {
     "android" {

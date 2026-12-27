@@ -403,10 +403,6 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
   }
 
   Widget _buildBottom() {
-    if (!controller.showDynActionBar) {
-      return fabButton;
-    }
-
     late final primary = colorScheme.primary;
     late final outline = colorScheme.outline;
     late final btnStyle = ButtonStyle(

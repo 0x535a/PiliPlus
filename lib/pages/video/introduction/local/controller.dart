@@ -130,6 +130,7 @@ class LocalIntroController extends CommonIntroController {
       itemCount: list.length,
     );
     try {
+      final state = videoDetailCtr.scrollKey.currentState;
       final introScrollCtr = videoDetailCtr.introScrollCtr;
       if (introScrollCtr != null && introScrollCtr.hasClients) {
         final position = introScrollCtr.positions.last;
@@ -139,20 +140,17 @@ class LocalIntroController extends CommonIntroController {
           viewportDimension: position.viewportDimension,
         );
         position.jumpTo(adjustOffset);
-      } else {
-        final state = videoDetailCtr.nestedKey.currentState;
-        if (state != null && state.mounted) {
-          final position =
-              (state.innerController as ExtendedNestedScrollController)
-                  .nestedPositions
-                  .first;
-          final adjustOffset = adjustScrollOffset(
-            offset: offset,
-            remain: remain,
-            viewportDimension: position.viewportDimension,
-          );
-          position.localJumpTo(adjustOffset);
-        }
+      } else if (state != null && state.mounted) {
+        final position =
+            (state.innerController as ExtendedNestedScrollController)
+                .nestedPositions
+                .first;
+        final adjustOffset = adjustScrollOffset(
+          offset: offset,
+          remain: remain,
+          viewportDimension: position.viewportDimension,
+        );
+        position.localJumpTo(adjustOffset);
       }
     } catch (_) {
       if (kDebugMode) rethrow;

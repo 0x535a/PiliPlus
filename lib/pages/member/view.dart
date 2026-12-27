@@ -95,18 +95,15 @@ class _MemberPageState extends State<MemberPage> {
     super.dispose();
   }
 
-  double? _appBarHeight;
-  void _layoutCallback(double height, double topPadding) {
-    _appBarHeight = height;
-  }
-
-  List<Widget> _headerSliverBuilder(SpaceData? response) {
+  List<Widget> _headerSliverBuilder(
+    BuildContext context,
+    bool innerBoxIsScrolled,
+    SpaceData? response,
+  ) {
     if (response != null) {
       return [
         DynamicSliverAppBar.medium(
           actions: _actions(),
-          maxExtent: _appBarHeight,
-          layoutCallback: _layoutCallback,
           title: Text(_userController.username ?? ''),
           flexibleSpace: Obx(
             () => UserInfoCard(
@@ -155,11 +152,11 @@ class _MemberPageState extends State<MemberPage> {
           Loading() => m3eLoading,
           Success(:final response) => ExtendedNestedScrollView(
             onlyOneScrollInBody: true,
-            key: _userController.nestedKey,
-            controller: _userController.scrollController,
+            key: _userController.scrollKey,
             scrollBehavior: const NoOverscrollIndicator(),
             pinnedHeaderSliverHeightBuilder: _pinnedHeaderSliverHeightBuilder,
-            headerSliverBuilder: (_, _) => _headerSliverBuilder(response),
+            headerSliverBuilder: (context, innerBoxIsScrolled) =>
+                _headerSliverBuilder(context, innerBoxIsScrolled, response),
             body: _userController.tab2?.isNotEmpty == true
                 ? ViewSafeArea.horizontal(
                     child: Column(
