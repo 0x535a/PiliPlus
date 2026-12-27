@@ -29,7 +29,6 @@ import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
 import 'package:PiliPlus/plugin/pl_player/models/video_fit_type.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/danmaku_options.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
-import 'package:PiliPlus/plugin/pl_player/widgets/screenshot_layout.dart';
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/android/android_helper.dart';
@@ -42,7 +41,6 @@ import 'package:PiliPlus/utils/extension/box_ext.dart';
 import 'package:PiliPlus/utils/extension/native_geometry_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
-import 'package:PiliPlus/utils/global_data.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/ios/pip_helper.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
@@ -115,14 +113,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   final _playbackSpeedLock = Lock();
   late final RxDouble _longPressSpeed = Pref.longPressSpeedDefault.obs;
   Object? _longPressSpeedOwner;
-  static const _speedLockDistance = 80.0;
-  final RxDouble _speedLockProgress = 0.0.obs;
-  final RxBool _speedLockIndicatorExpired = false.obs;
-  Timer? _speedLockIndicatorTimer;
-
-  double get speedLockProgress => _speedLockProgress.value;
-  bool get showPlaybackSpeedIndicator =>
-      playbackSpeed != 1.0 && !_speedLockIndicatorExpired.value;
 
   final RxDouble volume = RxDouble(
     PlatformUtils.isDesktop ? Pref.desktopVolume : 1.0,
@@ -287,7 +277,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (window == null) return;
 
     isDesktopPip = false;
-    isFullScreen.value = false;
     if (showWindowTitleBar) window.titleBarStyle = .normal;
     window
       ..minimumSize = DeviceUtils.desktopMinSize
@@ -303,7 +292,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (isFullScreen.value) return;
 
     isDesktopPip = true;
-    isFullScreen.value = true;
 
     _lastWindowBounds = window.bounds;
 
@@ -421,8 +409,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   // 弹幕相关配置
   late final enableTapDm = PlatformUtils.isMobile && Pref.enableTapDm;
-  late final enableTwoFingerDoubleTapDm =
-      PlatformUtils.isMobile && Pref.enableTwoFingerDoubleTapDm;
   late RuleFilter filters = Pref.danmakuFilterRule;
   // 关联弹幕控制器
   DanmakuController<DanmakuExtra>? danmakuController;
@@ -993,7 +979,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (_videoPlayerController != null) {
       final speed = isLive ? 1.0 : playbackSpeed;
       if (_videoPlayerController!.state.rate != speed) {
-        await _applyPlaybackSpeed(speed);
+        await setPlaybackSpeed(speed);
       }
     }
     _initVideoFit();
@@ -1216,17 +1202,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   /// 设置倍速
-  Future<void> setPlaybackSpeed(double speed) async {
-    _clearSpeedLock();
-    await _applyPlaybackSpeed(speed);
-    _speedLockIndicatorExpired.value = false;
-  }
-
-  void _clearSpeedLock() {
+  Future<void> setPlaybackSpeed(double speed) {
     _longPressSpeedOwner = null;
-    _speedLockIndicatorTimer?.cancel();
-    _speedLockIndicatorTimer = null;
-    _speedLockProgress.value = 0.0;
+    return _applyPlaybackSpeed(speed);
   }
 
   Future<void> _applyPlaybackSpeed(double speed) {
@@ -1381,30 +1359,17 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   bool get isLongPressSpeedActive => _longPressSpeedOwner != null;
 
-  bool get canHandleSpeedLongPress =>
+  bool get canStartLongPressSpeed =>
       !isLive &&
       !_processing &&
       !controlsLock.value &&
       playerStatus.isPlaying &&
+      playbackSpeed == 1.0 &&
       !isLongPressSpeedActive &&
       !_playbackSpeedLock.locked;
 
-  bool get canStartLongPressSpeed =>
-      playbackSpeed == 1.0 && canHandleSpeedLongPress;
-
   bool ownsLongPressSpeed(Object owner) =>
       identical(_longPressSpeedOwner, owner);
-
-  Future<void> handleSpeedLongPress(Object owner) async {
-    if (!canHandleSpeedLongPress) return;
-
-    if (playbackSpeed == 1.0) {
-      await startLongPressSpeed(owner);
-    } else {
-      HapticFeedback.lightImpact();
-      await setPlaybackSpeed(1.0);
-    }
-  }
 
   Future<void> startLongPressSpeed(Object owner) async {
     if (!canStartLongPressSpeed) return;
@@ -1417,27 +1382,11 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     try {
       await _applyPlaybackSpeed(speed);
     } catch (_) {
-      if (ownsLongPressSpeed(owner) || speedLockProgress == 1.0) {
-        _clearSpeedLock();
-        _speedLockIndicatorExpired.value = false;
+      if (ownsLongPressSpeed(owner)) {
+        _longPressSpeedOwner = null;
       }
       rethrow;
     }
-  }
-
-  void updateLongPressSpeedLock(Object owner, double downwardDistance) {
-    if (!ownsLongPressSpeed(owner) || controlsLock.value) return;
-
-    final progress = (downwardDistance / _speedLockDistance).clamp(0.0, 1.0);
-    if (progress == 1.0) {
-      _longPressSpeedOwner = null;
-      HapticFeedback.lightImpact();
-      _speedLockIndicatorTimer = Timer(const Duration(seconds: 1), () {
-        _speedLockIndicatorTimer = null;
-        _speedLockIndicatorExpired.value = true;
-      });
-    }
-    _speedLockProgress.value = progress;
   }
 
   Future<void> endLongPressSpeed(Object owner) async {
@@ -1447,19 +1396,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   bool get isCompleted =>
       videoPlayerController!.state.completed ||
       durationInMilliseconds - positionInMilliseconds <= 50;
-
-  void toggleDanmaku() {
-    final newVal = !enableShowDanmakuAdaptive.value;
-    enableShowDanmakuAdaptive.value = newVal;
-    if (!tempPlayerConf) {
-      setting.put(
-        isLive
-            ? SettingBoxKey.enableShowLiveDanmaku
-            : SettingBoxKey.enableShowDanmaku,
-        newVal,
-      );
-    }
-  }
 
   // 双击播放、暂停
   Future<void> onDoubleTapCenter() async {
@@ -1550,7 +1486,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   double screenRatio = 0.0;
   bool isManualFS = true;
   late final FullScreenMode mode = Pref.fullScreenMode;
-  late final horizontalScreen = GlobalData().horizontalScreen;
+  late final horizontalScreen = Pref.horizontalScreen;
   late final removeSafeArea = Pref.removeSafeArea;
 
   Future<void>? changeOrientation({
@@ -1744,7 +1680,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     _playerCount = 0;
-    _speedLockIndicatorTimer?.cancel();
     if (removeSafeArea) {
       showSystemBar();
     }
@@ -1908,9 +1843,28 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
             },
             child: GestureDetector(
               onTap: save,
-              child: ScreenshotLayout(
-                color: ColorScheme.of(context).onInverseSurface,
-                child: RawImage(image: image),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: min(MediaQuery.widthOf(context) / 3, 350),
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          width: 5,
+                          color: ColorScheme.of(context).surface,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: RawImage(image: image),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           );

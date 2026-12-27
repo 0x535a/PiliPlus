@@ -4,16 +4,10 @@ class PlaybackSpeedIndicator extends StatelessWidget {
   const PlaybackSpeedIndicator({
     super.key,
     required this.speed,
-    required this.lockProgress,
-    this.visible = true,
     required this.onReset,
   });
 
-  static const diameter = 44.0;
-
   final double speed;
-  final double lockProgress;
-  final bool visible;
   final VoidCallback onReset;
 
   @override
@@ -33,52 +27,31 @@ class PlaybackSpeedIndicator extends StatelessWidget {
           ?child,
         ],
       ),
-      child: !visible || speed == 1.0
-          ? const SizedBox.shrink(key: ValueKey(false))
-          : SizedBox.square(
-              dimension: diameter,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Material(
-                    color: const Color(0x88000000),
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: onReset,
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '${label}x',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+      child: speed == 1.0
+          ? const SizedBox.shrink()
+          : Material(
+              color: const Color(0x88000000),
+              shape: const StadiumBorder(),
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: onReset,
+                child: SizedBox.square(
+                  dimension: 44,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${label}x',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ),
-                  if (lockProgress > 0)
-                    IgnorePointer(
-                      child: ExcludeSemantics(
-                        child: CircularProgressIndicator(
-                          value: lockProgress,
-                          color: Colors.white,
-                          backgroundColor: Colors.transparent,
-                          strokeWidth: 2,
-                          strokeAlign:
-                              CircularProgressIndicator.strokeAlignInside,
-                          strokeCap: StrokeCap.butt,
-                          trackGap: 0,
-                          padding: EdgeInsets.zero,
-                        ),
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
     );
