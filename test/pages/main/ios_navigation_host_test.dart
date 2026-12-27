@@ -163,6 +163,99 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('only iPad top bar and sidebar switches animate the feed', (
+    tester,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await mount(
+      tester,
+      child: ListView.builder(
+        controller: scroll,
+        itemCount: 80,
+        itemExtent: 48,
+        itemBuilder: (_, index) => Text('video $index'),
+      ),
+    );
+    final feed = find.byType(ListView);
+    final originalList = tester.element(feed);
+    const topBar = {'top': 72, 'left': 0, 'right': 0, 'bottom': 20};
+    const sidebar = {'top': 24, 'left': 240, 'right': 0, 'bottom': 20};
+
+    await sendNativeEvent('insets', {...topBar, 'ipadSidebarVisible': false});
+    await tester.pump();
+    expect(tester.getTopLeft(feed), const Offset(0, 72));
+    scroll.jumpTo(240);
+    await tester.pumpAndSettle();
+
+    await sendNativeEvent('insets', {...sidebar, 'ipadSidebarVisible': true});
+    await tester.pump();
+    expect(tester.getTopLeft(feed), const Offset(0, 72));
+    await tester.pump(const Duration(milliseconds: 125));
+    expect(tester.getTopLeft(feed).dx, inExclusiveRange(0, 240));
+    expect(tester.getTopLeft(feed).dy, inExclusiveRange(24, 72));
+    expect(tester.getSize(feed).width, inExclusiveRange(560, 800));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(feed), const Offset(240, 24));
+    expect(tester.getSize(feed).width, 560);
+
+    await sendNativeEvent('insets', {...topBar, 'ipadSidebarVisible': false});
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 125));
+    final contentDuringCollapse = tester.getTopLeft(feed);
+    expect(contentDuringCollapse.dx, inExclusiveRange(0, 240));
+    await sendNativeEvent('insets', {...sidebar, 'ipadSidebarVisible': true});
+    await tester.pump();
+    expect(tester.getTopLeft(feed), contentDuringCollapse);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(feed), const Offset(240, 24));
+
+    await sendNativeEvent('insets', {...topBar, 'ipadSidebarVisible': false});
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(feed), const Offset(0, 72));
+
+    await sendNativeEvent('insets', {
+      'top': 24,
+      'left': 0,
+      'right': 0,
+      'bottom': 80,
+    });
+    await tester.pump();
+    expect(tester.getTopLeft(feed), const Offset(0, 24));
+    expect(tester.element(feed), same(originalList));
+    expect(scroll.offset, 240);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('iPad sidebar changes honor reduced motion', (tester) async {
+    final dispatcher = tester.binding.platformDispatcher
+      ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+    addTearDown(dispatcher.clearAccessibilityFeaturesTestValue);
+    const content = ValueKey('feed');
+    await mount(tester, child: const SizedBox(key: content));
+
+    await sendNativeEvent('insets', {
+      'top': 72,
+      'left': 0,
+      'right': 0,
+      'bottom': 20,
+      'ipadSidebarVisible': false,
+    });
+    await tester.pump();
+    await sendNativeEvent('insets', {
+      'top': 24,
+      'left': 240,
+      'right': 0,
+      'bottom': 20,
+      'ipadSidebarVisible': true,
+    });
+    await tester.pump();
+    expect(tester.getTopLeft(find.byKey(content)), const Offset(240, 24));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('a Flutter modal temporarily hides the native overlay', (
     tester,
   ) async {

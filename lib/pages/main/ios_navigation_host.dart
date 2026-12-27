@@ -38,9 +38,15 @@ class IosNavigationHost extends StatefulWidget {
 }
 
 class _IosNavigationHostState extends State<IosNavigationHost>
-    with RouteAware, WidgetsBindingObserver {
+    with RouteAware, WidgetsBindingObserver, SingleTickerProviderStateMixin {
+  late final _feedInsetsAnimation = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 250),
+  );
   ModalRoute<dynamic>? _route;
   EdgeInsets _nativeInsets = EdgeInsets.zero;
+  EdgeInsets? _feedInsetsStart;
+  bool? _ipadSidebarVisible;
   EdgeInsets _searchInsets = EdgeInsets.zero;
   double _windowControlsLeft = 0;
   IosSearchSession? _search;
@@ -53,6 +59,16 @@ class _IosNavigationHostState extends State<IosNavigationHost>
   bool _scrollScheduled = false;
 
   bool get _visible => !_covered && !widget.drawerOpen.value;
+
+  EdgeInsets get _animatedFeedInsets {
+    final start = _feedInsetsStart;
+    if (start == null || _feedInsetsAnimation.isCompleted) return _nativeInsets;
+    return EdgeInsets.lerp(
+      start,
+      _nativeInsets,
+      Curves.easeInOutCubic.transform(_feedInsetsAnimation.value),
+    )!;
+  }
 
   @override
   void initState() {
@@ -95,6 +111,7 @@ class _IosNavigationHostState extends State<IosNavigationHost>
   @override
   void dispose() {
     _installRetry?.cancel();
+    _feedInsetsAnimation.dispose();
     widget.drawerOpen.removeListener(_updateNative);
     iosNavigationRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
@@ -120,6 +137,8 @@ class _IosNavigationHostState extends State<IosNavigationHost>
           setState(() {
             _scrollSource = null;
             _pendingScroll = 0;
+            _feedInsetsAnimation.stop();
+            _feedInsetsStart = null;
             _searchInsets = _nativeInsets;
             _search = IosSearchSession(call.arguments as String?);
           });
@@ -141,8 +160,12 @@ class _IosNavigationHostState extends State<IosNavigationHost>
         final windowControlsLeft =
             (args['windowControlsLeft'] as num?)?.toDouble() ?? 0;
         final searching = args['searching'] == true;
+        final ipadSidebarVisible = args['ipadSidebarVisible'] as bool?;
         if (_windowControlsLeft == windowControlsLeft &&
-            (searching ? _searchInsets : _nativeInsets) == insets) {
+            (searching
+                ? _searchInsets == insets
+                : _nativeInsets == insets &&
+                      _ipadSidebarVisible == ipadSidebarVisible)) {
           return;
         }
         setState(() {
@@ -150,10 +173,34 @@ class _IosNavigationHostState extends State<IosNavigationHost>
           if (searching) {
             _searchInsets = insets;
           } else {
-            _nativeInsets = insets;
+            _updateFeedInsets(insets, ipadSidebarVisible);
           }
         });
     }
+  }
+
+  void _updateFeedInsets(EdgeInsets insets, bool? ipadSidebarVisible) {
+    final placementChanged = _ipadSidebarVisible != ipadSidebarVisible;
+    // UIKit only reports a sidebar placement for a regular-width iPad.
+    final animate =
+        _ipadSidebarVisible != null &&
+        ipadSidebarVisible != null &&
+        _visible &&
+        _search == null &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        (placementChanged || _feedInsetsAnimation.isAnimating);
+    if (animate) {
+      if (placementChanged || _nativeInsets != insets) {
+        // Continue from the current geometry if UIKit reports another layout.
+        _feedInsetsStart = _animatedFeedInsets;
+        _feedInsetsAnimation.forward(from: 0);
+      }
+    } else {
+      _feedInsetsAnimation.stop();
+      _feedInsetsStart = null;
+    }
+    _nativeInsets = insets;
+    _ipadSidebarVisible = ipadSidebarVisible;
   }
 
   Map<String, Object?> _state(ColorScheme colors) {
@@ -300,7 +347,6 @@ class _IosNavigationHostState extends State<IosNavigationHost>
     );
     final search = _search;
     final searchInsets = _searchInsets / Pref.uiScale;
-    final feedInsets = contentInsets(native);
     final keyboardBottom = MediaQuery.viewInsetsOf(context).bottom;
 
     return Stack(
@@ -310,19 +356,30 @@ class _IosNavigationHostState extends State<IosNavigationHost>
           offstage: search != null,
           child: TickerMode(
             enabled: search == null,
-            child: Padding(
-              padding: feedInsets,
-              child: NotificationListener<ScrollNotification>(
-                onNotification: _onScroll,
-                child: MainNavigationClearance(
-                  bottom: math.max(safe.bottom, native.bottom),
-                  headerLeft: math.max(
-                    0,
-                    _windowControlsLeft / Pref.uiScale - feedInsets.left,
+            child: AnimatedBuilder(
+              animation: _feedInsetsAnimation,
+              child: widget.child,
+              builder: (context, child) {
+                final feedInsets = contentInsets(
+                  MediaQuery.disableAnimationsOf(context)
+                      ? native
+                      : _animatedFeedInsets / Pref.uiScale,
+                );
+                return Padding(
+                  padding: feedInsets,
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _onScroll,
+                    child: MainNavigationClearance(
+                      bottom: math.max(safe.bottom, native.bottom),
+                      headerLeft: math.max(
+                        0,
+                        _windowControlsLeft / Pref.uiScale - feedInsets.left,
+                      ),
+                      child: child!,
+                    ),
                   ),
-                  child: widget.child,
-                ),
-              ),
+                );
+              },
             ),
           ),
         ),

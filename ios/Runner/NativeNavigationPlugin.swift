@@ -115,6 +115,7 @@ private final class NativeNavigationController: UITabBarController,
   private var lastInsets: UIEdgeInsets?
   private var lastInsetsWereForSearch = false
   private var lastWindowControlsLeft: CGFloat = 0
+  private var lastIpadSidebarVisible: Bool?
   private var pendingInsetsReport = false
 
   init(channel: FlutterMethodChannel) {
@@ -479,20 +480,26 @@ private final class NativeNavigationController: UITabBarController,
       right: max(0, bounds.maxX - content.maxX)
     )
     let windowControlsLeft = windowControlsLeftInset()
+    let ipadSidebarVisible: Bool? = traitCollection.userInterfaceIdiom == .pad
+      && traitCollection.horizontalSizeClass == .regular ? !sidebar.isHidden : nil
     overlay.searchContentFrame = searching ? bounds.inset(by: insets) : nil
     guard insets != lastInsets || searching != lastInsetsWereForSearch
-      || windowControlsLeft != lastWindowControlsLeft else { return }
+      || windowControlsLeft != lastWindowControlsLeft
+      || ipadSidebarVisible != lastIpadSidebarVisible else { return }
     lastInsets = insets
     lastInsetsWereForSearch = searching
     lastWindowControlsLeft = windowControlsLeft
-    channel.invokeMethod("insets", arguments: [
+    lastIpadSidebarVisible = ipadSidebarVisible
+    var arguments: [String: Any] = [
       "top": Double(insets.top),
       "left": Double(insets.left),
       "bottom": Double(insets.bottom),
       "right": Double(insets.right),
       "searching": searching,
       "windowControlsLeft": Double(windowControlsLeft),
-    ])
+    ]
+    if let ipadSidebarVisible { arguments["ipadSidebarVisible"] = ipadSidebarVisible }
+    channel.invokeMethod("insets", arguments: arguments)
   }
 
   private func windowControlsLeftInset() -> CGFloat {
