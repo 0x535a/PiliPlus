@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:PiliPlus/build_config.dart';
+import 'package:PiliPlus/i18n/i18n.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/custom_toast.dart';
@@ -300,9 +301,12 @@ class MyApp extends StatelessWidget {
       darkTheme: dark,
       themeMode: ThemeUtils.themeMode = Pref.themeMode,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      locale: const Locale("zh", "CN"),
-      fallbackLocale: const Locale("zh", "CN"),
-      supportedLocales: const [Locale("zh", "CN"), Locale("en", "US")],
+      translations: I18n(),
+      locale: I18n.resolveLocale(Pref.locale),
+      localeListResolutionCallback: (_, _) =>
+          Get.locale = I18n.resolveLocale(Pref.locale),
+      fallbackLocale: I18n.fallbackLocale,
+      supportedLocales: I18n.supportedLocales,
       initialRoute: '/',
       getPages: Routes.getPages,
       defaultTransition: Pref.pageTransition,
