@@ -69,6 +69,7 @@ import 'package:native_device_orientation/native_device_orientation.dart';
 import 'package:nativeapi/nativeapi.dart' as nativeapi show Size, Rectangle;
 import 'package:path/path.dart' as path;
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
+import 'package:synchronized/synchronized.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -110,9 +111,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   int _playerCount = 0;
 
-  late double lastPlaybackSpeed = 1.0;
   final RxDouble _playbackSpeed = Pref.playSpeedDefault.obs;
+  final _playbackSpeedLock = Lock();
   late final RxDouble _longPressSpeed = Pref.longPressSpeedDefault.obs;
+  Object? _longPressSpeedOwner;
 
   final RxDouble volume = RxDouble(
     PlatformUtils.isDesktop ? Pref.desktopVolume : 1.0,
@@ -124,8 +126,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   final RxBool showControls = false.obs;
 
   final RxBool showBrightnessStatus = false.obs;
-
-  final RxBool longPressStatus = false.obs;
 
   final RxBool controlsLock = false.obs;
 
@@ -732,6 +732,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }) async {
     try {
       _processing = true;
+      if (_longPressSpeedOwner != null) {
+        await setPlaybackSpeed(1.0);
+      }
       this.isLive = isLive;
       _videoType = videoType ?? VideoType.ugc;
       this.width = width;
@@ -1201,24 +1204,35 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   /// 设置倍速
-  Future<void> setPlaybackSpeed(double speed) async {
-    lastPlaybackSpeed = playbackSpeed;
+  Future<void> setPlaybackSpeed(double speed) {
+    _longPressSpeedOwner = null;
+    return _applyPlaybackSpeed(speed);
+  }
 
-    if (speed == _videoPlayerController?.state.rate) return;
+  Future<void> _applyPlaybackSpeed(double speed) {
+    final player = _videoPlayerController;
+    return _playbackSpeedLock.synchronized(() async {
+      if (!identical(player, _videoPlayerController)) return;
+      if (speed != player?.state.rate) {
+        await player?.setRate(speed);
+      } else if (isLive || speed == playbackSpeed) {
+        return;
+      }
+      if (!identical(player, _videoPlayerController)) return;
 
-    await _videoPlayerController?.setRate(speed);
-    if (!isLive) _playbackSpeed.value = speed;
-    _updatePlaybackState();
-    if (danmakuController != null) {
-      try {
-        danmakuController?.updateOption(
-          danmakuController!.option.copyWith(
-            duration: DanmakuOptions.danmakuDuration / speed,
-            staticDuration: DanmakuOptions.danmakuStaticDuration / speed,
-          ),
-        );
-      } catch (_) {}
-    }
+      if (!isLive) _playbackSpeed.value = speed;
+      _updatePlaybackState();
+      if (danmakuController != null) {
+        try {
+          danmakuController?.updateOption(
+            danmakuController!.option.copyWith(
+              duration: DanmakuOptions.danmakuDuration / speed,
+              staticDuration: DanmakuOptions.danmakuStaticDuration / speed,
+            ),
+          );
+        } catch (_) {}
+      }
+    });
   }
 
   /// 播放视频
@@ -1345,30 +1359,40 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     longPressTimer = null;
   }
 
-  /// 设置长按倍速状态 live模式下禁用
-  Future<void> setLongPressStatus(bool val) async {
-    if (isLive) {
-      return;
-    }
-    if (controlsLock.value) {
-      return;
-    }
-    if (longPressStatus.value == val) {
-      return;
-    }
-    if (val) {
-      if (playerStatus.isPlaying) {
-        longPressStatus.value = val;
-        HapticFeedback.lightImpact();
-        await setPlaybackSpeed(
-          enableAutoLongPressSpeed ? playbackSpeed * 2 : longPressSpeed,
-        );
+  bool get isLongPressSpeedActive => _longPressSpeedOwner != null;
+
+  bool get canStartLongPressSpeed =>
+      !isLive &&
+      !_processing &&
+      !controlsLock.value &&
+      playerStatus.isPlaying &&
+      playbackSpeed == 1.0 &&
+      !isLongPressSpeedActive &&
+      !_playbackSpeedLock.locked;
+
+  bool ownsLongPressSpeed(Object owner) =>
+      identical(_longPressSpeedOwner, owner);
+
+  Future<void> startLongPressSpeed(Object owner) async {
+    if (!canStartLongPressSpeed) return;
+
+    final speed = enableAutoLongPressSpeed ? 2.0 : longPressSpeed;
+    if (speed == 1.0) return;
+
+    _longPressSpeedOwner = owner;
+    HapticFeedback.lightImpact();
+    try {
+      await _applyPlaybackSpeed(speed);
+    } catch (_) {
+      if (ownsLongPressSpeed(owner)) {
+        _longPressSpeedOwner = null;
       }
-    } else {
-      // if (kDebugMode) debugPrint('$playbackSpeed');
-      longPressStatus.value = val;
-      await setPlaybackSpeed(lastPlaybackSpeed);
+      rethrow;
     }
+  }
+
+  Future<void> endLongPressSpeed(Object owner) async {
+    if (ownsLongPressSpeed(owner)) await setPlaybackSpeed(1.0);
   }
 
   bool get isCompleted =>

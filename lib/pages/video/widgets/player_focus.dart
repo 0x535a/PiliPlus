@@ -157,22 +157,26 @@ class PlayerFocus extends StatelessWidget {
     if (key == LogicalKeyboardKey.arrowRight) {
       if (!plPlayerController.isLive) {
         if (event is KeyDownEvent) {
-          if (hasPlayer && !plPlayerController.longPressStatus.value) {
+          if (hasPlayer && plPlayerController.canStartLongPressSpeed) {
             plPlayerController
               ..longPressTimer?.cancel()
               ..longPressTimer = Timer(
                 const Duration(milliseconds: 200),
                 () => plPlayerController
                   ..cancelLongPressTimer()
-                  ..setLongPressStatus(true),
+                  ..startLongPressSpeed(LogicalKeyboardKey.arrowRight),
               );
           }
         } else if (event is KeyUpEvent) {
           plPlayerController.cancelLongPressTimer();
           if (hasPlayer) {
-            if (plPlayerController.longPressStatus.value) {
-              plPlayerController.setLongPressStatus(false);
-            } else {
+            if (plPlayerController.ownsLongPressSpeed(
+              LogicalKeyboardKey.arrowRight,
+            )) {
+              plPlayerController.endLongPressSpeed(
+                LogicalKeyboardKey.arrowRight,
+              );
+            } else if (!plPlayerController.isLongPressSpeedActive) {
               plPlayerController.onForward(
                 plPlayerController.fastForBackwardDuration,
               );
@@ -314,7 +318,7 @@ class PlayerFocus extends StatelessWidget {
             return true;
 
           case LogicalKeyboardKey.comma || LogicalKeyboardKey.period:
-            if (hasPlayer && !plPlayerController.longPressStatus.value) {
+            if (hasPlayer && !plPlayerController.isLongPressSpeedActive) {
               _stepPlaybackSpeed(isIncrease: key == LogicalKeyboardKey.period);
             }
             return true;
