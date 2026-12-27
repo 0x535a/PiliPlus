@@ -1,37 +1,18 @@
-/*
- * This file is part of PiliPlus
- *
- * PiliPlus is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * PiliPlus is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with PiliPlus.  If not, see <https://www.gnu.org/licenses/>.
- */
-
 import 'package:PiliPlus/common/widgets/slotted_layout_helper.dart';
 import 'package:flutter/rendering.dart' show ChildLayoutHelper;
 import 'package:material_ui/material_ui.dart';
 
 enum MainType { sideBar, bottomNav, body }
 
-/// Insets for content drawn around UIKit navigation and window controls.
+/// Space after the last item of a list drawn under the native floating bar.
 class MainNavigationClearance extends InheritedWidget {
   const MainNavigationClearance({
     super.key,
     required this.bottom,
-    this.headerLeft = 0,
     required super.child,
   });
 
   final double bottom;
-  final double headerLeft;
 
   static double of(BuildContext context, {double fallback = 100}) {
     final scope = context
@@ -39,15 +20,9 @@ class MainNavigationClearance extends InheritedWidget {
     return scope == null ? fallback : scope.bottom + 12;
   }
 
-  static double headerLeftOf(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<MainNavigationClearance>()
-          ?.headerLeft ??
-      0;
-
   @override
   bool updateShouldNotify(MainNavigationClearance oldWidget) =>
-      bottom != oldWidget.bottom || headerLeft != oldWidget.headerLeft;
+      bottom != oldWidget.bottom;
 }
 
 class MainLayout

@@ -102,8 +102,6 @@ private final class NativeNavigationController: UITabBarController,
   private let channel: FlutterMethodChannel
   private let overlay = NavigationOverlayView()
   private let searchController = UISearchController(searchResultsController: nil)
-  private var searchPlaceholder: String?
-  private var recommendedSearch: String?
   private var searchNavigation: UINavigationController?
   private var searchTab: UISearchTab?
   private var items: [Item] = []
@@ -114,8 +112,6 @@ private final class NativeNavigationController: UITabBarController,
   private var scrollDistance = 0.0
   private var lastInsets: UIEdgeInsets?
   private var lastInsetsWereForSearch = false
-  private var lastWindowControlsLeft: CGFloat = 0
-  private var lastIpadSidebarVisible: Bool?
   private var pendingInsetsReport = false
 
   init(channel: FlutterMethodChannel) {
@@ -129,12 +125,6 @@ private final class NativeNavigationController: UITabBarController,
         navigation.setCompacted(false, animated: false)
       }
     }
-    NotificationCenter.default.addObserver(
-      self,
-      selector: #selector(searchKeyboardFrameChanged),
-      name: UIResponder.keyboardDidChangeFrameNotification,
-      object: nil
-    )
   }
 
   required init?(coder: NSCoder) {
@@ -159,7 +149,6 @@ private final class NativeNavigationController: UITabBarController,
       view.bottomAnchor.constraint(equalTo: overlay.bottomAnchor),
     ])
     overlay.navigationView = view
-    overlay.onLayout = { [weak self] in self?.reportInsetsSoon() }
     overlay.isHidden = true
     didMove(toParent: flutter)
   }
@@ -183,10 +172,8 @@ private final class NativeNavigationController: UITabBarController,
         alpha: 1
       )
     }
-    if let placeholder = state["searchPlaceholder"] as? String {
-      searchPlaceholder = placeholder
-      recommendedSearch = state["searchHint"] as? String
-      if !searching { updateSearchPrompt() }
+    if let hint = state["searchHint"] as? String {
+      searchController.searchBar.placeholder = hint
     }
 
     if let specs = state["items"] as? [[String: Any]] {
@@ -197,17 +184,13 @@ private final class NativeNavigationController: UITabBarController,
         installTabs(nextItems)
       }
       items = nextItems
-      updateTabBadges(visibleIdentifiers: compactTabIdentifiers)
+      for (tab, item) in zip(tabs, items) {
+        if tab.badgeValue != item.badge { tab.badgeValue = item.badge }
+      }
     }
 
     if let id = state["selected"] as? String {
-      if activeID != id {
-        setCompacted(false, animated: false)
-        if searching {
-          finishSearch()
-          searchController.isActive = false
-        }
-      }
+      if activeID != id { setCompacted(false, animated: false) }
       activeID = id
       if !searching, let target = tabs.first(where: { $0.identifier == id }) {
         if selectedTab !== target { selectedTab = target }
@@ -296,16 +279,8 @@ private final class NativeNavigationController: UITabBarController,
     } else {
       identifiers = nil
     }
-    if compact {
-      // Clear badges before UIKit animates their tabs out of the bar.
-      UIView.performWithoutAnimation {
-        updateTabBadges(visibleIdentifiers: identifiers)
-        view.layoutIfNeeded()
-      }
-    }
     let update = {
       self.compactTabIdentifiers = identifiers
-      if !compact { self.updateTabBadges(visibleIdentifiers: nil) }
       self.view.layoutIfNeeded()
     }
     if animated && !UIAccessibility.isReduceMotionEnabled {
@@ -317,13 +292,6 @@ private final class NativeNavigationController: UITabBarController,
       )
     } else {
       update()
-    }
-  }
-
-  private func updateTabBadges(visibleIdentifiers: [String]?) {
-    for (tab, item) in zip(tabs, items) {
-      let badge = visibleIdentifiers?.contains(tab.identifier) == false ? nil : item.badge
-      if tab.badgeValue != badge { tab.badgeValue = badge }
     }
   }
 
@@ -347,15 +315,10 @@ private final class NativeNavigationController: UITabBarController,
   ) {
     guard !applying else { return }
     if tab === searchTab {
-      beginSearch()
-      if traitCollection.horizontalSizeClass == .regular {
-        // On iPad the regular tab layout can select Search without activating
-        // its navigation-bar field. Focus it on the next layout pass.
-        DispatchQueue.main.async { [weak self] in
-          guard let self, searching, !overlay.isHidden, selectedTab === searchTab else { return }
-          if !searchController.isActive { searchController.isActive = true }
-          searchController.searchBar.searchTextField.becomeFirstResponder()
-        }
+      if !searching {
+        searching = true
+        reportInsetsSoon()
+        channel.invokeMethod("searchStarted", arguments: nil)
       }
     } else if searching {
       // UIKit may restore the previous tab before the search delegate finishes.
@@ -371,7 +334,10 @@ private final class NativeNavigationController: UITabBarController,
   }
 
   func willPresentSearchController(_ searchController: UISearchController) {
-    beginSearch()
+    if !searching {
+      searching = true
+      channel.invokeMethod("searchStarted", arguments: nil)
+    }
     reportInsetsSoon()
   }
 
@@ -389,30 +355,10 @@ private final class NativeNavigationController: UITabBarController,
     }
   }
 
-  private func updateSearchPrompt() {
-    let bar = searchController.searchBar
-    if bar.placeholder != searchPlaceholder { bar.placeholder = searchPlaceholder }
-    let requiresInput = recommendedSearch == nil
-    if bar.enablesReturnKeyAutomatically != requiresInput {
-      bar.enablesReturnKeyAutomatically = requiresInput
-    }
-  }
-
-  private func beginSearch() {
-    guard !searching else { return }
-    updateSearchPrompt()
-    searching = true
-    // Send the exact recommendation visible for this activation. A background
-    // refresh takes effect after this search session finishes.
-    channel.invokeMethod("searchStarted", arguments: recommendedSearch)
-    reportInsetsSoon()
-  }
-
   private func finishSearch() {
     guard searching else { return }
     searching = false
     searchController.searchBar.text = nil
-    updateSearchPrompt()
     channel.invokeMethod("searchEnded", arguments: nil)
     reportInsetsSoon()
   }
@@ -434,10 +380,6 @@ private final class NativeNavigationController: UITabBarController,
     reportInsetsSoon()
   }
 
-  @objc private func searchKeyboardFrameChanged() {
-    if searching { reportInsetsSoon() }
-  }
-
   private func reportInsetsSoon() {
     guard !pendingInsetsReport else { return }
     pendingInsetsReport = true
@@ -457,20 +399,17 @@ private final class NativeNavigationController: UITabBarController,
     var top = max(0, content.minY - bounds.minY)
     var bottom = max(0, bounds.maxY - content.maxY)
     if searching {
-      let navigationBar = searchNavigation.flatMap { visibleFrame(of: $0.navigationBar) }
-      let searchField = visibleFrame(of: searchController.searchBar.searchTextField)
-      if traitCollection.horizontalSizeClass == .compact || traitCollection.userInterfaceIdiom == .phone {
-        // The compact search tab places its field by the keyboard. Its hosting
-        // navigation bar can still be laid out at the top with nothing to show.
-        top = view.safeAreaInsets.top
-        if let tabFrame = visibleFrame(of: tabBar), tabFrame.midY >= bounds.midY {
-          bottom = max(bottom, bounds.maxY - tabFrame.minY)
+      if let bar = searchNavigation?.navigationBar, bar.window != nil, !bar.isHidden {
+        top = max(top, bar.convert(bar.bounds, to: view).maxY)
+      }
+      let bar = searchController.searchBar
+      if bar.window != nil, !bar.bounds.isEmpty {
+        let frame = bar.convert(bar.bounds, to: view)
+        if frame.midY < bounds.midY {
+          top = max(top, frame.maxY)
+        } else {
+          bottom = max(bottom, bounds.maxY - frame.minY)
         }
-        if let searchField, searchField.midY >= (navigationBar?.maxY ?? top) {
-          bottom = max(bottom, bounds.maxY - searchField.minY)
-        }
-      } else if let searchField, searchField.midY < bounds.midY {
-        top = max(top, searchField.maxY, navigationBar?.maxY ?? 0)
       }
     }
     let insets = UIEdgeInsets(
@@ -479,47 +418,17 @@ private final class NativeNavigationController: UITabBarController,
       bottom: bottom,
       right: max(0, bounds.maxX - content.maxX)
     )
-    let windowControlsLeft = windowControlsLeftInset()
-    let ipadSidebarVisible: Bool? = traitCollection.userInterfaceIdiom == .pad
-      && traitCollection.horizontalSizeClass == .regular ? !sidebar.isHidden : nil
     overlay.searchContentFrame = searching ? bounds.inset(by: insets) : nil
-    guard insets != lastInsets || searching != lastInsetsWereForSearch
-      || windowControlsLeft != lastWindowControlsLeft
-      || ipadSidebarVisible != lastIpadSidebarVisible else { return }
+    guard insets != lastInsets || searching != lastInsetsWereForSearch else { return }
     lastInsets = insets
     lastInsetsWereForSearch = searching
-    lastWindowControlsLeft = windowControlsLeft
-    lastIpadSidebarVisible = ipadSidebarVisible
-    var arguments: [String: Any] = [
+    channel.invokeMethod("insets", arguments: [
       "top": Double(insets.top),
       "left": Double(insets.left),
       "bottom": Double(insets.bottom),
       "right": Double(insets.right),
       "searching": searching,
-      "windowControlsLeft": Double(windowControlsLeft),
-    ]
-    if let ipadSidebarVisible { arguments["ipadSidebarVisible"] = ipadSidebarVisible }
-    channel.invokeMethod("insets", arguments: arguments)
-  }
-
-  private func windowControlsLeftInset() -> CGFloat {
-    guard traitCollection.userInterfaceIdiom == .pad,
-      traitCollection.horizontalSizeClass == .compact else { return 0 }
-    let adapted = overlay.edgeInsets(for: .safeArea(cornerAdaptation: .horizontal)).left
-    return adapted > overlay.safeAreaInsets.left ? adapted : 0
-  }
-
-  private func visibleFrame(of chrome: UIView) -> CGRect? {
-    guard let window = view.window, let chromeWindow = chrome.window else { return nil }
-    var ancestor: UIView? = chrome
-    while let current = ancestor {
-      guard !current.isHidden, current.alpha > 0.01 else { return nil }
-      ancestor = current.superview
-    }
-    let frameInWindow = chrome.convert(chrome.bounds, to: chromeWindow)
-    let frame = window.convert(frameInWindow, from: chromeWindow)
-    let visible = view.convert(frame, from: window).intersection(view.bounds)
-    return visible.isEmpty ? nil : visible
+    ])
   }
 }
 
@@ -545,31 +454,16 @@ private final class NavigationContentView: UIView {}
 private final class NavigationOverlayView: UIView {
   weak var navigationView: UIView?
   var searchContentFrame: CGRect?
-  var onLayout: (() -> Void)?
-
-  override func layoutSubviews() {
-    super.layoutSubviews()
-    onLayout?()
-  }
-
-  override func safeAreaInsetsDidChange() {
-    super.safeAreaInsetsDidChange()
-    onLayout?()
-  }
 
   override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+    if searchContentFrame?.contains(point) == true { return nil }
     guard let hit = super.hitTest(point, with: event), hit !== self,
       hit !== navigationView else { return nil }
-    var placeholder = false
     var node: UIView? = hit
     while let current = node, current !== self {
-      // UIKit can move the search field and its Cancel button outside the
-      // measured bar while the keyboard is up. Keep actual controls tappable.
-      if current is UIControl || current.accessibilityTraits.contains(.button) { return hit }
-      if current is NavigationContentView { placeholder = true }
+      if current is NavigationContentView { return nil }
       node = current.superview
     }
-    if placeholder || searchContentFrame?.contains(point) == true { return nil }
     return hit
   }
 }
