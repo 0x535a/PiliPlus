@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/main/ios_navigation_host.dart';
 import 'package:PiliPlus/utils/ios/native_navigation.dart';
@@ -37,6 +38,16 @@ void main() {
   tearDown(() {
     messenger.setMockMethodCallHandler(IosNavigation.channel, null);
   });
+
+  Future<void> sendNativeEvent(String method, Object? arguments) {
+    return messenger.handlePlatformMessage(
+      IosNavigation.channel.name,
+      const StandardMethodCodec().encodeMethodCall(
+        MethodCall(method, arguments),
+      ),
+      (_) {},
+    );
+  }
 
   Future<void> mount(
     WidgetTester tester, {
@@ -100,6 +111,38 @@ void main() {
       deltas().fold<double>(0, (sum, delta) => sum + delta),
       lessThan(-16),
     );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('only the feed header avoids the iPad window controls', (
+    tester,
+  ) async {
+    var headerLeft = 0.0;
+    const content = ValueKey('feed');
+    await mount(
+      tester,
+      child: Builder(
+        builder: (context) {
+          headerLeft = MainNavigationClearance.headerLeftOf(context);
+          return const SizedBox(key: content);
+        },
+      ),
+    );
+    final nativeInsets = {'top': 30, 'left': 12, 'right': 0, 'bottom': 72};
+
+    await sendNativeEvent('insets', {
+      ...nativeInsets,
+      'windowControlsLeft': 48,
+    });
+    await tester.pump();
+    expect(tester.getTopLeft(find.byKey(content)).dx, 12);
+    expect(headerLeft, 36);
+
+    await sendNativeEvent('insets', {...nativeInsets, 'windowControlsLeft': 0});
+    await tester.pump();
+    expect(tester.getTopLeft(find.byKey(content)).dx, 12);
+    expect(headerLeft, 0);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
