@@ -9,11 +9,13 @@ import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
+import 'package:PiliPlus/pages/main/ios_navigation_host.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/desktop/tray_controller.dart';
 import 'package:PiliPlus/utils/desktop/window_controller.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
+import 'package:PiliPlus/utils/ios/native_navigation.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -32,6 +34,7 @@ class MainApp extends StatefulWidget {
 class _MainAppState extends PopScopeState<MainApp>
     with RouteAware, RouteAwareMixin, WidgetsBindingObserver {
   final _mainController = Get.put(MainController());
+  final _drawerOpen = ValueNotifier(false);
   late EdgeInsets _padding;
   late ColorScheme _colorScheme;
   Brightness? _brightness;
@@ -114,6 +117,7 @@ class _MainAppState extends PopScopeState<MainApp>
     removeObserverMobile(this);
     PiliScheme.listener?.cancel();
     GStorage.close();
+    _drawerOpen.dispose();
     super.dispose();
   }
 
@@ -368,7 +372,7 @@ class _MainAppState extends PopScopeState<MainApp>
     );
 
     if (PlatformUtils.isMobile) {
-      return AnnotatedRegion<SystemUiOverlayStyle>(
+      child = AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarBrightness: _colorScheme.brightness,
@@ -380,7 +384,19 @@ class _MainAppState extends PopScopeState<MainApp>
         child: child,
       );
     }
-
+    if (IosNavigation.isAvailable) {
+      child = IosNavigationHost(
+        destinations: _mainController.navigationBars,
+        selected: _mainController.navigationBars[_mainController.selectedIndex.value],
+        onSelected: (destination) => _mainController.setIndex(
+          _mainController.navigationBars.indexOf(destination),
+        ),
+        dynamicBadge: null,
+        searchHint: null,
+        drawerOpen: _drawerOpen,
+        child: child,
+      );
+    }
     return child;
   }
 
