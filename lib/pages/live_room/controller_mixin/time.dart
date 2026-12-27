@@ -27,9 +27,7 @@ mixin _LiveTimeMixin on GetxController {
         liveTime * 1000,
         DateTime.now().millisecondsSinceEpoch,
       );
-      text += duration.isEmpty
-          ? 'live_room.just_started_broadcasting'.tr
-          : 'live_room.start_broadcast'.trParams({'var0': duration});
+      text += duration.isEmpty ? '刚刚开播' : '开播$duration';
     }
     if (text.isEmpty) return const SizedBox.shrink();
     return Text(

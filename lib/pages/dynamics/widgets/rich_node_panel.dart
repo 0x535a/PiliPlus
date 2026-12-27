@@ -19,7 +19,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
-String get _linkFoldedText => 'dynamics.web_link'.tr;
+const _linkFoldedText = '网页链接';
 
 // 富文本
 TextSpan? richNode(
@@ -175,7 +175,7 @@ TextSpan? richNode(
               )
               ..add(
                 TextSpan(
-                  text: 'dynamics.vote'.trParams({'var0': (i.text).toString()}),
+                  text: '投票：${i.text}',
                   style: style,
                   recognizer: NoDeadlineTapGestureRecognizer()
                     ..onTap = () => showVoteDialog(
@@ -379,7 +379,7 @@ TextSpan? richNode(
       if (opus?.redirect ?? false) {
         spanChildren.add(
           TextSpan(
-            text: '\n${'dyn.read_full_text'.tr}',
+            text: '\n${DynamicOpusModel.redirectText}',
             style: style,
             recognizer: (NoDeadlineTapGestureRecognizer()
               ..onTap = () =>

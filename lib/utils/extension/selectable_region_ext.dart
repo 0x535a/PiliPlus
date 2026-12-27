@@ -16,7 +16,7 @@ extension SelectableRegionStateExt on SelectableRegionState {
       buttonItems.insertOrAdd(
         index,
         ContextMenuButtonItem(
-          label: isScheme ? 'webview.open'.tr : 'selection.search_in_app'.tr,
+          label: isScheme ? '打开' : '站内搜索',
           onPressed: () => onMenuPressed(
             isScheme
                 ? PageUtils.handleWebview

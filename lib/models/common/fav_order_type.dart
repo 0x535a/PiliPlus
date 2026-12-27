@@ -1,13 +1,10 @@
-import 'package:get/get.dart';
-
 enum FavOrderType {
-  mtime('enum.fav_order.mtime'),
-  view('enum.fav_order.view'),
-  pubtime('enum.fav_order.pubtime'),
+  mtime('最近收藏'),
+  view('最多播放'),
+  pubtime('最近投稿'),
   ;
 
-  final String _labelKey;
-  const FavOrderType(this._labelKey);
+  final String label;
 
-  String get label => _labelKey.tr;
+  const FavOrderType(this.label);
 }

@@ -40,7 +40,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
 
   Widget resetBtn(ThemeData theme, Object def, VoidCallback onPressed) {
     return iconButton(
-      tooltip: 'video.default'.trParams({'var0': (def).toString()}),
+      tooltip: '默认值: $def',
       icon: const Icon(Icons.refresh),
       onPressed: onPressed,
       iconColor: theme.colorScheme.outline,
@@ -52,12 +52,12 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
   /// 弹幕功能
   void showSetDanmaku({bool isLive = false}) {
     // 屏蔽类型
-    final blockTypesList = [
-      (value: 2, label: 'video.scroll'.tr),
-      (value: 5, label: 'video.top'.tr),
-      (value: 4, label: 'video.bottom'.tr),
-      (value: 6, label: 'video.color'.tr),
-      (value: 7, label: 'video.advanced'.tr),
+    const blockTypesList = [
+      (value: 2, label: '滚动'),
+      (value: 5, label: '顶部'),
+      (value: 4, label: '底部'),
+      (value: 6, label: '彩色'),
+      (value: 7, label: '高级'),
     ];
 
     final danmakuController = plPlayerController.danmakuController;
@@ -173,13 +173,10 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
-                    SizedBox(
+                    const SizedBox(
                       height: 45,
                       child: Center(
-                        child: Text(
-                          'player.danmaku_setting'.tr,
-                          style: TextStyle(fontSize: 14),
-                        ),
+                        child: Text('弹幕设置', style: TextStyle(fontSize: 14)),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -187,11 +184,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                       Row(
                         mainAxisAlignment: .spaceBetween,
                         children: [
-                          Text(
-                            'video.smart_cloud_block_level'.trParams({
-                              'var0': (DanmakuOptions.danmakuWeight).toString(),
-                            }),
-                          ),
+                          Text('智能云屏蔽 ${DanmakuOptions.danmakuWeight} 级'),
                           TextButton(
                             style: TextButton.styleFrom(
                               padding: EdgeInsets.zero,
@@ -205,10 +198,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                                 arguments: plPlayerController,
                               ),
                             child: Text(
-                              'video.shield_management'.trParams({
-                                'var0': (plPlayerController.filters.count)
-                                    .toString(),
-                              }),
+                              "屏蔽管理(${plPlayerController.filters.count})",
                             ),
                           ),
                         ],
@@ -225,7 +215,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                         ),
                       ),
                     ],
-                    Text('setting.block_by_type'.tr),
+                    const Text('按类型屏蔽'),
                     SingleChildScrollView(
                       scrollDirection: .horizontal,
                       padding: const .symmetric(vertical: 10),
@@ -245,7 +235,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                         ).toList(),
                       ),
                     ),
-                    Text('net.conn.other'.tr),
+                    const Text('其他'),
                     SingleChildScrollView(
                       scrollDirection: .horizontal,
                       padding: const .symmetric(vertical: 10),
@@ -260,7 +250,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                               setState(() {});
                               setOptions();
                             },
-                            text: 'video.massive_danmaku'.tr,
+                            text: '海量弹幕',
                           ),
                           ActionRowLineItem(
                             selectStatus: DanmakuOptions.danmakuStatic2Scroll,
@@ -270,7 +260,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                               setState(() {});
                               setOptions();
                             },
-                            text: 'video.static_to_rolling'.tr,
+                            text: '固定转滚动',
                           ),
                           ActionRowLineItem(
                             selectStatus: DanmakuOptions.danmakuFixedV,
@@ -280,7 +270,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                               setState(() {});
                               setOptions();
                             },
-                            text: 'video.fixed_speed_for_rolling_danmaku'.tr,
+                            text: '滚动弹幕固定速度',
                           ),
                         ],
                       ),
@@ -289,12 +279,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'video.display_area'.trParams({
-                            'var0':
-                                ((DanmakuOptions.danmakuShowArea * 100)
-                                        .toStringAsFixed(1))
-                                    .toString(),
-                          }),
+                          '显示区域 ${(DanmakuOptions.danmakuShowArea * 100).toStringAsFixed(1)}%',
                         ),
                         resetBtn(theme, '50.0%', () => updateShowArea(0.5)),
                       ],
@@ -314,12 +299,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'video.opacity'.trParams({
-                            'var0':
-                                ((plPlayerController.danmakuOpacity * 100)
-                                        .toStringAsFixed(1))
-                                    .toString(),
-                          }),
+                          '不透明度 ${(plPlayerController.danmakuOpacity * 100).toStringAsFixed(1)}%',
                         ),
                         resetBtn(theme, '100.0%', () => updateOpacity(1.0)),
                       ],
@@ -340,12 +320,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'video.font_weight_may_not_adjust_precisely'.trParams(
-                            {
-                              'var0': (DanmakuOptions.danmakuFontWeight + 1)
-                                  .toString(),
-                            },
-                          ),
+                          '字体粗细 ${DanmakuOptions.danmakuFontWeight + 1}（可能无法精确调节）',
                         ),
                         resetBtn(theme, 6, () => updateFontWeight(5)),
                       ],
@@ -364,12 +339,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'video.stroke_weight'.trParams({
-                            'var0': (DanmakuOptions.danmakuStrokeWidth)
-                                .toString(),
-                          }),
-                        ),
+                        Text('描边粗细 ${DanmakuOptions.danmakuStrokeWidth}'),
                         resetBtn(theme, 1.5, () => updateStrokeWidth(1.5)),
                       ],
                     ),
@@ -388,12 +358,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'video.font_size'.trParams({
-                            'var0':
-                                ((DanmakuOptions.danmakuFontScale * 100)
-                                        .toStringAsFixed(1))
-                                    .toString(),
-                          }),
+                          '字体大小 ${(DanmakuOptions.danmakuFontScale * 100).toStringAsFixed(1)}%',
                         ),
                         resetBtn(theme, '100.0%', () => updateFontSize(1.0)),
                       ],
@@ -414,12 +379,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'video.fullscreen_font_size'.trParams({
-                            'var0':
-                                ((DanmakuOptions.danmakuFontScaleFS * 100)
-                                        .toStringAsFixed(1))
-                                    .toString(),
-                          }),
+                          '全屏字体大小 ${(DanmakuOptions.danmakuFontScaleFS * 100).toStringAsFixed(1)}%',
                         ),
                         resetBtn(theme, '120.0%', () => updateFontSizeFS(1.2)),
                       ],
@@ -439,11 +399,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'video.scroll_barrage_duration_seconds'.trParams({
-                            'var0': (DanmakuOptions.danmakuDuration).toString(),
-                          }),
-                        ),
+                        Text('滚动弹幕时长 ${DanmakuOptions.danmakuDuration} 秒'),
                         resetBtn(theme, 7.0, () => updateDuration(7.0)),
                       ],
                     ),
@@ -462,10 +418,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'video.static_danmaku_duration_seconds'.trParams({
-                            'var0': (DanmakuOptions.danmakuStaticDuration)
-                                .toString(),
-                          }),
+                          '静态弹幕时长 ${DanmakuOptions.danmakuStaticDuration} 秒',
                         ),
                         resetBtn(theme, 4.0, () => updateStaticDuration(4.0)),
                       ],
@@ -484,12 +437,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'video.danmaku_line_height'.trParams({
-                            'var0': (DanmakuOptions.danmakuLineHeight)
-                                .toString(),
-                          }),
-                        ),
+                        Text('弹幕行高 ${DanmakuOptions.danmakuLineHeight}'),
                         resetBtn(theme, 1.6, () => updateLineHeight(1.6)),
                       ],
                     ),

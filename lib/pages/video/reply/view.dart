@@ -133,7 +133,7 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
                     mentionItem: controller.mentionItem,
                   );
                 },
-                tooltip: 'video.leave_a_comment'.tr,
+                tooltip: '发表评论',
                 child: const Icon(Icons.reply),
               ),
             ),
@@ -192,7 +192,10 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
                   ),
                 );
                 if (item.id == controller.targetRootRpId) {
-                  return controller.colorAnimWrapper(colorScheme, child);
+                  return controller.colorAnimWrapper(
+                    colorScheme,
+                    child,
+                  );
                 }
                 return child;
               }
@@ -214,7 +217,10 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
         }
         return child;
       case Error(:final errMsg):
-        return HttpError(errMsg: errMsg, onReload: controller.onReload);
+        return HttpError(
+          errMsg: errMsg,
+          onReload: controller.onReload,
+        );
     }
   }
 }

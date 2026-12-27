@@ -47,7 +47,7 @@ class _FollowTagSortPageState extends State<FollowTagSortPage>
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text('follow_tag_sort.follow_group_sorting'.tr),
+        title: const Text('关注分组排序'),
         actions: _customTags.isNotEmpty
             ? [
                 TextButton(
@@ -56,7 +56,7 @@ class _FollowTagSortPageState extends State<FollowTagSortPage>
                       tagids: _customTags.map((e) => e.tagid).join(','),
                     );
                     if (res.isSuccess) {
-                      SmartDialog.showToast('common.sorting_completed'.tr);
+                      SmartDialog.showToast('排序完成');
                       final tabs = _defTags + _customTags;
                       widget.controller
                         ..tabs.value = tabs
@@ -69,7 +69,7 @@ class _FollowTagSortPageState extends State<FollowTagSortPage>
                       res.toast();
                     }
                   },
-                  child: Text('common.complete'.tr),
+                  child: const Text('完成'),
                 ),
                 const SizedBox(width: 16),
               ]

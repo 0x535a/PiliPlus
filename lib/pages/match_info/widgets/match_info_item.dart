@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/models_new/match/match_info/contest.dart';
 import 'package:PiliPlus/models_new/match/match_info/team.dart';
@@ -76,7 +75,7 @@ Widget? buildMatchBtn(ColorScheme colorScheme, MatchContest contest) {
         ),
       ),
       onPressed: () => PageUtils.toLiveRoom(contest.liveRoom),
-      child: Text('search.watch_live'.tr),
+      child: const Text('观看直播'),
     );
   } else {
     late final outlinedStyle = ButtonStyle(
@@ -96,7 +95,7 @@ Widget? buildMatchBtn(ColorScheme colorScheme, MatchContest contest) {
       btn = OutlinedButton(
         style: outlinedStyle,
         onPressed: () => PageUtils.toLiveRoom(contest.liveRoom),
-        child: Text('enum.search_type.live_room'.tr),
+        child: const Text('直播间'),
       );
     }
 
@@ -104,7 +103,7 @@ Widget? buildMatchBtn(ColorScheme colorScheme, MatchContest contest) {
       final playbackBtn = OutlinedButton(
         style: outlinedStyle,
         onPressed: () => PiliScheme.routePushFromUrl(contest.playback!),
-        child: Text('search.replay'.tr),
+        child: const Text('回放'),
       );
       if (btn != null) {
         btn = Row(
@@ -138,10 +137,7 @@ Widget buildContestItem(ColorScheme colorScheme, MatchContest contest) {
               if (contest.gameStage != null) TextSpan(text: contest.gameStage),
               if (contest.contestStatus == 3)
                 TextSpan(
-                  text: 'match.ended_at'.trParams({
-                    'time': (DateFormatUtils.dateFormat(contest.stime))
-                        .toString(),
-                  }),
+                  text: '    ${DateFormatUtils.dateFormat(contest.stime)} 已结束',
                 )
               else if (contest.contestStatus == 1 && contest.stime != null)
                 TextSpan(

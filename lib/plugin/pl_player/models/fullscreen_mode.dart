@@ -1,27 +1,21 @@
-import 'package:get/get.dart';
-
 const double kScreenRatio = 1.2;
 
 // 全屏模式
 enum FullScreenMode {
   // 根据内容自适应
-  auto('enum.fullscreen.auto'),
+  auto('按视频方向（默认）'),
   // 不改变当前方向
-  none('enum.fullscreen.none'),
+  none('不改变当前方向'),
   // 始终竖屏
-  vertical('enum.fullscreen.vertical'),
+  vertical('强制竖屏'),
   // 始终横屏
-  horizontal('enum.fullscreen.horizontal'),
+  horizontal('强制横屏'),
   // 屏幕长宽比 < kScreenRatio 或为竖屏视频时竖屏，否则横屏
-  ratio('enum.fullscreen.ratio'),
+  ratio('屏幕长宽比<$kScreenRatio或为竖屏视频时竖屏，否则横屏'),
   // 强制重力转屏（仅安卓）
-  gravity('enum.fullscreen.gravity'),
+  gravity('忽略系统方向锁定，强制按重力转屏（仅安卓）'),
   ;
 
-  final String _key;
-  const FullScreenMode(this._key);
-
-  String get desc => this == ratio
-      ? _key.trParams({'ratio': '$kScreenRatio'})
-      : _key.tr;
+  final String desc;
+  const FullScreenMode(this.desc);
 }

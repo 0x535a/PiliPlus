@@ -135,7 +135,7 @@ abstract class CommonIntroController extends GetxController
       selectLike: coinWithLike ? 1 : 0,
     );
     if (res.isSuccess) {
-      SmartDialog.showToast('common.coins_success'.tr);
+      SmartDialog.showToast('投币成功');
       coinNum.value += coin;
       GlobalData().afterCoin(coin);
       stat.coin += coin;
@@ -207,7 +207,7 @@ mixin FavMixin on TripleMixin {
   // 收藏
   void showFavBottomSheet(BuildContext context, {bool isLongPress = false}) {
     if (!Accounts.main.isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
     // 快速收藏 &
@@ -230,7 +230,7 @@ mixin FavMixin on TripleMixin {
     final (rid, type) = getFavRidType;
     // 收藏至默认文件夹
     if (isQuick) {
-      SmartDialog.showLoading(msg: 'history.requesting'.tr);
+      SmartDialog.showLoading(msg: '请求中');
       queryVideoInFolder().then((res) async {
         if (res.isSuccess) {
           final hasFav = this.hasFav.value;
@@ -243,12 +243,8 @@ mixin FavMixin on TripleMixin {
           SmartDialog.dismiss();
           if (result.isSuccess) {
             updateFavCount(hasFav ? -1 : 1);
-            this.hasFav.value = !hasFav;
-            SmartDialog.showToast(
-              hasFav
-                  ? 'video.unfavorited_successfully'.tr
-                  : 'video.favorited_successfully'.trParams({'var0': ''}),
-            );
+            this.hasFav.toggle();
+            SmartDialog.showToast('${hasFav ? '取消' : ''}收藏成功');
           } else {
             result.toast();
           }
@@ -277,7 +273,7 @@ mixin FavMixin on TripleMixin {
     } catch (e) {
       if (kDebugMode) debugPrint(e.toString());
     }
-    SmartDialog.showLoading(msg: 'history.requesting'.tr);
+    SmartDialog.showLoading(msg: '请求中');
     final result = await FavHttp.favVideo(
       resources: '$rid:$type',
       addIds: addMediaIdsNew.join(','),
@@ -292,11 +288,7 @@ mixin FavMixin on TripleMixin {
         updateFavCount(newVal ? 1 : -1);
         hasFav.value = newVal;
       }
-      SmartDialog.showToast(
-        newVal
-            ? 'video.favorited_successfully'.trParams({'var0': ''})
-            : 'video.unfavorited_successfully'.tr,
-      );
+      SmartDialog.showToast('${newVal ? '' : '取消'}收藏成功');
     } else {
       result.toast();
     }

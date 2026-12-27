@@ -123,7 +123,7 @@ class _HistoryPageState extends State<HistoryPage>
                         }
                       },
                       tabs: [
-                        Tab(text: 'dialog.all'.tr),
+                        const Tab(text: '全部'),
                         ...tabs.map((item) => Tab(text: item.name)),
                       ],
                     ),
@@ -154,11 +154,10 @@ class _HistoryPageState extends State<HistoryPage>
   }
 
   AppBar get _buildAppBar => AppBar(
-    title: Text('history.record_title'.tr),
-    bottom: _buildPauseTip,
+    title: const Text('观看记录'),
     actions: [
       IconButton(
-        tooltip: 'common.search'.tr,
+        tooltip: '搜索',
         onPressed: () => Get.toNamed('/historySearch'),
         icon: const Icon(Icons.search_outlined),
       ),
@@ -168,8 +167,8 @@ class _HistoryPageState extends State<HistoryPage>
             onTap: () => _historyController.baseCtr.onPauseHistory(context),
             child: Text(
               !_historyController.baseCtr.pauseStatus.value
-                  ? 'history.pause_viewing_history_1'.tr
-                  : 'history.restore_viewing_history_1'.tr,
+                  ? '暂停观看记录'
+                  : '恢复观看记录',
             ),
           ),
           PopupMenuItem(
@@ -190,11 +189,11 @@ class _HistoryPageState extends State<HistoryPage>
                 }
               },
             ),
-            child: Text('history.clear_viewing_history_1'.tr),
+            child: const Text('清空观看记录'),
           ),
           PopupMenuItem(
             onTap: currCtr().onDelViewedHistory,
-            child: Text('history.delete_viewed_records'.tr),
+            child: const Text('删除已看记录'),
           ),
         ],
       ),
@@ -259,7 +258,7 @@ class _HistoryPageState extends State<HistoryPage>
                           color: theme.onSecondaryContainer,
                         ),
                       ),
-                      TextSpan(text: 'history.history_feature_is_turned_off'.tr),
+                      const TextSpan(text: ' 历史记录功能已关闭'),
                     ],
                   ),
                 ),
@@ -273,7 +272,7 @@ class _HistoryPageState extends State<HistoryPage>
                     horizontal: 10,
                   ),
                   child: Text(
-                    'history.click_to_open'.tr,
+                    '点击开启',
                     strutStyle: const StrutStyle(height: 1, leading: 0),
                     style: TextStyle(height: 1, color: theme.primary),
                   ),

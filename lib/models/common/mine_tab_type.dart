@@ -1,17 +1,15 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 
 enum MineTabType implements EnumWithLabel {
-  favorite('common.my_favorites'),
-  history('history.record_title'),
-  later('video_menu.watch_later'),
-  sub('member.my_subscribe');
+  favorite('我的收藏'),
+  history('观看记录'),
+  later('稍后再看'),
+  sub('我的订阅');
 
   static const Set<MineTabType> kDefault = {.favorite};
 
   @override
-  String get label => _labelKey.tr;
-  final String _labelKey;
+  final String label;
 
-  const MineTabType(this._labelKey);
+  const MineTabType(this.label);
 }

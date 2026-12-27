@@ -98,49 +98,75 @@ abstract final class ReplyUtils {
       await Future.pause(const Duration(seconds: 8));
     }
     void showReplyCheckResult(String message, {bool isBan = false}) {
-      final theme = ThemeUtils.theme;
-      final actions = [
-        if (isBan)
-          TextButton(
-            onPressed: () {
-              Get.back();
-              String? uri;
-              switch (type) {
-                case 1:
-                  uri = IdUtils.av2bv(oid);
-                case 17:
-                  uri = 'https://www.bilibili.com/opus/$oid';
-              }
-              if (uri != null) {
-                Utils.copyText(uri);
-              }
-              Get.toNamed(
-                '/webview',
-                parameters: {
-                  'url':
-                      'https://www.bilibili.com/h5/comment/appeal?${ThemeUtils.themeUrl(theme.isDark)}',
-                },
-              );
-            },
-            child: Text('reply.appeal'.tr),
-          ),
-        if (!isManual)
-          TextButton(
-            onPressed: Get.back,
-            child: Text(
-              'reply.close'.tr,
-              style: TextStyle(color: theme.colorScheme.outline),
-            ),
-          ),
-      ];
       showDialog(
         context: Get.context!,
         barrierDismissible: isManual,
-        builder: (context) => AlertDialog(
-          title: Text('reply.check_title'.tr),
-          content: SelectableText(message),
-          actions: actions.isEmpty ? null : actions,
-        ),
+        builder: (context) {
+          final colorScheme = ColorScheme.of(context);
+          final color = isBan ? colorScheme.error : colorScheme.primary;
+          final actions = [
+            if (isBan)
+              TextButton(
+                onPressed: () {
+                  Get.back();
+                  String? uri;
+                  switch (type) {
+                    case 1:
+                      uri = IdUtils.av2bv(oid);
+                    case 17:
+                      uri = 'https://www.bilibili.com/opus/$oid';
+                  }
+                  if (uri != null) {
+                    Utils.copyText(uri);
+                  }
+                  Get.toNamed(
+                    '/webview',
+                    parameters: {
+                      'url':
+                          'https://www.bilibili.com/h5/comment/appeal?${ThemeUtils.themeUrl(colorScheme.isDark)}',
+                    },
+                  );
+                },
+                child: const Text('申诉'),
+              ),
+            if (!isManual)
+              TextButton(
+                onPressed: Get.back,
+                child: Text(
+                  '关闭',
+                  style: TextStyle(color: colorScheme.outline),
+                ),
+              ),
+          ];
+          return AlertDialog(
+            title: Text.rich(
+              TextSpan(
+                children: [
+                  WidgetSpan(
+                    alignment: .middle,
+                    child: isBan
+                        ? Icon(
+                            size: 22,
+                            color: color,
+                            Icons.highlight_off_outlined,
+                          )
+                        : Icon(
+                            size: 22,
+                            color: color,
+                            Icons.check_circle_outline_rounded,
+                          ),
+                  ),
+                  TextSpan(
+                    text: ' 评论检查结果',
+                    style: TextStyle(color: color),
+                  ),
+                ],
+              ),
+            ),
+            content: SelectionText(message),
+            actions: actions.isEmpty ? null : actions,
+          );
+        },
       );
     }
 
@@ -157,14 +183,14 @@ abstract final class ReplyUtils {
       );
 
       if (res case Error(:final errMsg)) {
-        SmartDialog.showToast('reply.get_error'.trParams({'msg': '$errMsg'}));
+        SmartDialog.showToast('获取评论主列表时发生错误：$errMsg');
         return;
       } else if (res case Success(:final response)) {
         final index =
             response.replies?.indexWhere((item) => item.rpid == id) ?? -1;
         if (index != -1) {
           // found
-          showReplyCheckResult('reply.normal'.trParams({'message': message}));
+          showReplyCheckResult('无账号状态下找到了你的评论，评论正常！\n\n你的评论：$message');
         } else {
           // not found
 
@@ -179,7 +205,7 @@ abstract final class ReplyUtils {
 
           if (res1 is Error) {
             // not found
-            showReplyCheckResult('reply.not_found'.trParams({'message': message}), isBan: true);
+            showReplyCheckResult('无法找到你的评论。\n\n你的评论：$message', isBan: true);
           } else {
             // found
 
@@ -197,21 +223,21 @@ abstract final class ReplyUtils {
               // not found
               showReplyCheckResult(
                 res2.errMsg?.startsWith('12022') == true
-                    ? 'reply.shadow_ban'.trParams({'message': message})
-                    : 'reply.invisible'.trParams({'err': '${res2.errMsg}', 'message': message}),
+                    ? '你的评论被shadow ban（仅自己可见）！\n\n你的评论: $message'
+                    : '评论不可见(${res2.errMsg}): $message',
                 isBan: true,
               );
             } else {
               // found
               showReplyCheckResult(
                 isManual
-                    ? 'reply.normal'.trParams({'message': message})
-                    : 'reply.suspicious'.trParams({
-                        'oid': '$oid',
-                        'id': '$id',
-                        'type': '$type',
-                        'message': message,
-                      }),
+                    ? '无账号状态下找到了你的评论，评论正常！\n\n你的评论：$message'
+                    : '''
+你评论状态有点可疑，虽然无账号翻找评论区获取不到你的评论，但是无账号可通过
+https://api.bilibili.com/x/v2/reply/reply?oid=$oid&pn=1&ps=20&root=$id&type=$type
+获取你的评论，疑似评论区被戒严或者这是你的视频。
+
+你的评论：$message''',
               );
             }
           }
@@ -239,7 +265,7 @@ abstract final class ReplyUtils {
             // not found
           } else {
             // found
-            showReplyCheckResult('reply.normal'.trParams({'message': message}));
+            showReplyCheckResult('无账号状态下找到了你的评论，评论正常！\n\n你的评论：$message');
             return;
           }
         }
@@ -267,7 +293,7 @@ abstract final class ReplyUtils {
           } else {
             // found
             showReplyCheckResult(
-              'reply.shadow_ban'.trParams({'message': message}),
+              '你的评论被shadow ban（仅自己可见）！\n\n你的评论: $message',
               isBan: true,
             );
             return;
@@ -275,7 +301,7 @@ abstract final class ReplyUtils {
         }
       }
 
-      showReplyCheckResult('reply.invisible_simple'.trParams({'message': message}), isBan: true);
+      showReplyCheckResult('评论不可见: $message', isBan: true);
     }
   }
 }

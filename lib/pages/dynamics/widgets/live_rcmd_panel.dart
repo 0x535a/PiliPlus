@@ -6,7 +6,6 @@ import 'package:PiliPlus/models/common/badge_type.dart';
 import 'package:PiliPlus/models/dynamics/result.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 Widget liveRcmdPanel(
   BuildContext context, {
@@ -60,8 +59,8 @@ Widget liveRcmdPanel(
                 ),
               )
             else
-              PBadge(
-                text: 'dyn.live_ended'.tr,
+              const PBadge(
+                text: '直播结束',
                 top: 6,
                 right: 6,
                 type: PBadgeType.gray,

@@ -61,8 +61,8 @@ class LiveAreaController extends CommonListController<List<AreaList>?, AreaList>
         ids: response.map((e) => e.id).join(','),
       );
       if (res.isSuccess) {
-        isEditing.value = !isEditing.value;
-        SmartDialog.showToast('common.setup_successful'.tr);
+        isEditing.toggle();
+        SmartDialog.showToast('设置成功');
       } else {
         res.toast();
       }

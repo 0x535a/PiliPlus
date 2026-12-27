@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/models_new/live/live_config_plugs/data.dart';
 import 'package:PiliPlus/pages/fans_medal/controller.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -27,14 +26,14 @@ mixin MedalSettingMixin<T extends StatefulWidget> on State<T> {
 
         final child = SimpleDialog(
           clipBehavior: .hardEdge,
-          title: Text('medal.visibility_settings'.tr),
+          title: const Text('展示设置'),
           children: [
             SwitchListTile(
               dense: true,
               controlAffinity: .trailing,
-              title: Text(
-                'medal.show_current_on_profile'.tr,
-                style: const TextStyle(fontSize: 14),
+              title: const Text(
+                '个人空间公开显示佩戴的粉丝勋章',
+                style: TextStyle(fontSize: 14),
               ),
               value: !config.closeSpaceMedal,
               onChanged: (value) =>
@@ -43,17 +42,15 @@ mixin MedalSettingMixin<T extends StatefulWidget> on State<T> {
             SwitchListTile(
               dense: true,
               controlAffinity: .trailing,
-              title: Text(
-                'general.the_medal_wall_publicly_displays'.tr,
-                style: const TextStyle(fontSize: 14),
+              title: const Text(
+                '勋章墙公开显示所有的粉丝勋章',
+                style: TextStyle(fontSize: 14),
               ),
-              subtitle: Text('medal.show_all_desc'.tr),
+              subtitle: const Text('关闭后，勋章墙仅显示佩戴中的勋章'),
               value: !config.closeSpaceMedal && !config.onlyShowWearing,
               onChanged: (value) => !config.closeSpaceMedal
                   ? onChanged(ConfigPlusData.kOnlyShowWearingKey, value)
-                  : SmartDialog.showToast(
-                      'medal.enable_profile_visibility_first'.tr,
-                    ),
+                  : SmartDialog.showToast('需先开启"个人空间公开显示佩戴的粉丝勋章"'),
             ),
           ],
         );

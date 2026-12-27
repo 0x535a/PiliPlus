@@ -53,12 +53,12 @@ class MineController extends GetxController with AccountMixin {
   late final list = <MineAction>[
     (
       icon: CustomIcons.folderDownloadOutline,
-      title: 'video.downloaded'.tr,
+      title: '离线缓存',
       onTap: () => Get.toNamed('/download'),
     ),
     (
       icon: CustomIcons.history,
-      title: 'history.record_title'.tr,
+      title: '观看记录',
       onTap: () {
         if (isLogin) {
           Get.toNamed('/history');
@@ -67,7 +67,7 @@ class MineController extends GetxController with AccountMixin {
     ),
     (
       icon: CustomIcons.subscriptions_outlined,
-      title: 'member.my_subscribe'.tr,
+      title: '我的订阅',
       onTap: () {
         if (isLogin) {
           Get.toNamed('/subscription');
@@ -76,7 +76,7 @@ class MineController extends GetxController with AccountMixin {
     ),
     (
       icon: CustomIcons.watch_later_outlined,
-      title: 'live.watch_later'.tr,
+      title: '稍后再看',
       onTap: () {
         if (isLogin) {
           Get.toNamed('/later');
@@ -146,7 +146,7 @@ class MineController extends GetxController with AccountMixin {
     } else {
       final errMsg = res.toString();
       SmartDialog.showToast(errMsg);
-      if (errMsg == 'video.account_not_logged_in'.tr) {
+      if (errMsg == '账号未登录') {
         _onLogoutMain();
         return;
       }
@@ -165,7 +165,7 @@ class MineController extends GetxController with AccountMixin {
 
   static void onChangeAnonymity() {
     if (Accounts.account.isEmpty) {
-      SmartDialog.showToast('music.not_logged_in'.tr);
+      SmartDialog.showToast('请先登录');
       return;
     }
     final newVal = !anonymity.value;
@@ -197,21 +197,17 @@ class MineController extends GetxController with AccountMixin {
                     children: <Widget>[
                       const Icon(MdiIcons.incognito, size: 20),
                       const SizedBox(width: 10),
-                      Text(
-                        'mine.entered_incognito_mode'.tr,
-                        style: theme.textTheme.titleMedium,
-                      ),
+                      Text('已进入无痕模式', style: theme.textTheme.titleMedium),
                     ],
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'mine.search_does_not_carry_identity_info_n'.tr +
-                        'mine.no_search_or_playback_history_will_be_generated_n'
-                            .tr +
-                        'mine.likes_and_other_operations_are_unaffected_n'.tr +
-                        'mine.playback_progress_info_follows_video_stream_n'
-                            .tr +
-                        'mine.go_to_privacy_settings_for_details'.tr,
+                    '搜索不携带身份信息\n'
+                    '不产生查询或播放记录\n'
+                    '点赞等其它操作不受影响\n'
+                    '播放进度信息跟随视频取流\n'
+                    '上次观看分p信息跟随主账号\n'
+                    '(前往隐私设置了解详情)',
                     style: theme.textTheme.bodySmall,
                   ),
                   Row(
@@ -220,24 +216,17 @@ class MineController extends GetxController with AccountMixin {
                       TextButton(
                         onPressed: () {
                           SmartDialog.dismiss(result: true);
-                          SmartDialog.showToast(
-                            'mine.set_as_permanent_incognito_mode'.tr,
-                          );
+                          SmartDialog.showToast('已设为永久无痕模式');
                         },
-                        child: Text('mine.save_as_permanent'.tr, style: style),
+                        child: Text('保存为永久', style: style),
                       ),
                       const SizedBox(width: 10),
                       TextButton(
                         onPressed: () {
                           SmartDialog.dismiss();
-                          SmartDialog.showToast(
-                            'mine.set_as_temporary_incognito_mode'.tr,
-                          );
+                          SmartDialog.showToast('已设为临时无痕模式');
                         },
-                        child: Text(
-                          'mine.this_time_only_default'.tr,
-                          style: style,
-                        ),
+                        child: Text('仅本次（默认）', style: style),
                       ),
                     ],
                   ),
@@ -276,10 +265,7 @@ class MineController extends GetxController with AccountMixin {
                 children: [
                   const Icon(MdiIcons.incognitoOff, size: 20),
                   const SizedBox(width: 10),
-                  Text(
-                    'mine.exited_incognito_mode'.tr,
-                    style: theme.textTheme.titleMedium,
-                  ),
+                  Text('已退出无痕模式', style: theme.textTheme.titleMedium),
                 ],
               ),
             ),

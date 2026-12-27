@@ -68,10 +68,10 @@ class VideoReplyReplyPanel extends CommonSlidePage {
       },
       () => SimpleScaffold(
         appBar: AppBar(
-          title: Text('common.comments_detail'.tr),
+          title: const Text('评论详情'),
           actions: [
             IconButton(
-              tooltip: 'video.go_to'.tr,
+              tooltip: '前往',
               onPressed: uri == null
                   ? null
                   : () => PiliScheme.routePush(uri, businessId: type),
@@ -163,13 +163,9 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        Text(
-                          isDialogue
-                              ? 'video.conversation_list'.tr
-                              : 'common.comments_detail'.tr,
-                        ),
+                        Text(isDialogue ? '对话列表' : '评论详情'),
                         IconButton(
-                          tooltip: 'common.close'.tr,
+                          tooltip: '关闭',
                           icon: const Icon(Icons.close, size: 20),
                           onPressed: Get.back,
                         ),
@@ -213,7 +209,9 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
               }),
             _sortWidget(theme.colorScheme),
           ],
-          Obx(() => _buildBody(controller.loadingState.value)),
+          Obx(
+            () => _buildBody(controller.loadingState.value),
+          ),
         ],
       ),
     );
@@ -251,17 +249,17 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
         child: Row(
           spacing: 6,
           children: [
-            Obx(() {
-              final count = controller.count.value;
-              return count != -1
-                  ? Text(
-                      'video.there_are_0_related_replies'.trParams({
-                        'var0': NumUtils.numFormat(count),
-                      }),
-                      style: const TextStyle(fontSize: 13),
-                    )
-                  : const SizedBox.shrink();
-            }),
+            Obx(
+              () {
+                final count = controller.count.value;
+                return count != -1
+                    ? Text(
+                        '相关回复共${NumUtils.numFormat(count)}条',
+                        style: const TextStyle(fontSize: 13),
+                      )
+                    : const SizedBox.shrink();
+              },
+            ),
             IconButton(
               visualDensity: .compact,
               onPressed: () {
@@ -275,7 +273,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                 if (controller.isEnd && controller.foldCard == null) {
                   controller.buildTree();
                 } else if (controller.inFetchReply) {
-                  SmartDialog.showToast('reply.loading_comments'.tr);
+                  SmartDialog.showToast('正在拉取评论，请稍后');
                 } else {
                   if (controller.foldCard != null) {
                     controller.nextReplyRound();
@@ -292,15 +290,15 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                   }
                   showConfirmDialog(
                     context: context,
-                    title: Text('reply.load_all_for_threads'.tr),
-                    content: Text('reply.load_all_for_threads_desc'.tr),
+                    title: const Text('是否加载全部评论以显示线程化评论？'),
+                    content: const Text('这将消耗一定流量\n且可能导致IP或账号风控'),
                     onConfirm: controller.nextReplyRound,
                   );
                 }
               },
               icon: const Icon(Icons.view_comfortable_outlined, size: 22),
               color: colorScheme.outline,
-              tooltip: 'reply.thread_view'.tr,
+              tooltip: '线程化展示',
             ),
             Expanded(
               child: Obx(
@@ -428,7 +426,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
 
   void _onJumpToParent(ReplyInfo replyItem) {
     if (!controller.setIndexById(replyItem.parent)) {
-      SmartDialog.showToast('common.comment_deleted'.tr);
+      SmartDialog.showToast('评论可能已被删除');
     }
   }
 

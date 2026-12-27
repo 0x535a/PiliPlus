@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/msg.dart';
@@ -77,7 +76,7 @@ class LikeMeController
           pair.second.removeAt(index);
         }
         loadingState.refresh();
-        SmartDialog.showToast('dyn.delete_success'.tr);
+        SmartDialog.showToast('删除成功');
       } else {
         res.toast();
       }
@@ -93,7 +92,7 @@ class LikeMeController
     if (res.isSuccess) {
       item.noticeState = noticeState;
       loadingState.refresh();
-      SmartDialog.showToast('common.setup_successful'.tr);
+      SmartDialog.showToast('设置成功');
     } else {
       res.toast();
     }

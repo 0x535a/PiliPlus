@@ -1,5 +1,3 @@
-import 'package:get/get.dart';
-
 import 'dart:ffi';
 import 'dart:io' show File;
 import 'dart:typed_data';
@@ -126,7 +124,7 @@ abstract final class FontUtils {
       _ => true,
     }) {
       // TODO: ios/macos CTFontManagerCopyAvailableFontFamilyNames
-      SmartDialog.showToast('font.load_failed'.tr);
+      SmartDialog.showToast('加载系统字体失败');
     }
     return _fonts;
   }
@@ -173,20 +171,19 @@ abstract final class FontUtils {
     try {
       fc = FontConfig(DynamicLibrary.open('libfontconfig.so.1'));
     } catch (e) {
-      if (kDebugMode)
-        debugPrint('font.library_failed'.trParams({'var0': (e).toString()}));
+      if (kDebugMode) debugPrint('无法加载 Fontconfig 库: $e');
       return false;
     }
 
     final config = fc.FcInitLoadConfigAndFonts();
     if (config == nullptr) {
-      if (kDebugMode) debugPrint('font.init_failed'.tr);
+      if (kDebugMode) debugPrint('Fontconfig 初始化失败');
       return false;
     }
 
     final fontSet = fc.FcConfigGetFonts(config, FcSetName.FcSetSystem);
     if (fontSet == nullptr) {
-      if (kDebugMode) debugPrint('font.font_set_failed'.tr);
+      if (kDebugMode) debugPrint('无法获取系统字体集');
       fc.FcConfigDestroy(config);
       return false;
     }

@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/more_btn.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -103,7 +102,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
                         children: [
                           const SizedBox(width: 16),
                           Text(
-                            'pgc.anime_release_schedule'.tr,
+                            '追番时间表',
                             style: theme.textTheme.titleMedium,
                           ),
                           const SizedBox(width: 16),
@@ -139,14 +138,16 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
                               tabs: response.map(
                                 (item) {
                                   return Tab(
-                                    text: [
-                                      item.date,
-                                      if (item.isToday == 1)
-                                        'common.today'.tr
-                                      else if (item.dayOfWeek case final day?
-                                          when day >= 1 && day <= 7)
-                                        'pgc.weekday_$day'.tr,
-                                    ].nonNulls.join(' '),
+                                    text:
+                                        '${item.date} ${item.isToday == 1 ? '今天' : '周${const [
+                                                '一',
+                                                '二',
+                                                '三',
+                                                '四',
+                                                '五',
+                                                '六',
+                                                '日',
+                                              ][item.dayOfWeek! - 1]}'}',
                                   );
                                 },
                               ).toList(),
@@ -208,10 +209,10 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
   List<Widget> _buildRcmd(ThemeData theme) => [
     _buildRcmdTitle(theme),
     SliverPadding(
-      padding: EdgeInsets.only(
+      padding: const EdgeInsets.only(
         left: Style.safeSpace,
         right: Style.safeSpace,
-        bottom: MainNavigationClearance.of(context),
+        bottom: 100,
       ),
       sliver: Obx(
         () => _buildRcmdBody(controller.loadingState.value),
@@ -221,7 +222,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
 
   Widget _buildRcmdTitle(ThemeData theme) => SliverToBoxAdapter(
     child: Padding(
-      padding: EdgeInsets.only(
+      padding: const EdgeInsets.only(
         top: 10,
         bottom: 10,
         left: 16,
@@ -231,27 +232,26 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'enum.home.rcmd'.tr,
+            '推荐',
             style: theme.textTheme.titleMedium,
           ),
           moreTextButton(
-            padding: EdgeInsets.symmetric(vertical: 2),
+            padding: const EdgeInsets.symmetric(vertical: 2),
             onTap: () {
               if (widget.tabType == HomeTabType.bangumi) {
-                Get.to(PgcIndexPage());
+                Get.to(const PgcIndexPage());
               } else {
-                List<String> titles = [
-                  'enum.dynamics_tab.all'.tr,
-                  'enum.rank.movie'.tr,
-                  'download.tv_series'.tr,
-                  'download.documentary'.tr,
-                  'enum.rank.variety'.tr,
+                List<String> titles = const [
+                  '全部',
+                  '电影',
+                  '电视剧',
+                  '纪录片',
+                  '综艺',
                 ];
                 List<int> types = const [102, 2, 5, 3, 7];
                 Get.to(
-                  Scaffold(
-                    resizeToAvoidBottomInset: false,
-                    appBar: AppBar(title: Text('pgc.index'.tr)),
+                  SimpleScaffold(
+                    appBar: AppBar(title: const Text('索引')),
                     body: DefaultTabController(
                       length: types.length,
                       child: Builder(
@@ -358,24 +358,13 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
       children: [
         Obx(
           () => Text(
-            'pgc.recent_watches'.trParams({
-              'var0':
-                  (widget.tabType == HomeTabType.bangumi
-                          ? 'enum.fav_tab.bangumi'.tr
-                          : 'enum.fav_tab.cinema'.tr)
-                      .toString(),
-              'var1':
-                  (controller.followCount.value == -1
-                          ? ''
-                          : ' ${controller.followCount.value}')
-                      .toString(),
-            }),
+            '最近${widget.tabType == HomeTabType.bangumi ? '追番' : '追剧'}${controller.followCount.value == -1 ? '' : ' ${controller.followCount.value}'}',
             style: theme.textTheme.titleMedium,
           ),
         ),
         const Spacer(),
         IconButton(
-          tooltip: 'enum.webview_menu.refresh'.tr,
+          tooltip: '刷新',
           onPressed: () => controller
             ..followPage = 1
             ..followEnd = false
@@ -390,7 +379,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
               ? Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: moreTextButton(
-                    text: 'pgc.view_all'.tr,
+                    text: '查看全部',
                     onTap: () => Get.toNamed(
                       '/fav',
                       arguments: widget.tabType == HomeTabType.bangumi
@@ -433,13 +422,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
               )
             : Center(
                 child: Text(
-                  'pgc.no_watches'.trParams({
-                    'var0':
-                        (widget.tabType == HomeTabType.bangumi
-                                ? 'enum.fav_tab.bangumi'.tr
-                                : 'enum.fav_tab.cinema'.tr)
-                            .toString(),
-                  }),
+                  '还没有${widget.tabType == HomeTabType.bangumi ? '追番' : '追剧'}',
                 ),
               ),
       Error(:final errMsg) => Container(

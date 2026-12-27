@@ -6,6 +6,5 @@
     "editor.codeActionsOnSave": {
         "source.organizeImports": "explicit",
         // "source.fixAll": "explicit",
-    },
-    "dart.flutterSdkPath": ".fvm/flutter_sdk"
+    }
 }

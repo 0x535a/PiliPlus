@@ -166,7 +166,7 @@ class _LiveEmotePanelState extends State<LiveEmotePanel>
     child: TextButton.icon(
       onPressed: _emotePanelController.onReload,
       icon: const Icon(Icons.refresh),
-      label: Text(errMsg ?? 'common.no_data'.tr),
+      label: Text(errMsg ?? '没有数据'),
     ),
   );
 }

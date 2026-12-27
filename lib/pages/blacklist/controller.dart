@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/http/black.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -24,7 +23,7 @@ class BlackListController
     if (Accounts.main.isLogin) {
       queryData();
     } else {
-      loadingState.value = Error('http.fav_not_login'.tr);
+      loadingState.value = const Error('账号未登录');
     }
   }
 
@@ -44,9 +43,7 @@ class BlackListController
   Future<bool> onRemove(BuildContext context, int index, name, mid) async {
     final confirm = await showConfirmDialog(
       context: context,
-      title: Text(
-        'blacklist.are_you_sure_you_want'.trParams({'var0': (name).toString()}),
-      ),
+      title: Text('确定将 $name 移出黑名单？'),
     );
     if (confirm) {
       final result = await VideoHttp.relationMod(mid: mid, act: 6, reSrc: 11);
@@ -55,7 +52,7 @@ class BlackListController
           ..value.data!.removeAt(index)
           ..refresh();
         _total -= 1;
-        SmartDialog.showToast('common.removed_successfully'.tr);
+        SmartDialog.showToast('移除成功');
         return true;
       }
     }

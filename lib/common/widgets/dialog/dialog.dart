@@ -17,10 +17,8 @@ Future<bool> showConfirmDialog({
             TextButton(
               onPressed: Get.back,
               child: Text(
-                'common.cancel'.tr,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.outline,
-                ),
+                '取消',
+                style: TextStyle(color: ColorScheme.of(context).outline),
               ),
             ),
             TextButton(
@@ -28,7 +26,7 @@ Future<bool> showConfirmDialog({
                 Get.back(result: true);
                 onConfirm?.call();
               },
-              child: Text('common.confirm'.tr),
+              child: const Text('确认'),
             ),
           ],
         ),
@@ -47,7 +45,7 @@ Widget _statusItem({
     title: Padding(
       padding: const EdgeInsets.only(left: 10),
       child: Text(
-        'dialog.mark_as'.trParams({'text': (text).toString()}),
+        '标记为 $text',
         style: const TextStyle(fontSize: 14),
       ),
     ),
@@ -62,36 +60,16 @@ void showPgcFollowDialog({
   required int followStatus,
   required ValueChanged<int> onUpdateStatus,
 }) {
-  Widget statusItem({
-    required bool enabled,
-    required String text,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      dense: true,
-      enabled: enabled,
-      title: Padding(
-        padding: const EdgeInsets.only(left: 10),
-        child: Text(
-          'dialog.mark_as'.trParams({'text': text}),
-          style: const TextStyle(fontSize: 14),
-        ),
-      ),
-      trailing: !enabled ? const Icon(size: 22, Icons.check) : null,
-      onTap: onTap,
-    );
-  }
-
   showDialog(
     context: context,
     builder: (context) => SimpleDialog(
       clipBehavior: Clip.hardEdge,
       contentPadding: const EdgeInsets.symmetric(vertical: 12),
       children: [
-        ...[
-          (followStatus: 3, title: 'dialog.pgc.watched'.tr),
-          (followStatus: 2, title: 'dialog.pgc.watching'.tr),
-          (followStatus: 1, title: 'dialog.pgc.plan_to_watch'.tr),
+        ...const [
+          (followStatus: 3, title: '看过'),
+          (followStatus: 2, title: '在看'),
+          (followStatus: 1, title: '想看'),
         ].map(
           (item) => _statusItem(
             enabled: followStatus != item.followStatus,
@@ -107,7 +85,7 @@ void showPgcFollowDialog({
           title: Padding(
             padding: const EdgeInsets.only(left: 10),
             child: Text(
-              'dialog.pgc.cancel'.trParams({'type': type}),
+              '取消$type',
               style: const TextStyle(fontSize: 14),
             ),
           ),

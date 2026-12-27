@@ -34,26 +34,26 @@ class WhisperController extends CommonWhisperController<SessionMainReply> {
   void onInit() {
     super.onInit();
     msgFeedTopItems = [
-      (
-        name: 'enum.msg_unread.reply'.tr,
+      const (
+        name: "回复我的",
         icon: Icons.message_outlined,
         route: "/replyMe",
         enabled: true,
       ),
-      (
-        name: 'enum.msg_unread.at'.tr,
+      const (
+        name: "@我",
         icon: Icons.alternate_email_outlined,
         route: "/atMe",
         enabled: true,
       ),
       (
-        name: 'enum.msg_unread.like'.tr,
+        name: "收到的赞",
         icon: Icons.favorite_border_outlined,
         route: "/likeMe",
         enabled: !disableLikeMsg,
       ),
-      (
-        name: 'enum.msg_unread.sys_msg'.tr,
+      const (
+        name: "系统通知",
         icon: Icons.notifications_none_outlined,
         route: "/sysMsg",
         enabled: true,

@@ -152,14 +152,14 @@ class _SlideColorPickerState extends State<SlideColorPicker> {
                     Get.back();
                     widget.onChanged(null);
                   },
-                  child: Text('common.reset'.tr),
+                  child: const Text('重置'),
                 ),
               ],
               const Spacer(),
               TextButton(
                 onPressed: Get.back,
                 child: Text(
-                  'common.cancel'.tr,
+                  '取消',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.outline,
                   ),
@@ -170,7 +170,7 @@ class _SlideColorPickerState extends State<SlideColorPicker> {
                   Get.back();
                   widget.onChanged(DmUtils.decimalToColor(_rgb));
                 },
-                child: Text('common.confirm'.tr),
+                child: const Text('确定'),
               ),
               const SizedBox(width: 16),
             ],

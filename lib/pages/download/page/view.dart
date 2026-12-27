@@ -158,7 +158,7 @@ class _DownloadPagePageState extends State<DownloadPagePage>
               title: Text(widget.seasonInfo.title),
               actions: [
                 IconButton(
-                  tooltip: 'common.multi_select'.tr,
+                  tooltip: '多选',
                   onPressed: () {
                     if (enableMultiSelect) {
                       handleSelect();
@@ -233,7 +233,7 @@ class _DownloadPagePageState extends State<DownloadPagePage>
   void onRemove() {
     showConfirmDialog(
       context: context,
-      title: Text('download.confirm_delete_selected'.tr),
+      title: const Text('确定删除选中视频？'),
       onConfirm: () async {
         SmartDialog.showLoading();
         final watchProgress = GStorage.watchProgress;

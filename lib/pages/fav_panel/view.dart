@@ -98,13 +98,7 @@ class _FavPanelState extends State<FavPanel> {
                     minLeadingWidth: 0,
                     title: Text(item.title),
                     subtitle: Text(
-                      'fav.content_summary'.trParams({
-                        'count': (NumUtils.numFormat(item.mediaCount))
-                            .toString(),
-                        'full': (isFull ? 'fav.folder_full'.tr : '').toString(),
-                        'visibility': (BiliUtils.isPublicFavText(item.attr))
-                            .toString(),
-                      }),
+                      '${NumUtils.numFormat(item.mediaCount)}个内容${isFull ? '(已满)' : ''} · ${BiliUtils.isPublicFavText(item.attr)}',
                       style: textStyle,
                     ),
                     trailing: isFull
@@ -147,11 +141,11 @@ class _FavPanelState extends State<FavPanel> {
         AppBar(
           backgroundColor: Colors.transparent,
           leading: IconButton(
-            tooltip: 'common.close'.tr,
+            tooltip: '关闭',
             onPressed: Get.back,
             icon: const Icon(Icons.close_outlined),
           ),
-          title: Text('fav_panel.add_to_favorites'.tr),
+          title: const Text('添加到收藏夹'),
           actions: [
             TextButton.icon(
               onPressed: () => Get.toNamed('/createFav')?.then((data) {
@@ -166,7 +160,7 @@ class _FavPanelState extends State<FavPanel> {
                 }
               }),
               icon: Icon(Icons.add, color: colorScheme.primary),
-              label: Text('favorite.create'.tr),
+              label: const Text('新建收藏夹'),
               style: const ButtonStyle(
                 visualDensity: .compact,
                 padding: WidgetStatePropertyAll(
@@ -198,7 +192,7 @@ class _FavPanelState extends State<FavPanel> {
                   foregroundColor: colorScheme.outline,
                   backgroundColor: colorScheme.onInverseSurface,
                 ),
-                child: Text('common.cancel'.tr),
+                child: const Text('取消'),
               ),
               FilledButton.tonal(
                 onPressed: () {
@@ -206,7 +200,7 @@ class _FavPanelState extends State<FavPanel> {
                   widget.ctr.actionFavVideo();
                 },
                 style: const ButtonStyle(visualDensity: .compact),
-                child: Text('common.complete'.tr),
+                child: const Text('完成'),
               ),
             ],
           ),

@@ -24,16 +24,14 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _BlockType implements EnumWithLabel {
-  local('blacklist.local'),
-  online('blacklist.online'),
+  local('本地'),
+  online('在线'),
   ;
 
-  final String _labelKey;
-
   @override
-  String get label => _labelKey.tr;
+  final String label;
 
-  const _BlockType(this._labelKey);
+  _BlockType(this.label);
 }
 
 class BlackListPage extends StatefulWidget {
@@ -66,7 +64,7 @@ class _BlackListPageState extends State<BlackListPage>
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
-      appBar: AppBar(title: Text('setting.privacy.blocklist_mgmt'.tr)),
+      appBar: AppBar(title: const Text('黑名单管理')),
       body: Column(
         children: [
           TabBar(
@@ -118,7 +116,7 @@ class _BlackListPageState extends State<BlackListPage>
       return;
     }
     _blackListController.blackMids.add(intMid);
-    SmartDialog.showToast('live_room.blocked_successfully'.tr);
+    SmartDialog.showToast('屏蔽成功');
     setState(() {});
   }
 
@@ -126,7 +124,7 @@ class _BlackListPageState extends State<BlackListPage>
     var text = '';
     showConfirmDialog(
       context: context,
-      title: Text('blocklist.block_users'.tr),
+      title: const Text('屏蔽用户'),
       content: TextField(
         autofocus: true,
         textInputAction: .done,
@@ -149,7 +147,7 @@ class _BlackListPageState extends State<BlackListPage>
   void _showImportExportDialog() {
     showImportExportDialog<List>(
       context,
-      title: 'setting.privacy.subtitle'.tr,
+      title: '黑名单',
       localFileName: () => 'blackMids',
       onExport: () =>
           Utils.jsonEncoder.convert(_blackListController.blackMids.toList()),
@@ -171,12 +169,12 @@ class _BlackListPageState extends State<BlackListPage>
           mainAxisSize: .min,
           children: [
             FloatingActionButton(
-              tooltip: 'common.import_export'.tr,
+              tooltip: '导入/导出',
               onPressed: _showImportExportDialog,
               child: const Icon(Icons.swap_vert, size: 26),
             ),
             FloatingActionButton(
-              tooltip: 'common.add'.tr,
+              tooltip: '添加',
               onPressed: _showAddMidDialog,
               child: const Icon(Icons.add),
             ),
@@ -206,7 +204,7 @@ class _BlackListPageState extends State<BlackListPage>
                       onTap: (mid) => Get.toNamed('/member?mid=$mid'),
                       onLongPress: (_) => showConfirmDialog(
                         context: context,
-                        title: Text('blocklist.remove_confirm'.tr),
+                        title: const Text('确定移除该用户？'),
                         onConfirm: () {
                           _blackListController.blackMids.remove(mid);
                           setState(() {});
@@ -263,12 +261,7 @@ class _BlackListPageState extends State<BlackListPage>
                       style: const TextStyle(fontSize: 14),
                     ),
                     subtitle: Text(
-                      'blacklist.added_time'.trParams({
-                        'var0': (DateFormatUtils.format(
-                          item.mtime,
-                          format: DateFormatUtils.longFormatDs,
-                        )).toString(),
-                      }),
+                      '添加时间: ${DateFormatUtils.format(item.mtime, format: DateFormatUtils.longFormatDs)}',
                       maxLines: 1,
                       style: style,
                       overflow: TextOverflow.ellipsis,
@@ -288,7 +281,7 @@ class _BlackListPageState extends State<BlackListPage>
                           }
                         }
                       },
-                      child: Text('dyn.remove'.tr),
+                      child: const Text('移除'),
                     ),
                   );
                 },

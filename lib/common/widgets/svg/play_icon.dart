@@ -1,9 +1,7 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'dart:ui';
 
 import 'package:flutter/semantics.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PlayIcon extends LeafRenderObjectWidget {
   const PlayIcon({super.key, this.size = 60});
@@ -12,28 +10,19 @@ class PlayIcon extends LeafRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) {
-    return RenderPlay(size, 'player.play'.tr);
+    return RenderPlay(size);
   }
 
   @override
   void updateRenderObject(BuildContext context, RenderPlay renderObject) {
-    renderObject
-      ..imgSize = size
-      ..semanticLabel = 'player.play'.tr;
+    renderObject.imgSize = size;
   }
 }
 
 class RenderPlay extends RenderBox {
-  RenderPlay(this._imgSize, this._semanticLabel);
+  RenderPlay(this._imgSize);
 
   double _imgSize;
-  String _semanticLabel;
-  set semanticLabel(String value) {
-    if (_semanticLabel == value) return;
-    _semanticLabel = value;
-    markNeedsSemanticsUpdate();
-  }
-
   set imgSize(double value) {
     if (_imgSize == value) return;
     _imgSize = value;
@@ -70,7 +59,9 @@ class RenderPlay extends RenderBox {
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
-    config.label = _semanticLabel;
+    config
+      ..textDirection = .ltr
+      ..label = '播放';
   }
 
   /// [SvgPicture] can not parse mask filter

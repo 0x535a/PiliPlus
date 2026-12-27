@@ -1,7 +1,6 @@
 import 'dart:convert' show jsonEncode;
 import 'dart:io' show Cookie, Platform;
 
-import 'package:get/get.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -40,9 +39,7 @@ abstract final class LinuxCookieManager {
     ).clearAllWebsiteData();
     if (!result.isComplete) {
       final errors = result.failures.values.toSet().join('; ');
-      throw StateError(
-        errors.isEmpty ? 'webview.clear_data_failed'.tr : errors,
-      );
+      throw StateError(errors.isEmpty ? '未能清理全部网站数据' : errors);
     }
   }
 

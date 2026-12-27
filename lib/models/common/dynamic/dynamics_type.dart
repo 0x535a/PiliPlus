@@ -1,16 +1,14 @@
 import 'package:PiliPlus/models/common/enum_with_label.dart';
-import 'package:get/get.dart';
 
 enum DynamicsTabType implements EnumWithLabel {
-  all('enum.dynamics_tab.all'),
-  video('enum.dynamics_tab.video'),
-  pgc('enum.dynamics_tab.pgc'),
-  article('enum.dynamics_tab.article'),
-  up('enum.dynamics_tab.up'),
+  all('全部'),
+  video('投稿'),
+  pgc('番剧'),
+  article('专栏'),
+  up('UP'),
   ;
 
-  final String _labelKey;
-  const DynamicsTabType(this._labelKey);
-
-  String get label => _labelKey.tr;
+  @override
+  final String label;
+  const DynamicsTabType(this.label);
 }

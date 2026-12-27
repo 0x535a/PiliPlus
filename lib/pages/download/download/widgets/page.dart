@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
@@ -13,6 +12,8 @@ import 'package:PiliPlus/utils/bili_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
@@ -60,7 +61,7 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
                     Get.back();
                     showConfirmDialog(
                       context: context,
-                      title: Text('download.are_you_sure_to_delete'.tr),
+                      title: const Text('确定删除？'),
                       onConfirm: () async {
                         await GStorage.watchProgress.deleteAll(
                           pageInfo.entries.map((e) => e.cid.toString()),
@@ -71,45 +72,42 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
                       },
                     );
                   },
-                  child: Text(
-                    'common.delete'.tr,
-                    style: const TextStyle(fontSize: 14),
-                  ),
+                  child: const Text('删除'),
                 ),
                 DialogOption(
                   onPressed: () {
                     Get.back();
                     updatePageDm(pageInfo);
                   },
-                  child: Text('download.update_danmaku'.tr),
+                  child: const Text('更新弹幕'),
                 ),
                 DialogOption(
                   onPressed: () {
                     Get.back();
                     updatePageSeg(pageInfo);
                   },
-                  child: Text('download.update_segment_action'.tr),
+                  child: const Text('更新片段'),
                 ),
                 DialogOption(
                   onPressed: () {
                     Get.back();
                     updatePageSeasonInfo(pageInfo);
                   },
-                  child: Text('download.update_season_info'.tr),
+                  child: const Text('更新合集信息'),
                 ),
                 DialogOption(
                   onPressed: () {
                     Get.back();
                     updatePageVolume(pageInfo);
                   },
-                  child: Text('download.update_volume'.tr),
+                  child: const Text('更新音量均衡'),
                 ),
                 DialogOption(
                   onPressed: () {
                     Get.back();
                     updatePagePlayInfo(pageInfo);
                   },
-                  child: Text('download.update_play_info'.tr),
+                  child: const Text('更新字幕、分段信息'),
                 ),
               ],
             ),
@@ -150,9 +148,7 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
                     src: pageInfo.cover,
                   ),
                   PBadge(
-                    text: 'subscription.videos'.trParams({
-                      'var0': (pageInfo.entries.length).toString(),
-                    }),
+                    text: '${pageInfo.entries.length}个视频',
                     right: 6.0,
                     bottom: 6.0,
                     isBold: false,

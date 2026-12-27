@@ -58,7 +58,7 @@ abstract final class LoginUtils {
           accountService.isLogin.value = true;
         }
 
-        SmartDialog.showToast('login.success'.tr);
+        SmartDialog.showToast('main登录成功');
         if (response != Pref.userInfoCache) {
           await GStorage.userInfo.put('userInfoCache', response);
         }
@@ -66,10 +66,10 @@ abstract final class LoginUtils {
     } else {
       // 获取用户信息失败
       final errMsg = res.toString();
-      if (errMsg == 'video.account_not_logged_in'.tr) {
+      if (errMsg == '账号未登录') {
         await Accounts.deleteAll({account});
         SmartDialog.showNotify(
-          msg: 'login.failed'.trParams({'msg': errMsg}),
+          msg: '登录失败，请检查cookie是否正确，$errMsg',
           notifyType: .warning,
         );
       } else {

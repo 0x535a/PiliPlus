@@ -85,16 +85,8 @@ class _ViewPointsPageState extends State<ViewPointsPage>
         child: Row(
           children: [
             const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                'player.view_points'.tr,
-                style: TextStyle(fontSize: 16),
-              ),
-            ),
-            Text(
-              'player.segment_progress'.tr,
-              style: const TextStyle(fontSize: 16),
-            ),
+            const Expanded(child: Text('分段信息', style: TextStyle(fontSize: 16))),
+            const Text('分段进度条 ', style: TextStyle(fontSize: 16)),
             Obx(
               () => Transform.scale(
                 alignment: .centerLeft,
@@ -109,7 +101,7 @@ class _ViewPointsPageState extends State<ViewPointsPage>
               context: context,
               size: 30,
               icon: const Icon(Icons.clear),
-              tooltip: 'common.close'.tr,
+              tooltip: '关闭',
               onPressed: Get.back,
             ),
             const SizedBox(width: 16),
@@ -159,7 +151,11 @@ class _ViewPointsPageState extends State<ViewPointsPage>
           child: Row(
             crossAxisAlignment: .start,
             children: [
-              NetworkImgLayer(src: segment.url, width: 160, height: 100),
+              NetworkImgLayer(
+                src: segment.url,
+                width: 160,
+                height: 100,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

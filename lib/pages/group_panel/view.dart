@@ -61,7 +61,7 @@ class _GroupPanelState extends State<GroupPanel> {
       tags.isEmpty ? '0' : tags.join(','),
     );
     if (res.isSuccess) {
-      SmartDialog.showToast('group_panel.saved_successfully'.tr);
+      SmartDialog.showToast('保存成功');
       Get.back(result: tags);
     } else {
       res.toast();
@@ -133,17 +133,17 @@ class _GroupPanelState extends State<GroupPanel> {
         AppBar(
           backgroundColor: Colors.transparent,
           leading: IconButton(
-            tooltip: 'common.close'.tr,
+            tooltip: '关闭',
             onPressed: Get.back,
             icon: const Icon(Icons.close_outlined),
           ),
-          title: Text('group_panel.set_up_attention_groups'.tr),
+          title: const Text('设置关注分组'),
           actions: [
             TextButton.icon(
               onPressed: () =>
                   RequestUtils.createFavTag(context, _onCreateFavTag),
               icon: Icon(Icons.add, color: theme.colorScheme.primary),
-              label: Text('group_panel.create_new_group'.tr),
+              label: const Text('新建分组'),
               style: const ButtonStyle(
                 visualDensity: .compact,
                 padding: WidgetStatePropertyAll(
@@ -166,13 +166,7 @@ class _GroupPanelState extends State<GroupPanel> {
           child: FilledButton.tonal(
             onPressed: onSave,
             style: const ButtonStyle(visualDensity: .compact),
-            child: Obx(
-              () => Text(
-                showDefaultBtn.value
-                    ? 'group_panel.save_to_default_group'.tr
-                    : 'group_panel.save'.tr,
-              ),
-            ),
+            child: Obx(() => Text(showDefaultBtn.value ? '保存至默认分组' : '保存')),
           ),
         ),
       ],

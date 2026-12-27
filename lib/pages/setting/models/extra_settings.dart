@@ -40,32 +40,32 @@ import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
 List<SettingsModel> get extraSettings => [
   if (PlatformUtils.isDesktop) ...[
     SwitchModel(
-      title: 'setting.extra.minimize_on_exit'.tr,
+      title: '退出时最小化',
       leading: const Icon(Icons.exit_to_app),
       setKey: SettingBoxKey.minimizeOnExit,
       defaultVal: true,
       onChanged: (value) => WindowController.instance.minimizeOnExit = value,
     ),
     NormalModel(
-      title: 'setting.extra.download_path'.tr,
+      title: '缓存路径',
       getSubtitle: () => downloadPath,
       leading: const Icon(Icons.storage),
       onTap: _showDownPathDialog,
     ),
   ] else if (Platform.isAndroid)
     SwitchModel(
-      title: 'setting.extra.private_storage_access'.tr,
-      subtitle: 'setting.extra.private_storage_description'.tr,
+      title: '允许三方APP访问私有存储',
+      subtitle: '允许三方APP（例如MT管理器）通过访问外部存储的方式访问私有存储下的文件',
       leading: const Icon(Icons.storage),
       setKey: SettingBoxKey.enableDocProvider,
       defaultVal: Pref.enableDocProvider,
       onChanged: AndroidHelper.updateDocProvider,
     ),
   SplitModel(
-    normalModel: NormalModel.split(
-      title: 'setting.extra.sponsor_block'.tr,
-      subtitle: 'setting.extra.click_config'.tr,
-      leading: const Icon(CustomIcons.shield_play_arrow),
+    normalModel: const NormalModel.split(
+      title: '空降助手',
+      subtitle: '点击配置',
+      leading: Icon(CustomIcons.shield_play_arrow),
     ),
     switchModel: SwitchModel.split(
       defaultVal: false,
@@ -74,7 +74,7 @@ List<SettingsModel> get extraSettings => [
     ),
   ),
   PopupModel<SkipType>(
-    title: 'setting.extra.pgc_skip_type'.tr,
+    title: '番剧片头/片尾跳过类型',
     leading: const Icon(MdiIcons.debugStepOver),
     value: () => Pref.pgcSkipType,
     items: SkipType.values,
@@ -82,89 +82,84 @@ List<SettingsModel> get extraSettings => [
         .put(SettingBoxKey.pgcSkipType, value.index)
         .whenComplete(setState),
   ),
-  SwitchModel(
-    title: 'setting.extra.disable_ssl'.tr,
-    subtitle: 'setting.extra.disable_ssl_desc'.tr,
-    leading: const Icon(Icons.security),
+  const SwitchModel(
+    title: '禁用 SSL 证书验证',
+    subtitle: '谨慎开启，禁用容易受到中间人攻击',
+    leading: Icon(Icons.security),
     needReboot: true,
     setKey: SettingBoxKey.badCertificateCallback,
   ),
-  SwitchModel(
-    title: 'setting.extra.open_in_browser'.tr,
-    leading: const Icon(Icons.open_in_browser),
+  const SwitchModel(
+    title: '使用外部浏览器打开链接',
+    leading: Icon(Icons.open_in_browser),
     setKey: SettingBoxKey.openInBrowser,
     defaultVal: false,
   ),
   NormalModel(
-    title: 'setting.extra.touch_slop_h'.tr,
-    getSubtitle: () => 'setting.extra.touch_slop_h_cur'.trParams({
-      'value': (Pref.touchSlopH).toString(),
-      'default': (deviceTouchSlop).toString(),
-    }),
+    title: '横向滑动阈值',
+    getSubtitle: () => '当前:「${Pref.touchSlopH}」，系统默认值: $deviceTouchSlop',
     onTap: _showTouchSlopDialog,
     leading: const Icon(Icons.pan_tool_alt_outlined),
   ),
   NormalModel(
-    title: 'setting.extra.refresh_displacement'.tr,
+    title: '刷新指示器高度',
     leading: const Icon(Icons.height),
-    getSubtitle: () => 'setting.extra.refresh_distances'.trParams({
-      'var0': (Pref.refreshDisplacement).toString(),
-      'var1': (refreshDragExtent).toString(),
-    }),
+    getSubtitle: () =>
+        '当前指示器高度: ${Pref.refreshDisplacement}, 刷新滑动距离: $refreshDragExtent',
     onTap: _showRefreshDialog,
   ),
-  SwitchModel(
-    title: 'setting.extra.show_hot_rcmd'.tr,
-    subtitle: 'setting.extra.show_hot_rcmd_desc'.tr,
-    leading: const Icon(Icons.local_fire_department_outlined),
+  const SwitchModel(
+    title: '显示热门推荐',
+    subtitle: '热门页面显示每周必看等推荐内容入口',
+    leading: Icon(Icons.local_fire_department_outlined),
     setKey: SettingBoxKey.showHotRcmd,
     defaultVal: false,
     needReboot: true,
   ),
-  SwitchModel(
-    title: 'setting.extra.search_suggestion'.tr,
-    leading: const Icon(Icons.search),
+  const SwitchModel(
+    title: '搜索建议',
+    leading: Icon(Icons.search),
     setKey: SettingBoxKey.searchSuggestion,
     defaultVal: true,
   ),
-  SwitchModel(
-    title: 'setting.extra.record_search_history'.tr,
-    leading: const Icon(Icons.history),
+  const SwitchModel(
+    title: '记录搜索历史',
+    leading: Icon(Icons.history),
     setKey: SettingBoxKey.recordSearchHistory,
     defaultVal: true,
   ),
   SwitchModel(
-    title: 'setting.extra.preview_live_photo'.tr,
-    subtitle: 'setting.extra.preview_live_photo_desc'.tr,
+    title: '预览 Live Photo',
+    subtitle: '开启则以视频形式预览 Live Photo，否则预览静态图片',
     leading: const Icon(Icons.image_outlined),
     setKey: SettingBoxKey.enableLivePhoto,
     defaultVal: true,
     onChanged: (value) => ImageModel.enableLivePhoto = value,
   ),
   SwitchModel(
-    title: 'setting.extra.slide_dismiss_reply'.tr,
+    title: '侧滑关闭二级页面',
     leading: const Icon(CustomIcons.touch_app_rotate_270),
     setKey: SettingBoxKey.slideDismissReplyPage,
     defaultVal: Platform.isIOS,
     onChanged: (value) => CommonSlideMixin.slideDismissReplyPage = value,
   ),
-  SwitchModel(
-    title: 'setting.extra.pgc_timeline'.tr,
-    leading: const Icon(MdiIcons.chartTimelineVariantShimmer),
+  const SwitchModel(
+    title: '展示追番时间表',
+    leading: Icon(MdiIcons.chartTimelineVariantShimmer),
     setKey: SettingBoxKey.showPgcTimeline,
     defaultVal: true,
     needReboot: true,
   ),
   SwitchModel(
-    title: 'setting.extra.silent_download_img'.tr,
-    subtitle: 'setting.extra.silent_download_img_desc'.tr,
+    title: '静默下载图片',
+    subtitle: '不显示下载 Loading 弹窗',
     leading: const Icon(Icons.download_for_offline_outlined),
     setKey: SettingBoxKey.silentDownImg,
     defaultVal: false,
     onChanged: (value) => ImageUtils.silentDownImg = value,
   ),
   SwitchModel(
-    title: 'setting.extra.img_menu'.tr,
+    title: '长按/右键显示图片菜单',
     leading: const Icon(Icons.menu),
     setKey: SettingBoxKey.enableImgMenu,
     defaultVal: false,
@@ -177,26 +172,26 @@ List<SettingsModel> get extraSettings => [
       feedBack();
     },
     leading: const Icon(Icons.vibration_outlined),
-    title: 'setting.extra.feedback'.tr,
-    subtitle: 'setting.extra.feedback_desc'.tr,
+    title: '震动反馈',
+    subtitle: '请确定手机设置中已开启震动反馈',
   ),
-  SwitchModel(
-    title: 'setting.extra.hot_search'.tr,
-    subtitle: 'setting.extra.hot_search_desc'.tr,
-    leading: const Icon(Icons.data_thresholding_outlined),
+  const SwitchModel(
+    title: '大家都在搜',
+    subtitle: '是否展示「大家都在搜」',
+    leading: Icon(Icons.data_thresholding_outlined),
     setKey: SettingBoxKey.enableHotKey,
     defaultVal: true,
   ),
-  SwitchModel(
-    title: 'setting.extra.search_rcmd'.tr,
-    subtitle: 'setting.extra.search_rcmd_desc'.tr,
-    leading: const Icon(Icons.search_outlined),
+  const SwitchModel(
+    title: '搜索发现',
+    subtitle: '是否展示「搜索发现」',
+    leading: Icon(Icons.search_outlined),
     setKey: SettingBoxKey.enableSearchRcmd,
     defaultVal: true,
   ),
   SwitchModel(
-    title: 'setting.extra.search_default_word'.tr,
-    subtitle: 'setting.extra.search_default_word_desc'.tr,
+    title: '搜索默认词',
+    subtitle: '是否展示搜索框默认词',
     leading: const Icon(Icons.whatshot_outlined),
     setKey: SettingBoxKey.enableSearchWord,
     defaultVal: false,
@@ -211,70 +206,68 @@ List<SettingsModel> get extraSettings => [
       } catch (_) {}
     },
   ),
-  SwitchModel(
-    title: 'setting.extra.quick_fav'.tr,
-    subtitle: 'setting.extra.quick_fav_desc'.tr,
-    leading: const Icon(Icons.bookmark_add_outlined),
+  const SwitchModel(
+    title: '快速收藏',
+    subtitle: '点击设置默认收藏夹\n点按收藏至默认，长按选择文件夹',
+    leading: Icon(Icons.bookmark_add_outlined),
     setKey: SettingBoxKey.enableQuickFav,
     onTap: _showFavDialog,
     defaultVal: false,
   ),
-  SwitchModel(
-    title: 'setting.extra.ai_summary'.tr,
-    subtitle: 'setting.extra.ai_summary_desc'.tr,
-    leading: const Icon(Icons.engineering_outlined),
+  const SwitchModel(
+    title: '启用AI总结',
+    subtitle: '视频详情页开启AI总结',
+    leading: Icon(Icons.engineering_outlined),
     setKey: SettingBoxKey.enableAi,
     defaultVal: false,
   ),
-  SwitchModel(
-    title: 'setting.extra.disable_like_msg'.tr,
-    subtitle: 'setting.extra.disable_like_msg_desc'.tr,
-    leading: const Icon(Icons.beach_access_outlined),
+  const SwitchModel(
+    title: '消息页禁用"收到的赞"功能',
+    subtitle: '禁止打开入口，降低网络社交依赖',
+    leading: Icon(Icons.beach_access_outlined),
     setKey: SettingBoxKey.disableLikeMsg,
     defaultVal: false,
   ),
-  SwitchModel(
-    title: 'setting.extra.enable_http2'.tr,
-    leading: const Icon(Icons.swap_horizontal_circle_outlined),
+  const SwitchModel(
+    title: '启用HTTP/2',
+    leading: Icon(Icons.swap_horizontal_circle_outlined),
     setKey: SettingBoxKey.enableHttp2,
     defaultVal: false,
     needReboot: true,
   ),
-  NormalModel(
-    title: 'setting.extra.retry_count'.tr,
-    subtitle: 'setting.extra.retry_count_desc'.tr,
-    leading: const Icon(Icons.repeat),
+  const NormalModel(
+    title: '连接重试次数',
+    subtitle: '为0时禁用',
+    leading: Icon(Icons.repeat),
     onTap: _showReplyCountDialog,
   ),
-  NormalModel(
-    title: 'setting.extra.retry_delay'.tr,
-    subtitle: 'setting.extra.retry_delay_desc'.tr,
-    leading: const Icon(Icons.more_time_outlined),
+  const NormalModel(
+    title: '连接重试间隔',
+    subtitle: '实际间隔 = 间隔 * 第x次重试',
+    leading: Icon(Icons.more_time_outlined),
     onTap: _showReplyDelayDialog,
   ),
-  SplitModel(
+  const SplitModel(
     normalModel: NormalModel.split(
-      title: 'setting.extra.proxy'.tr,
-      subtitle: 'setting.extra.proxy_desc'.tr,
-      leading: const Icon(Icons.airplane_ticket_outlined),
+      title: '设置代理',
+      subtitle: '设置代理 host:port',
+      leading: Icon(Icons.airplane_ticket_outlined),
     ),
-    switchModel: const SwitchModel.split(
+    switchModel: SwitchModel.split(
       defaultVal: false,
       setKey: SettingBoxKey.enableSystemProxy,
       onTap: _showProxyDialog,
     ),
   ),
   NormalModel(
-    title: 'setting.extra.max_cache_size'.tr,
-    getSubtitle: () => 'setting.extra.max_cache_size_cur'.trParams({
-      'value': (Pref.maxCacheSize.formatSize).toString(),
-    }),
+    title: '最大缓存大小',
+    getSubtitle: () => '当前最大缓存大小: 「${Pref.maxCacheSize.formatSize}」',
     leading: const Icon(Icons.delete_outlined),
     onTap: _showCacheDialog,
   ),
   SwitchModel(
-    title: 'setting.extra.auto_update'.tr,
-    subtitle: 'setting.extra.auto_update_desc'.tr,
+    title: '检查更新',
+    subtitle: '每次启动时检查是否需要更新',
     leading: const Icon(Icons.system_update_alt),
     setKey: SettingBoxKey.autoUpdate,
     defaultVal: true,
@@ -298,14 +291,14 @@ void _showDownPathDialog(BuildContext context, VoidCallback setState) {
             Get.back();
             PathUtils.openDir(downloadPath);
           },
-          child: Text('webview.open'.tr),
+          child: const Text('打开'),
         ),
         DialogOption(
           onPressed: () {
             Get.back();
             Utils.copyText(downloadPath);
           },
-          child: Text('common.copy'.tr, style: const TextStyle(fontSize: 14)),
+          child: const Text('复制', style: TextStyle(fontSize: 14)),
         ),
         DialogOption(
           onPressed: () {
@@ -317,7 +310,7 @@ void _showDownPathDialog(BuildContext context, VoidCallback setState) {
             Get.find<DownloadService>().initDownloadList();
             GStorage.setting.delete(SettingBoxKey.downloadPath);
           },
-          child: Text('common.reset'.tr, style: const TextStyle(fontSize: 14)),
+          child: const Text('重置', style: TextStyle(fontSize: 14)),
         ),
         DialogOption(
           onPressed: () async {
@@ -335,10 +328,7 @@ void _showDownPathDialog(BuildContext context, VoidCallback setState) {
             Get.find<DownloadService>().initDownloadList();
             GStorage.setting.put(SettingBoxKey.downloadPath, path);
           },
-          child: Text(
-            'setting.extra.set_new_path'.tr,
-            style: const TextStyle(fontSize: 14),
-          ),
+          child: const Text('设置新路径', style: TextStyle(fontSize: 14)),
         ),
       ],
     ),
@@ -350,7 +340,7 @@ void _showTouchSlopDialog(BuildContext context, VoidCallback setState) {
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('setting.extra.touch_slop_h'.tr),
+      title: const Text('横向滑动阈值'),
       content: TextFormField(
         autofocus: true,
         initialValue: initialValue,
@@ -362,7 +352,7 @@ void _showTouchSlopDialog(BuildContext context, VoidCallback setState) {
         TextButton(
           onPressed: Get.back,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(color: ColorScheme.of(context).outline),
           ),
         ),
@@ -378,7 +368,7 @@ void _showTouchSlopDialog(BuildContext context, VoidCallback setState) {
               SmartDialog.showToast(e.toString());
             }
           },
-          child: Text('common.confirm'.tr),
+          child: const Text('确定'),
         ),
       ],
     ),
@@ -392,7 +382,7 @@ Future<void> _showRefreshDialog(
   final res = await showDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
-      title: Text('setting.extra.refresh_displacement'.tr),
+      title: const Text('刷新指示器高度'),
       min: 10.0,
       max: 100.0,
       divisions: 9,
@@ -432,14 +422,14 @@ Future<void> _showFavDialog(BuildContext context) async {
         context: context,
         builder: (context) => AlertDialog(
           clipBehavior: Clip.hardEdge,
-          title: Text('setting.extra.select_default_fav'.tr),
+          title: const Text('选择默认收藏夹'),
           contentPadding: const EdgeInsets.only(top: 5, bottom: 18),
           content: SingleChildScrollView(
             child: RadioGroup(
               onChanged: (value) {
                 Get.back();
                 GStorage.setting.put(SettingBoxKey.quickFavId, value);
-                SmartDialog.showToast('common.set_success'.tr);
+                SmartDialog.showToast('设置成功');
               },
               groupValue: quickFavId,
               child: Column(
@@ -471,7 +461,7 @@ Future<void> _showReplyCountDialog(
   final res = await showDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
-      title: Text('setting.extra.retry_count'.tr),
+      title: const Text('连接重试次数'),
       min: 0,
       max: 8,
       divisions: 8,
@@ -482,7 +472,7 @@ Future<void> _showReplyCountDialog(
   if (res != null) {
     await GStorage.setting.put(SettingBoxKey.retryCount, res.toInt());
     setState();
-    SmartDialog.showToast('common.reboot_effect'.tr);
+    SmartDialog.showToast('重启生效');
   }
 }
 
@@ -493,7 +483,7 @@ Future<void> _showReplyDelayDialog(
   final res = await showDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
-      title: Text('setting.extra.retry_delay'.tr),
+      title: const Text('连接重试间隔'),
       min: 0,
       max: 1000,
       divisions: 10,
@@ -505,7 +495,7 @@ Future<void> _showReplyDelayDialog(
   if (res != null) {
     await GStorage.setting.put(SettingBoxKey.retryDelay, res.toInt());
     setState();
-    SmartDialog.showToast('common.reboot_effect'.tr);
+    SmartDialog.showToast('重启生效');
   }
 }
 
@@ -516,18 +506,18 @@ void _showProxyDialog(BuildContext context) {
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('setting.extra.proxy'.tr),
+      title: const Text('设置代理'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(height: 6),
           TextFormField(
             initialValue: systemProxyHost,
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               isDense: true,
-              labelText: 'setting.extra.proxy_host_label'.tr,
-              border: const OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(6)),
+              labelText: '请输入Host，使用 . 分割',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(6)),
               ),
             ),
             onChanged: (e) => systemProxyHost = e,
@@ -536,12 +526,10 @@ void _showProxyDialog(BuildContext context) {
           TextFormField(
             initialValue: systemProxyPort,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               isDense: true,
-              labelText: 'setting.extra.proxy_port_label'.tr,
-              border: const OutlineInputBorder(
-                borderRadius: const .all(.circular(6)),
-              ),
+              labelText: '请输入Port',
+              border: OutlineInputBorder(borderRadius: .all(.circular(6))),
             ),
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             onChanged: (e) => systemProxyPort = e,
@@ -552,7 +540,7 @@ void _showProxyDialog(BuildContext context) {
         TextButton(
           onPressed: Get.back,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(color: ColorScheme.of(context).outline),
           ),
         ),
@@ -568,7 +556,7 @@ void _showProxyDialog(BuildContext context) {
               systemProxyPort,
             );
           },
-          child: Text('common.confirm_updated'.tr),
+          child: const Text('确认'),
         ),
       ],
     ),
@@ -580,7 +568,7 @@ void _showCacheDialog(BuildContext context, VoidCallback setState) {
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('setting.extra.max_cache_size'.tr),
+      title: const Text('最大缓存大小'),
       content: TextField(
         maxLength: 6,
         autofocus: true,
@@ -593,7 +581,7 @@ void _showCacheDialog(BuildContext context, VoidCallback setState) {
         TextButton(
           onPressed: Get.back,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(color: ColorScheme.of(context).outline),
           ),
         ),
@@ -611,7 +599,7 @@ void _showCacheDialog(BuildContext context, VoidCallback setState) {
               SmartDialog.showToast(e.toString());
             }
           },
-          child: Text('common.confirm'.tr),
+          child: const Text('确定'),
         ),
       ],
     ),

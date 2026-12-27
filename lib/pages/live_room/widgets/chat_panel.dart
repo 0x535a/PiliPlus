@@ -93,11 +93,11 @@ class LiveRoomChatPanel extends StatelessWidget {
                           TextSpan(
                             children: [
                               if (item.extra.mid == liveRoomController.ruid)
-                                WidgetSpan(
+                                const WidgetSpan(
                                   child: Padding(
-                                    padding: const .only(right: 4),
+                                    padding: .only(right: 4),
                                     child: PBadge(
-                                      text: 'live.broadcaster'.tr,
+                                      text: '主播',
                                       isStack: false,
                                       type: .line_primary,
                                     ),
@@ -162,7 +162,7 @@ class LiveRoomChatPanel extends StatelessWidget {
                   ..superChatMsg.insert(0, item)
                   ..addDm(item);
               },
-              child: Text('live_room.debug_add_superchat'.tr),
+              child: const Text('add superchat'),
             ),
           ),
           Positioned(
@@ -174,7 +174,7 @@ class LiveRoomChatPanel extends StatelessWidget {
                   liveRoomController.superChatMsg.removeLast();
                 }
               },
-              child: Text('live_room.debug_remove_superchat'.tr),
+              child: const Text('remove superchat'),
             ),
           ),
         ],
@@ -208,10 +208,8 @@ class LiveRoomChatPanel extends StatelessWidget {
                       TextSpan(
                         children: [
                           TextSpan(
-                            text: 'live_room.superchat_count'.trParams({
-                              'count':
-                                  '${liveRoomController.superChatMsg.length}',
-                            }),
+                            text:
+                                'SC(${liveRoomController.superChatMsg.length})',
                           ),
                           const WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
@@ -237,7 +235,7 @@ class LiveRoomChatPanel extends StatelessWidget {
                   child: ElevatedButton.icon(
                     style: const ButtonStyle(visualDensity: .comfortable),
                     icon: const Icon(Icons.arrow_downward_rounded, size: 20),
-                    label: Text('live_room.back_to_bottom'.tr),
+                    label: const Text('回到底部'),
                     onPressed: liveRoomController.handleJumpToBottom,
                   ),
                 )
@@ -349,18 +347,12 @@ class LiveRoomChatPanel extends StatelessWidget {
         PopupMenuItem(
           height: 38,
           onTap: () => Utils.copyText(Utils.jsonEncoder.convert(item.toJson())),
-          child: Text(
-            'live_room.copy_barrage_information'.tr,
-            style: const TextStyle(fontSize: 13),
-          ),
+          child: const Text('复制弹幕信息', style: TextStyle(fontSize: 13)),
         ),
         PopupMenuItem(
           height: 38,
           onTap: () => Get.toNamed('/member?mid=${item.extra.mid}'),
-          child: Text(
-            'live_room.go_to_tas_personal_space'.tr,
-            style: const TextStyle(fontSize: 13),
-          ),
+          child: const Text('去TA的个人空间', style: TextStyle(fontSize: 13)),
         ),
         if (liveRoomController.isMainLogin) ...[
           PopupMenuItem(
@@ -377,15 +369,12 @@ class LiveRoomChatPanel extends StatelessWidget {
                 type: 1,
               );
               if (res.isSuccess) {
-                SmartDialog.showToast('live_room.blocked_successfully'.tr);
+                SmartDialog.showToast('屏蔽成功');
               } else {
                 res.toast();
               }
             },
-            child: Text(
-              'live_room.block_sender'.tr,
-              style: const TextStyle(fontSize: 13),
-            ),
+            child: const Text('屏蔽发送者', style: TextStyle(fontSize: 13)),
           ),
           PopupMenuItem(
             height: 38,
@@ -395,10 +384,7 @@ class LiveRoomChatPanel extends StatelessWidget {
               msg: item.text,
               extra: item.extra,
             ),
-            child: Text(
-              'live_room.report_selected_barrage'.tr,
-              style: const TextStyle(fontSize: 13),
-            ),
+            child: const Text('举报选中弹幕', style: TextStyle(fontSize: 13)),
           ),
         ],
       ],

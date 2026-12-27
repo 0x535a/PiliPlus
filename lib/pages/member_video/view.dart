@@ -184,7 +184,7 @@ class _MemberVideoState extends State<MemberVideo>
                           _jumpToIndex(locatedIndex);
                         }
                       },
-                      label: Text('member_video.go_to_last_viewed'.tr),
+                      label: const Text('定位至上次观看'),
                     ),
                   ),
                 )
@@ -262,7 +262,7 @@ class _MemberVideoState extends State<MemberVideo>
     final count = _controller.count;
     if (count != null) {
       return Text(
-        'member_video.total_videos'.trParams({'var0': (count).toString()}),
+        '共$count视频',
         style: const TextStyle(fontSize: 13),
       );
     }
@@ -285,7 +285,7 @@ class _MemberVideoState extends State<MemberVideo>
             color: theme.colorScheme.secondary,
           ),
           label: Text(
-            episodicButton?.text ?? 'player.play_all'.tr,
+            episodicButton?.text ?? '播放全部',
             style: TextStyle(
               fontSize: 13,
               color: theme.colorScheme.secondary,

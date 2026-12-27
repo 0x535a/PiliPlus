@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -116,7 +115,7 @@ class LiveItem extends StatelessWidget {
             style: const TextStyle(fontSize: 11, color: Colors.white),
           ),
           Text(
-            'search_panel.onlookers'.trParams({'var0': (NumUtils.numFormat(online)).toString()}),
+            '${NumUtils.numFormat(online)}围观',
             style: const TextStyle(fontSize: 11, color: Colors.white),
           ),
         ],

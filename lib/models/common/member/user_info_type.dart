@@ -1,15 +1,13 @@
 import 'package:material_ui/material_ui.dart' show Alignment;
-import 'package:get/get.dart';
 
 enum UserInfoType {
-  fan('enum.user_info.fan', .centerLeft),
-  follow('enum.user_info.follow', .center),
-  like('enum.user_info.like', .centerRight),
+  fan('粉丝', .centerLeft),
+  follow('关注', .center),
+  like('获赞', .centerRight),
   ;
 
-  final String _titleKey;
+  final String title;
   final Alignment alignment;
 
-  const UserInfoType(this._titleKey, this.alignment);
-  String get title => _titleKey.tr;
+  const UserInfoType(this.title, this.alignment);
 }

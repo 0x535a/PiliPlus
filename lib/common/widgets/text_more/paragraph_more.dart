@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/rendering.dart'
     show
@@ -52,7 +51,7 @@ class RenderParagraphMore extends RenderParagraph {
 
   TextSpan _moreTextSpan([TextStyle? style]) => TextSpan(
     style: (style ?? text.style!).copyWith(color: _primary),
-    text: 'common.view_more'.tr,
+    text: '查看更多',
     recognizer: _tapGestureRecognizer,
   );
   TextPainter? _morePainter;

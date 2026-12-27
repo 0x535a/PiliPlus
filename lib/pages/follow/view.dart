@@ -90,13 +90,10 @@ class _FollowPageState extends State<FollowPage>
 
   PreferredSizeWidget get _buildAppBar => AppBar(
     title: _followController.isOwner
-        ? Text('common.my_follow'.tr)
+        ? const Text('我的关注')
         : Obx(() {
             final name = _followController.name.value;
-            if (name != null)
-              return Text(
-                'follow.s_following'.trParams({'var0': (name).toString()}),
-              );
+            if (name != null) return Text('$name的关注');
             return const SizedBox.shrink();
           }),
     actions: _followController.isOwner
@@ -107,7 +104,7 @@ class _FollowPageState extends State<FollowPage>
                 _followController.onCreateFavTag,
               ),
               icon: const Icon(Icons.add),
-              tooltip: 'request.new_group'.tr,
+              tooltip: '新建分组',
             ),
             IconButton(
               onPressed: () {
@@ -117,7 +114,7 @@ class _FollowPageState extends State<FollowPage>
                 Get.to(FollowTagSortPage(controller: _followController));
               },
               icon: const Icon(Icons.sort),
-              tooltip: 'follow.group_sorting'.tr,
+              tooltip: '分组排序',
             ),
             IconButton(
               onPressed: () => Get.toNamed(
@@ -127,19 +124,19 @@ class _FollowPageState extends State<FollowPage>
                 },
               ),
               icon: const Icon(Icons.search_outlined),
-              tooltip: 'common.search'.tr,
+              tooltip: '搜索',
             ),
             PopupMenuButton(
               icon: const Icon(Icons.more_vert),
               itemBuilder: (context) => [
                 PopupMenuItem(
                   onTap: () => Get.toNamed('/blackListPage'),
-                  child: Row(
+                  child: const Row(
                     spacing: 10,
                     mainAxisSize: .min,
                     children: [
-                      const Icon(Icons.block, size: 19),
-                      Text('setting.privacy.blocklist_mgmt'.tr),
+                      Icon(Icons.block, size: 19),
+                      Text('黑名单管理'),
                     ],
                   ),
                 ),
@@ -239,7 +236,7 @@ class _FollowPageState extends State<FollowPage>
               String tagName = item.name!;
               showConfirmDialog(
                 context: context,
-                title: Text('follow.edit_group_name'.tr),
+                title: const Text('编辑分组名称'),
                 content: TextFormField(
                   autofocus: true,
                   initialValue: tagName,
@@ -256,25 +253,19 @@ class _FollowPageState extends State<FollowPage>
                 },
               );
             },
-            child: Text(
-              'follow.modify_name'.tr,
-              style: const TextStyle(fontSize: 14),
-            ),
+            child: const Text('修改名称', style: TextStyle(fontSize: 14)),
           ),
           DialogOption(
             onPressed: () {
               Get.back();
               showConfirmDialog(
                 context: context,
-                title: Text('follow.delete_group'.tr),
-                content: Text('follow.after_deletion_will_the_users'.tr),
+                title: const Text('删除分组'),
+                content: const Text('删除后，该分组下的用户依旧保留？'),
                 onConfirm: () => _followController.onDelTag(index, item.tagid!),
               );
             },
-            child: Text(
-              'follow.delete_group'.tr,
-              style: const TextStyle(fontSize: 14),
-            ),
+            child: const Text('删除分组', style: TextStyle(fontSize: 14)),
           ),
         ],
       ),

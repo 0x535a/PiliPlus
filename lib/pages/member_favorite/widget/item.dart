@@ -68,16 +68,16 @@ class MemberFavItem extends StatelessWidget {
                     src: item.cover,
                   ),
                   if (item.type == 21)
-                    PBadge(
+                    const PBadge(
                       right: 6,
                       top: 6,
-                      text: 'enum.episode.season'.tr,
+                      text: '合集',
                     )
                   else if (item.type == 11)
-                    PBadge(
+                    const PBadge(
                       right: 6,
                       top: 6,
-                      text: 'member.collections'.tr,
+                      text: '收藏夹',
                     ),
                 ],
               ),
@@ -95,12 +95,12 @@ class MemberFavItem extends StatelessWidget {
                     const Spacer(),
                     Text(
                       item.type == 0
-                          ? 'member_favorite.content_1'.trParams({'var0': (item.mediaCount).toString(), 'var1': (BiliUtils.isPublicFavText(item.attr)).toString()})
+                          ? '${item.mediaCount}个内容 · ${BiliUtils.isPublicFavText(item.attr)}'
                           : item.type == 11
-                          ? 'member_favorite.content_1'.trParams({'var0': (item.mediaCount).toString(), 'var1': (item.upper?.name).toString()})
+                          ? '${item.mediaCount}个内容 · ${item.upper?.name}'
                           : item.type == 21
-                          ? 'member_favorite.created_by_n_videos_played'.trParams({'var0': (item.upper?.name).toString(), 'var1': (item.mediaCount).toString(), 'var2': (NumUtils.numFormat(item.viewCount)).toString()})
-                          : 'common.content'.trParams({'var0': (item.mediaCount).toString()}),
+                          ? '创建者: ${item.upper?.name}\n${item.mediaCount}个视频 · ${NumUtils.numFormat(item.viewCount)}播放'
+                          : '${item.mediaCount}个内容',
                       style: TextStyle(
                         fontSize: 12,
                         color: theme.colorScheme.outline,

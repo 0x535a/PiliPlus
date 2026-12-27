@@ -217,14 +217,9 @@ SettingsModel getBanWordModel({
     leading: const Icon(Icons.filter_alt_outlined),
     title: title,
     getSubtitle: () {
-      final subtitle = banWord.isEmpty
-          ? 'setting.model.tap_to_add'.tr
-          : banWord;
+      final subtitle = banWord.isEmpty ? "点击添加" : banWord;
       if (banScope != null) {
-        return 'setting.model.scope_subtitle'.trParams({
-          'scope': (banScope).toString(),
-          'subtitle': (subtitle).toString(),
-        });
+        return '作用域: $banScope\n$subtitle';
       }
       return subtitle;
     },
@@ -239,7 +234,7 @@ SettingsModel getBanWordModel({
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('setting.model.ban_word_hint'.tr),
+              const Text('使用|隔开，如：尝试|测试'),
               TextFormField(
                 autofocus: true,
                 initialValue: editValue,
@@ -254,18 +249,18 @@ SettingsModel getBanWordModel({
             TextButton(
               onPressed: Get.back,
               child: Text(
-                'common.cancel'.tr,
+                '取消',
                 style: TextStyle(color: ColorScheme.of(context).outline),
               ),
             ),
             TextButton(
-              child: Text('common.save'.tr),
+              child: const Text('保存'),
               onPressed: () {
                 Get.back();
                 banWord = editValue;
                 setState();
                 onChanged(RegExp(banWord, caseSensitive: false));
-                SmartDialog.showToast('common.saved'.tr);
+                SmartDialog.showToast('已保存');
                 GStorage.setting.put(key, banWord);
               },
             ),
@@ -290,41 +285,26 @@ SettingsModel getVideoFilterSelectModel({
   assert(!isFilter || onChanged != null);
   int value = GStorage.setting.get(key, defaultValue: defaultValue);
   return NormalModel(
-    title: isFilter
-        ? 'setting.model.filter_title'.trParams({'title': title})
-        : title,
+    title: '$title${isFilter ? '过滤' : ''}',
     leading: const Icon(Icons.timelapse_outlined),
     subtitle: subtitle,
     getSubtitle: subtitle == null
         ? () {
             if (isFilter) {
-              final subtitle = 'setting.model.filter_subtitle'.trParams({
-                'title': title,
-                'value': '$value${suffix ?? ""}',
-              });
+              final subtitle = '过滤掉$title小于「$value${suffix ?? ""}」的视频';
               if (filterScope != null) {
-                return 'setting.model.scope_subtitle'.trParams({
-                  'scope': (filterScope).toString(),
-                  'subtitle': (subtitle).toString(),
-                });
+                return '作用域: $filterScope\n$subtitle';
               }
               return subtitle;
             }
-            return 'setting.model.current_value'.trParams({
-              'title': title,
-              'value': '$value${suffix ?? ""}',
-            });
+            return '当前$title:「$value${suffix ?? ""}」';
           }
         : null,
     onTap: (context, setState) async {
       var result = await showDialog<int>(
         context: context,
         builder: (context) => SelectDialog<int>(
-          title:
-              (isFilter
-                      ? 'setting.model.select_filter'
-                      : 'setting.model.select_value')
-                  .trParams({'title': title}),
+          title: '选择$title${isFilter ? '（0即不过滤）' : ''}',
           value: value,
           values:
               (values
@@ -332,7 +312,7 @@ SettingsModel getVideoFilterSelectModel({
                     ..sort())
                   .map((e) => (e, suffix == null ? e.toString() : '$e $suffix'))
                   .toList()
-                ..add((-1, 'common.custom'.tr)),
+                ..add((-1, '自定义')),
         ),
       );
       if (result != null) {
@@ -341,9 +321,7 @@ SettingsModel getVideoFilterSelectModel({
           await showDialog(
             context: context,
             builder: (context) => AlertDialog(
-              title: Text(
-                'setting.model.custom_title'.trParams({'title': title}),
-              ),
+              title: Text('自定义$title'),
               content: TextField(
                 autofocus: true,
                 onChanged: (value) => valueStr = value,
@@ -355,7 +333,7 @@ SettingsModel getVideoFilterSelectModel({
                 TextButton(
                   onPressed: Get.back,
                   child: Text(
-                    'common.cancel'.tr,
+                    '取消',
                     style: TextStyle(color: ColorScheme.of(context).outline),
                   ),
                 ),
@@ -368,7 +346,7 @@ SettingsModel getVideoFilterSelectModel({
                       SmartDialog.showToast(e.toString());
                     }
                   },
-                  child: Text('common.confirm'.tr),
+                  child: const Text('确定'),
                 ),
               ],
             ),

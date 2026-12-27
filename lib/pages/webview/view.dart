@@ -161,14 +161,11 @@ class _WebviewPageState extends State<WebviewPage> with RouteAware {
           if (Platform.isLinux) {
             await LinuxCookieManager.clearAllWebsiteData();
             _linuxController?.reload();
-            SmartDialog.showToast(
-              'webview.cache_refreshed'.tr,
-              alignment: Alignment.topCenter,
-            );
+            SmartDialog.showToast('已清理缓存并刷新', alignment: Alignment.topCenter);
           } else {
             await InAppWebViewController.clearAllCache();
             await _webViewController?.clearHistory();
-            SmartDialog.showToast('webview.cleaned'.tr);
+            SmartDialog.showToast('已清理');
           }
         } catch (e) {
           SmartDialog.showToast(e.toString());
@@ -195,15 +192,10 @@ class _WebviewPageState extends State<WebviewPage> with RouteAware {
             }
           }
           _linuxController?.reload();
-          SmartDialog.showToast(
-            'webview.cookie_refreshing'.tr,
-            alignment: Alignment.topCenter,
-          );
+          SmartDialog.showToast('设置成功，正在刷新网页', alignment: Alignment.topCenter);
         } else {
           await LoginUtils.setWebCookie();
-          SmartDialog.showToast(
-            'webview.setup_successful_refresh_or_reopen'.tr,
-          );
+          SmartDialog.showToast('设置成功，刷新或重新打开网页');
         }
         break;
     }
@@ -466,9 +458,7 @@ document.styleSheets[0].insertRule('#app__display-area > div.control-panel {disp
                             final url = request.url.toString();
                             return AlertDialog(
                               title: Text(
-                                'webview.download_file'.trParams({
-                                  'var0': (suggestedFilename).toString(),
-                                }),
+                                '下载文件: $suggestedFilename ?',
                                 style: const TextStyle(fontSize: 18),
                               ),
                               content: SelectionText(url),
@@ -476,7 +466,7 @@ document.styleSheets[0].insertRule('#app__display-area > div.control-panel {disp
                                 TextButton(
                                   onPressed: Get.back,
                                   child: Text(
-                                    'common.cancel'.tr,
+                                    '取消',
                                     style: TextStyle(
                                       color: Theme.of(context)
                                           .colorScheme
@@ -489,11 +479,7 @@ document.styleSheets[0].insertRule('#app__display-area > div.control-panel {disp
                                     Get.back();
                                     PageUtils.launchURL(url);
                                   },
-                                  child: Text(
-                                    'webview.ok'.trParams({
-                                      'var0': (fileSize).toString(),
-                                    }),
-                                  ),
+                                  child: Text('确定 ($fileSize)'),
                                 ),
                               ],
                             );
@@ -543,9 +529,9 @@ document.styleSheets[0].insertRule('#app__display-area > div.control-panel {disp
                       final snackBar = SnackBar(
                         persist: false,
                         showCloseIcon: true,
-                        content: Text('webview.the_current_web_page_will'.tr),
+                        content: const Text('当前网页将要打开外部链接，是否打开'),
                         action: SnackBarAction(
-                          label: 'webview.open'.tr,
+                          label: '打开',
                           onPressed: () => PageUtils.launchURL(url),
                         ),
                       );

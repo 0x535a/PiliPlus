@@ -36,10 +36,10 @@ class _WhisperPageState extends State<WhisperPage> {
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text('home.msg_tooltip'.tr),
+        title: const Text('消息'),
         actions: [
           IconButton(
-            tooltip: 'whisper.add_new_fans'.tr,
+            tooltip: '新增粉丝',
             onPressed: () => Get.toNamed(
               '/webview',
               parameters: {
@@ -209,7 +209,7 @@ class _WhisperPageState extends State<WhisperPage> {
               ),
               onTap: () {
                 if (!item.enabled) {
-                  SmartDialog.showToast('whisper.disabled'.tr);
+                  SmartDialog.showToast('已禁用');
                   return;
                 }
                 _controller.unreadCounts[index] = 0;

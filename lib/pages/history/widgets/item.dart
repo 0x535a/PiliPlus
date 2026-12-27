@@ -93,7 +93,7 @@ class HistoryItem extends StatelessWidget {
               height: 29,
               child: PopupMenuButton(
                 padding: EdgeInsets.zero,
-                tooltip: 'history.function_menu'.tr,
+                tooltip: '功能菜单',
                 icon: Icon(
                   Icons.more_vert_outlined,
                   color: theme.colorScheme.outline,
@@ -114,45 +114,37 @@ class HistoryItem extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'history.visit'.trParams({
-                              'var0': (item.authorName).toString(),
-                            }),
+                            '访问：${item.authorName}',
                             style: const TextStyle(fontSize: 13),
                           ),
                         ],
                       ),
                     ),
                   if (business != 'pgc' &&
-                      item.badge != 'history.fan_drama'.tr &&
-                      item.tagName?.contains('history.animation'.tr) != true &&
+                      item.badge != '番剧' &&
+                      item.tagName?.contains('动画') != true &&
                       business != 'live' &&
                       business?.contains('article') != true)
                     PopupMenuItem(
                       onTap: () =>
                           UserHttp.toViewLater(bvid: item.history.bvid),
                       height: 38,
-                      child: Row(
+                      child: const Row(
                         children: [
-                          const Icon(Icons.watch_later_outlined, size: 16),
-                          const SizedBox(width: 6),
-                          Text(
-                            'video_menu.watch_later'.tr,
-                            style: const TextStyle(fontSize: 13),
-                          ),
+                          Icon(Icons.watch_later_outlined, size: 16),
+                          SizedBox(width: 6),
+                          Text('稍后再看', style: TextStyle(fontSize: 13)),
                         ],
                       ),
                     ),
                   PopupMenuItem(
                     onTap: () => onDelete(item.kid!, business!),
                     height: 38,
-                    child: Row(
+                    child: const Row(
                       children: [
-                        const Icon(Icons.close_outlined, size: 16),
-                        const SizedBox(width: 6),
-                        Text(
-                          'history.delete_record_updated'.tr,
-                          style: const TextStyle(fontSize: 13),
-                        ),
+                        Icon(Icons.close_outlined, size: 16),
+                        SizedBox(width: 6),
+                        Text('删除记录', style: TextStyle(fontSize: 13)),
                       ],
                     ),
                   ),
@@ -228,7 +220,7 @@ Future<void> onPushHistory(HistoryItemModel item) async {
     if (item.liveStatus == 1) {
       PageUtils.toLiveRoom(item.history.oid);
     } else {
-      SmartDialog.showToast('history.the_live_broadcast_has_not'.tr);
+      SmartDialog.showToast('直播未开播');
     }
   } else if (business == 'pgc') {
     PageUtils.viewPgc(

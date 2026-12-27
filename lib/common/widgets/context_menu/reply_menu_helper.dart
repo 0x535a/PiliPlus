@@ -19,9 +19,7 @@ void showReplyCopyDialog(
               buttonItems.insertOrAdd(
                 3,
                 ContextMenuButtonItem(
-                  label: showEmote
-                      ? 'player.webp_text'.tr
-                      : 'common.expression'.tr,
+                  label: showEmote ? '文本' : '表情',
                   onPressed: () {
                     state.hideAndClear();
                     showEmote = !showEmote;
@@ -40,7 +38,7 @@ void showReplyCopyDialog(
 
                     showConfirmDialog(
                       context: context,
-                      title: Text('comment.confirm_filter_change'.tr),
+                      title: const Text('是否确认评论过滤的变更：'),
                       content: Text.rich(
                         TextSpan(
                           text: ReplyGrpc.replyRegExp.pattern,
@@ -66,11 +64,11 @@ void showReplyCopyDialog(
                           SettingBoxKey.banWordForReply,
                           filter,
                         );
-                        SmartDialog.showToast('common.saved'.tr);
+                        SmartDialog.showToast('已保存');
                       },
                     );
                   },
-                  label: 'reply.add_to_filter'.tr,
+                  label: '加入过滤',
                 ),
               );
             }

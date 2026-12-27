@@ -12,7 +12,6 @@ import 'package:PiliPlus/utils/video_utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 class SelectDialog<T> extends StatelessWidget {
   final T? value;
@@ -136,7 +135,7 @@ class _CdnSelectDialogState extends State<CdnSelectDialog> {
       videoType: VideoType.ugc,
     );
     final item = result.dataOrNull?.dash?.video?.first;
-    if (item == null) throw Exception('setting.select.video_stream_error'.tr);
+    if (item == null) throw Exception('无法获取视频流');
     return item;
   }
 
@@ -200,7 +199,7 @@ class _CdnSelectDialogState extends State<CdnSelectDialog> {
             _updateSpeedResult(index, downloaded, duration);
             downloaded = 0;
           } else {
-            throw TimeoutException('setting.select.cdn_timeout'.tr);
+            throw TimeoutException('测速超时');
           }
         } else if (downloaded >= maxSize) {
           onClose();
@@ -229,7 +228,7 @@ class _CdnSelectDialogState extends State<CdnSelectDialog> {
     if (error is DioException) {
       final statusCode = error.response?.statusCode;
       if (statusCode != null && 400 <= statusCode && statusCode < 500) {
-        message = 'setting.select.cdn_unavailable'.tr;
+        message = '此视频可能无法替换为该CDN';
       } else {
         message = error.toString();
       }
@@ -237,7 +236,7 @@ class _CdnSelectDialogState extends State<CdnSelectDialog> {
       message = error.toString();
     }
     if (message.isEmpty) {
-      message = 'setting.select.cdn_failed'.tr;
+      message = '测速失败';
     }
     item.value = message;
   }
@@ -245,8 +244,8 @@ class _CdnSelectDialogState extends State<CdnSelectDialog> {
   @override
   Widget build(BuildContext context) {
     return SelectDialog<CDNService>(
-      title: 'setting.video.cdn'.tr,
-      values: CDNService.values.map((i) => (i, i.desc.tr)).toList(),
+      title: 'CDN 设置',
+      values: CDNService.values.map((i) => (i, i.desc)).toList(),
       value: VideoUtils.cdnService,
       subtitleBuilder: _cdnSpeedTest
           ? (context, index, type) {

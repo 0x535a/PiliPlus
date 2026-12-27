@@ -52,13 +52,13 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
       key,
       list.where((e) => e.second).map((e) => e.first.index).toList(),
     );
-    SmartDialog.showToast('setting.style.save_success_restart'.tr);
+    SmartDialog.showToast('保存成功，下次启动时生效');
   }
 
   void onReset() {
     Get.back();
     GStorage.setting.delete(key);
-    SmartDialog.showToast('setting.style.reset_success_restart'.tr);
+    SmartDialog.showToast('重置成功，下次启动时生效');
   }
 
   void onReorderItem(int oldIndex, int newIndex) {
@@ -70,10 +70,10 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text('setting.style.bar_edit_title'.trParams({'title': title})),
+        title: Text('$title编辑'),
         actions: [
-          TextButton(onPressed: onReset, child: Text('common.reset'.tr)),
-          TextButton(onPressed: saveEdit, child: Text('common.save'.tr)),
+          TextButton(onPressed: onReset, child: const Text('重置')),
+          TextButton(onPressed: saveEdit, child: const Text('保存')),
           const SizedBox(width: 12),
         ],
       ),
@@ -82,9 +82,9 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
         proxyDecorator: proxyDecorator,
         footer: Padding(
           padding: padding,
-          child: Align(
+          child: const Align(
             alignment: Alignment.centerRight,
-            child: Text('setting.style.reorder_hint'.tr),
+            child: Text('*长按拖动排序'),
           ),
         ),
         children: list

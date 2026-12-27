@@ -41,7 +41,7 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text('common.all_tags'.tr),
+        title: const Text('全部标签'),
         actions: _controller.isLogin
             ? [
                 TextButton(
@@ -50,11 +50,7 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
                     visualDensity: VisualDensity.compact,
                   ),
                   child: Obx(
-                    () => Text(
-                      _controller.isEditing.value
-                          ? 'common.complete'.tr
-                          : 'common.edit'.tr,
-                    ),
+                    () => Text(_controller.isEditing.value ? '完成' : '编辑'),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -179,9 +175,9 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
             Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: 'live_area.my_favorite_tags'.tr),
+                  const TextSpan(text: '我的常用标签  '),
                   TextSpan(
-                    text: 'live_area.click_to_enter_the_label'.tr,
+                    text: '点击进入标签',
                     style: TextStyle(
                       fontSize: 13,
                       color: theme.colorScheme.outline,

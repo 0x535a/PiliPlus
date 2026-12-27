@@ -36,7 +36,7 @@ class HistorySearchController
       loadingState
         ..value.data!.removeAt(index)
         ..refresh();
-      SmartDialog.showToast('history.deleted'.tr);
+      SmartDialog.showToast('已删除');
     } else {
       res.toast();
     }
@@ -46,10 +46,10 @@ class HistorySearchController
   void onRemove() {
     showConfirmDialog(
       context: Get.context!,
-      title: Text('common.tip'.tr),
-      content: Text('history.delete_confirm'.tr),
+      title: const Text('提示'),
+      content: const Text('确认删除所选历史记录吗？'),
       onConfirm: () async {
-        SmartDialog.showLoading(msg: 'history.requesting'.tr);
+        SmartDialog.showLoading(msg: '请求中');
         final removeList = allChecked.toSet();
         final response = await UserHttp.delHistory(
           removeList
@@ -59,7 +59,7 @@ class HistorySearchController
         );
         if (response.isSuccess) {
           afterDelete(removeList);
-          SmartDialog.showToast('history.deleted'.tr);
+          SmartDialog.showToast('已删除');
         } else {
           response.toast();
         }

@@ -1,11 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/models/dynamics/result.dart';
 import 'package:PiliPlus/pages/dynamics_repost/view.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ActionPanel extends StatelessWidget {
   const ActionPanel({
@@ -56,13 +55,13 @@ class ActionPanel extends StatelessWidget {
                   FontAwesomeIcons.shareFromSquare,
                   size: 16,
                   color: outline,
-                  semanticLabel: 'common.repost'.tr,
+                  semanticLabel: "转发",
                 ),
                 style: btnStyle,
                 label: Text(
                   forward.count != null
                       ? NumUtils.numFormat(forward.count)
-                      : 'common.forward'.tr,
+                      : '转发',
                 ),
               );
             },
@@ -79,13 +78,11 @@ class ActionPanel extends StatelessWidget {
               FontAwesomeIcons.comment,
               size: 16,
               color: outline,
-              semanticLabel: 'video.reply_count'.tr,
+              semanticLabel: "评论",
             ),
             style: btnStyle,
             label: Text(
-              comment.count != null
-                  ? NumUtils.numFormat(comment.count)
-                  : 'dynamics.comment'.tr,
+              comment.count != null ? NumUtils.numFormat(comment.count) : '评论',
             ),
           ),
         ),
@@ -98,11 +95,11 @@ class ActionPanel extends StatelessWidget {
               if (like.status ?? false) {
                 icon = FontAwesomeIcons.solidThumbsUp;
                 color = primary;
-                label = 'dyn.liked'.tr;
+                label = '已赞';
               } else {
                 icon = FontAwesomeIcons.thumbsUp;
                 color = outline;
-                label = 'common.like'.tr;
+                label = '点赞';
               }
               final likeIcon = Icon(
                 icon,
@@ -127,9 +124,7 @@ class ActionPanel extends StatelessWidget {
                   transitionBuilder: (child, animation) =>
                       ScaleTransition(scale: animation, child: child),
                   child: Text(
-                    like.count != null
-                        ? NumUtils.numFormat(like.count)
-                        : 'common.like'.tr,
+                    like.count != null ? NumUtils.numFormat(like.count) : '点赞',
                     key: ValueKey<int?>(like.count),
                     style: TextStyle(color: like.status! ? primary : outline),
                   ),

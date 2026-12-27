@@ -110,7 +110,7 @@ class WhisperDetailController extends CommonListController<RspSessionMsg, Msg> {
     feedBack();
     SmartDialog.dismiss();
     if (!account.isLogin) {
-      SmartDialog.showToast('music.not_logged_in'.tr);
+      SmartDialog.showToast('请先登录');
       return;
     }
     final res = await ImGrpc.sendMsg(
@@ -128,11 +128,11 @@ class WhisperDetailController extends CommonListController<RspSessionMsg, Msg> {
         loadingState
           ..value.data![index!].msgStatus = 1
           ..refresh();
-        SmartDialog.showToast('whisper_detail.withdrawal_successful'.tr);
+        SmartDialog.showToast('撤回成功');
       } else {
         onRefresh();
         onClearText();
-        SmartDialog.showToast('common.send_success'.tr);
+        SmartDialog.showToast('发送成功');
       }
     } else {
       res.toast();

@@ -1,9 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/widgets/selection_text.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HttpError extends StatelessWidget {
   const HttpError({
@@ -33,10 +32,10 @@ class HttpError extends StatelessWidget {
         SvgPicture.asset(Assets.error, height: 200),
         const SizedBox(height: 30),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-          child: SelectableText(
-            errMsg ?? 'loading.no_data'.tr,
-            textAlign: TextAlign.center,
+          padding: const .symmetric(horizontal: 16, vertical: 5),
+          child: SelectionText(
+            errMsg ?? '没有数据',
+            textAlign: .center,
             style: theme.textTheme.titleSmall,
           ),
         ),
@@ -48,7 +47,7 @@ class HttpError extends StatelessWidget {
               backgroundColor: theme.colorScheme.primary.withAlpha(20),
             ),
             child: Text(
-              btnText ?? 'loading.retry'.tr,
+              btnText ?? '点击重试',
               style: TextStyle(color: theme.colorScheme.primary),
             ),
           ),

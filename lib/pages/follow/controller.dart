@@ -64,7 +64,7 @@ class FollowController extends GetxController with GetTickerProviderStateMixin {
     final res = await MemberHttp.followUpTags();
     if (res case Success(:final response)) {
       tabs
-        ..assign(MemberTagItemModel(name: 'follow.follow_all'.tr))
+        ..assign(MemberTagItemModel(name: '全部关注'))
         ..addAll(response);
       onInitTab();
       followState.value = Success(tabs.hashCode);
@@ -103,7 +103,7 @@ class FollowController extends GetxController with GetTickerProviderStateMixin {
     if (res.isSuccess) {
       item.name = tagName;
       tabs.refresh();
-      SmartDialog.showToast('follow.modified_successfully'.tr);
+      SmartDialog.showToast('修改成功');
     } else {
       res.toast();
     }
@@ -115,7 +115,7 @@ class FollowController extends GetxController with GetTickerProviderStateMixin {
       tabs.removeAt(index);
       onInitTab();
       followState.refresh();
-      SmartDialog.showToast('dyn.delete_success'.tr);
+      SmartDialog.showToast('删除成功');
     } else {
       res.toast();
     }

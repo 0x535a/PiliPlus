@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/extra_hittest_stack.dart';
@@ -8,7 +7,7 @@ import 'package:PiliPlus/models/common/image_type.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PendantAvatar extends StatelessWidget {
   const PendantAvatar(
@@ -127,7 +126,7 @@ class PendantAvatar extends StatelessWidget {
                 color: colorScheme.onSecondaryContainer,
               ),
               Text(
-                'pendant.live'.tr,
+                '直播中',
                 style: TextStyle(
                   height: 1,
                   fontSize: fontSize,

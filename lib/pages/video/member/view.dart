@@ -192,7 +192,7 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
     final count = _controller.count;
     if (count != null) {
       return Text(
-        'member_video.total_videos'.trParams({'var0': (count).toString()}),
+        '共$count视频',
         style: const TextStyle(fontSize: 13),
       );
     }
@@ -363,7 +363,7 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
                   Get.toNamed('/editProfile');
                 } else {
                   if (!account.isLogin) {
-                    SmartDialog.showToast('video.account_not_logged_in'.tr);
+                    SmartDialog.showToast('账号未登录');
                     return;
                   }
                   RequestUtils.actionRelationMod(
@@ -380,10 +380,10 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
               },
               child: Text(
                 widget.mid == account.mid
-                    ? 'common.edit_profile'.tr
+                    ? '编辑资料'
                     : memberInfoModel.isFollowed == true
-                    ? 'general.already_following'.tr
-                    : 'common.follow'.tr,
+                    ? '已关注'
+                    : '关注',
                 maxLines: 1,
                 style: const TextStyle(fontSize: 14),
               ),
@@ -397,8 +397,8 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
                 visualDensity: const VisualDensity(vertical: -2),
               ),
               onPressed: () => Get.toNamed('/member?mid=${widget.mid}'),
-              child: Text(
-                'video.view_home_page'.tr,
+              child: const Text(
+                '查看主页',
                 maxLines: 1,
                 style: TextStyle(fontSize: 14),
               ),

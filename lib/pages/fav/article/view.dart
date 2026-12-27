@@ -62,7 +62,7 @@ class _FavArticlePageState extends State<FavArticlePage>
                     item: item,
                     onDelete: () => showConfirmDialog(
                       context: context,
-                      title: Text('fav.are_you_sure_you_want_2'.tr),
+                      title: const Text('确定取消收藏？'),
                       onConfirm: () =>
                           _favArticleController.onRemove(index, item.opusId!),
                     ),

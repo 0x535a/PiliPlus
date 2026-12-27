@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 class BackwardSeekIndicator extends StatefulWidget {
   final ValueChanged<Duration> onSubmitted;
@@ -78,9 +77,7 @@ class BackwardSeekIndicatorState extends State<BackwardSeekIndicator> {
               ),
               const SizedBox(height: 8.0),
               Text(
-                'player.seek_back'.trParams({
-                  'seconds': '${duration.inSeconds}',
-                }),
+                '快退${duration.inSeconds}秒',
                 style: const TextStyle(
                   fontSize: 12.0,
                   color: Colors.white,

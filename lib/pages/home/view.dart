@@ -1,7 +1,6 @@
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
-import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/pages/common/common_page.dart';
 import 'package:PiliPlus/pages/home/controller.dart';
@@ -14,9 +13,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:material_ui/material_ui.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, this.useIosNavigation = false});
-
-  final bool useIosNavigation;
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -57,7 +54,7 @@ class _HomePageState extends CommonPageState<HomePage>
             dividerColor: Colors.transparent,
             dividerHeight: 0,
             splashBorderRadius: Style.mdRadius,
-            tabAlignment: widget.useIosNavigation ? .start : .center,
+            tabAlignment: TabAlignment.center,
             onTap: (_) {
               feedBack();
               if (!_homeController.tabController.indexIsChanging) {
@@ -67,8 +64,7 @@ class _HomePageState extends CommonPageState<HomePage>
           ),
         ),
       );
-      if (!widget.useIosNavigation &&
-          _homeController.hideTopBar &&
+      if (_homeController.hideTopBar &&
           _mainController.barHideType == .instant) {
         tabBar = Material(
           color: _colorScheme.surface,
@@ -78,20 +74,19 @@ class _HomePageState extends CommonPageState<HomePage>
     } else {
       tabBar = const SizedBox(height: 6);
     }
-    final content = tabBarView(
-      controller: _homeController.tabController,
-      children: _homeController.tabs.map((e) => e.page).toList(),
-    );
     return Column(
       children: [
-        if (widget.useIosNavigation)
-          FeedHeader(mainController: _mainController, tabs: tabBar)
-        else ...[
-          if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
-            customAppBar(),
-          tabBar,
-        ],
-        Expanded(child: widget.useIosNavigation ? content : onBuild(content)),
+        if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
+          customAppBar(),
+        tabBar,
+        Expanded(
+          child: onBuild(
+            tabBarView(
+              controller: _homeController.tabController,
+              children: _homeController.tabs.map((e) => e.page).toList(),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -172,7 +167,7 @@ class _HomePageState extends CommonPageState<HomePage>
                 Icon(
                   Icons.search_outlined,
                   color: _colorScheme.onSecondaryContainer,
-                  semanticLabel: 'home.search_semantics'.tr,
+                  semanticLabel: '搜索',
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -195,49 +190,12 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 }
 
-class FeedHeader extends StatelessWidget {
-  const FeedHeader({
-    super.key,
-    required this.mainController,
-    required this.tabs,
-    this.trailing,
-  });
-
-  final MainController mainController;
-  final Widget tabs;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: Style.topBarHeight,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 14).add(
-          EdgeInsets.only(left: MainNavigationClearance.headerLeftOf(context)),
-        ),
-        child: Row(
-          children: [
-            userAvatar(
-              colorScheme: ColorScheme.of(context),
-              mainController: mainController,
-            ),
-            const SizedBox(width: 8),
-            msgBadge(mainController),
-            Expanded(child: tabs),
-            ?trailing,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 Widget userAvatar({
   required ColorScheme colorScheme,
   required MainController mainController,
 }) {
   return Semantics(
-    label: 'home.mine_semantics'.tr,
+    label: "我的",
     child: Obx(
       () {
         if (mainController.accountService.isLogin.value) {
@@ -291,7 +249,7 @@ Widget userAvatar({
           width: 38,
           height: 38,
           child: IconButton(
-            tooltip: 'home.login_tooltip'.tr,
+            tooltip: '点击登录',
             style: IconButton.styleFrom(
               padding: .zero,
               backgroundColor: colorScheme.onInverseSurface,
@@ -316,7 +274,7 @@ Widget msgBadge(MainController mainController) {
         final count = mainController.msgUnReadCount.value;
         final isNumBadge = mainController.msgBadgeMode == .number;
         return IconButton(
-          tooltip: 'home.msg_tooltip'.tr,
+          tooltip: '消息',
           onPressed: () {
             mainController
               ..clearUnreadMsg()

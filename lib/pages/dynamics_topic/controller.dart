@@ -96,7 +96,7 @@ class DynTopicController
 
   Future<void> onFav() async {
     if (!isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
     final isFav = this.isFav.value;
@@ -117,7 +117,7 @@ class DynTopicController
 
   Future<void> onLike() async {
     if (!isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
     final isLike = this.isLike.value;

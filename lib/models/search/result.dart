@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/models/horizontal_video_model.dart';
 import 'package:PiliPlus/models/model_avatar.dart';
@@ -209,15 +208,15 @@ class SearchVideoItemModel extends HorizontalVideoModel {
     stat = SearchStat.fromJson(json);
     switch (json['type']) {
       case 'ketang':
-        badge = 'general.classroom'.tr;
+        badge = '课堂';
         isPugv = true;
       case 'live_room':
-        badge = 'general.live_broadcast'.tr;
+        badge = '直播';
         isLive = true;
         roomId = json['roomid'];
       default:
         if (json['is_union_video'] == 1) {
-          badge = 'general.cooperation'.tr;
+          badge = '合作';
         }
     }
   }

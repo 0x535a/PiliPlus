@@ -67,7 +67,7 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
         TextButton(
           onPressed: Get.back,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(
               color: theme.colorScheme.outline,
             ),
@@ -75,7 +75,7 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
         ),
         TextButton(
           onPressed: () => Get.back(result: _tempValues),
-          child: Text('common.confirm'.tr),
+          child: const Text('确定'),
         ),
       ],
     );

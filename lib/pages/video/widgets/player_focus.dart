@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io' show exit, Platform;
 import 'dart:math' as math;
 
-import 'package:get/get.dart';
 import 'package:PiliPlus/pages/common/common_intro_controller.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
@@ -80,9 +79,7 @@ class PlayerFocus extends StatelessWidget {
     if (newSpeed != null) {
       plPlayerController.setPlaybackSpeed(newSpeed);
     }
-    SmartDialog.showToast(
-      'player.speed_playing'.trParams({'speed': '${newSpeed ?? speed}×'}),
-    );
+    SmartDialog.showToast('${newSpeed ?? speed}x播放');
   }
 
   void _updateVolume(KeyEvent event, {required bool isIncrease}) {
@@ -160,26 +157,22 @@ class PlayerFocus extends StatelessWidget {
     if (key == LogicalKeyboardKey.arrowRight) {
       if (!plPlayerController.isLive) {
         if (event is KeyDownEvent) {
-          if (hasPlayer && plPlayerController.canStartLongPressSpeed) {
+          if (hasPlayer && !plPlayerController.longPressStatus.value) {
             plPlayerController
               ..longPressTimer?.cancel()
               ..longPressTimer = Timer(
                 const Duration(milliseconds: 200),
                 () => plPlayerController
                   ..cancelLongPressTimer()
-                  ..startLongPressSpeed(LogicalKeyboardKey.arrowRight),
+                  ..setLongPressStatus(true),
               );
           }
         } else if (event is KeyUpEvent) {
           plPlayerController.cancelLongPressTimer();
           if (hasPlayer) {
-            if (plPlayerController.ownsLongPressSpeed(
-              LogicalKeyboardKey.arrowRight,
-            )) {
-              plPlayerController.endLongPressSpeed(
-                LogicalKeyboardKey.arrowRight,
-              );
-            } else if (!plPlayerController.isLongPressSpeedActive) {
+            if (plPlayerController.longPressStatus.value) {
+              plPlayerController.setLongPressStatus(false);
+            } else {
               plPlayerController.onForward(
                 plPlayerController.fastForBackwardDuration,
               );
@@ -191,20 +184,6 @@ class PlayerFocus extends StatelessWidget {
     }
 
     if (event is KeyDownEvent) {
-      final isDigit1 = key == LogicalKeyboardKey.digit1;
-      if (isDigit1 || key == LogicalKeyboardKey.digit2) {
-        if (HardwareKeyboard.instance.isShiftPressed && hasPlayer) {
-          final speed = isDigit1 ? 1.0 : 2.0;
-          if (speed != plPlayerController.playbackSpeed) {
-            plPlayerController.setPlaybackSpeed(speed);
-          }
-          SmartDialog.showToast(
-            'video.xxplay'.trParams({'var0': speed.toString()}),
-          );
-        }
-        return true;
-      }
-
       switch (key) {
         case LogicalKeyboardKey.space:
           if (plPlayerController.isLive || canPlay!()) {
@@ -257,9 +236,7 @@ class PlayerFocus extends StatelessWidget {
               isMuted ? 0 : plPlayerController.volume.value,
             );
             plPlayerController.isMuted = isMuted;
-            SmartDialog.showToast(
-              isMuted ? 'video.mute_success'.tr : 'video.unmute_success'.tr,
-            );
+            SmartDialog.showToast('${isMuted ? '' : '取消'}静音');
           }
           return true;
 
@@ -293,9 +270,7 @@ class PlayerFocus extends StatelessWidget {
             if (speed != plPlayerController.playbackSpeed) {
               plPlayerController.setPlaybackSpeed(speed);
             }
-            SmartDialog.showToast(
-              'dynamic.stat_play'.trParams({'play': (speed).toString()}),
-            );
+            SmartDialog.showToast('${speed}x播放');
           }
           return true;
         }
@@ -325,7 +300,7 @@ class PlayerFocus extends StatelessWidget {
           case LogicalKeyboardKey.bracketLeft:
             if (introController case final introController?) {
               if (!introController.prevPlay()) {
-                SmartDialog.showToast('player.first_ep'.tr);
+                SmartDialog.showToast('已经是第一集了');
               }
             }
             return true;
@@ -333,13 +308,13 @@ class PlayerFocus extends StatelessWidget {
           case LogicalKeyboardKey.bracketRight:
             if (introController case final introController?) {
               if (!introController.nextPlay()) {
-                SmartDialog.showToast('player.last_ep'.tr);
+                SmartDialog.showToast('已经是最后一集了');
               }
             }
             return true;
 
           case LogicalKeyboardKey.comma || LogicalKeyboardKey.period:
-            if (hasPlayer && !plPlayerController.isLongPressSpeedActive) {
+            if (hasPlayer && !plPlayerController.longPressStatus.value) {
               _stepPlaybackSpeed(isIncrease: key == LogicalKeyboardKey.period);
             }
             return true;

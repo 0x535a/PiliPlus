@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/progress_bar/video_progress_indicator.dart';
 import 'package:PiliPlus/models/model_owner.dart';
@@ -33,15 +32,15 @@ class LaterItemModel with MultiSelectData {
   Dimension? dimension;
 
   Widget? get label => isCharging == true
-      ? PBadge(
-          text: 'common.exclusive_for_charging'.tr,
+      ? const PBadge(
+          text: '充电专属',
           top: 6.0,
           right: 6.0,
           type: .error,
         )
       : rights?.isCooperation == 1
-      ? PBadge(
-          text: 'general.cooperation'.tr,
+      ? const PBadge(
+          text: '合作',
           top: 6.0,
           right: 6.0,
         )
@@ -52,8 +51,8 @@ class LaterItemModel with MultiSelectData {
           right: 6.0,
         )
       : isPugv == true
-      ? PBadge(
-          text: 'general.classroom'.tr,
+      ? const PBadge(
+          text: '课堂',
           top: 6.0,
           right: 6.0,
         )
@@ -63,7 +62,7 @@ class LaterItemModel with MultiSelectData {
     if (progress != null && progress != 0) {
       yield PBadge(
         text: progress == -1
-            ? 'common.already_finished_reading'.tr
+            ? '已看完'
             : '${DurationUtils.formatDuration(progress)}/${DurationUtils.formatDuration(duration)}',
         right: 6,
         bottom: 8,

@@ -46,7 +46,7 @@ class FansController extends FollowTypeController {
       loadingState
         ..value.data!.removeAt(index)
         ..refresh();
-      SmartDialog.showToast('common.removed_successfully'.tr);
+      SmartDialog.showToast('移除成功');
     } else {
       res.toast();
     }

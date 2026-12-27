@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -284,7 +283,7 @@ class RenderReplyThreadedIndentBox extends RenderBox
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
-    config.label = 'reply.thread_level'.trParams({'depth': '${depth + 1}'});
+    config.label = '第${depth + 1}层';
     if (_onScrollLeft != null) {
       config.onScrollLeft = _onScrollLeft;
     }

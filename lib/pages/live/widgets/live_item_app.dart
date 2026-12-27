@@ -77,7 +77,7 @@ class LiveCardVApp extends StatelessWidget {
                   text: r.name!,
                   onTap: (_) async {
                     Get.back();
-                    SmartDialog.showLoading(msg: 'video_menu.submitting'.tr);
+                    SmartDialog.showLoading(msg: '正在提交');
                     final res = await LiveHttp.liveFeedback(
                       item.roomid!,
                       r.id!,
@@ -85,7 +85,7 @@ class LiveCardVApp extends StatelessWidget {
                     );
                     SmartDialog.dismiss();
                     if (res.isSuccess) {
-                      SmartDialog.showToast('video.submission_successful'.tr);
+                      SmartDialog.showToast('提交成功');
                     } else {
                       res.toast();
                     }
@@ -131,7 +131,7 @@ class LiveCardVApp extends StatelessWidget {
                             style: FilledButton.styleFrom(
                               visualDensity: VisualDensity.compact,
                             ),
-                            child: Text('common.cancel'.tr),
+                            child: const Text('取消'),
                           ),
                         ),
                       ],

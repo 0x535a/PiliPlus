@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/services.dart';
@@ -36,7 +35,7 @@ abstract final class IOSPipHelper {
         final isResumed =
             WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
         if (args['error'] != null && isResumed) {
-          SmartDialog.showToast('player.pip_failed'.tr);
+          SmartDialog.showToast('画中画启动失败');
         }
         // Closing the PiP window in background stops playback, as on Android.
         if (args['closed'] == true && !isResumed) {

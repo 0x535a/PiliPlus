@@ -35,7 +35,7 @@ class _AtMePageState extends State<AtMePage> {
     final theme = Theme.of(context);
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text('msg_feed_top.text_1'.tr),
+        title: const Text('@我的'),
         actions: [
           IconButton(
             onPressed: () => Get.to(
@@ -98,7 +98,7 @@ class _AtMePageState extends State<AtMePage> {
               final item = response[index];
               void onLongPress() => showConfirmDialog(
                 context: context,
-                title: Text('msg_feed_top.are_you_sure_you_want'.tr),
+                title: const Text('确定删除该通知?'),
                 onConfirm: () => _atMeController.onRemove(item.id!, index),
               );
               return ListTile(
@@ -133,9 +133,7 @@ class _AtMePageState extends State<AtMePage> {
                         ),
                       ),
                       TextSpan(
-                        text: 'msg_feed_top.text'.trParams({
-                          'var0': (item.item?.business).toString(),
-                        }),
+                        text: " 在${item.item?.business}中@了我",
                         style: theme.textTheme.titleSmall!.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

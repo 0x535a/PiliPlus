@@ -14,18 +14,17 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum HomeTabType implements EnumWithLabel {
-  live('enum.home.live'),
-  rcmd('enum.home.rcmd'),
-  hot('enum.home.hot'),
-  rank('enum.home.rank'),
-  bangumi('enum.home.bangumi'),
-  cinema('enum.home.cinema'),
+  live('直播'),
+  rcmd('推荐'),
+  hot('热门'),
+  rank('分区'),
+  bangumi('番剧'),
+  cinema('影视'),
   ;
 
   @override
-  String get label => _labelKey.tr;
-  final String _labelKey;
-  const HomeTabType(this._labelKey);
+  final String label;
+  const HomeTabType(this.label);
 
   ScrollOrRefreshMixin Function() get ctr => switch (this) {
     HomeTabType.live => Get.find<LiveController>,

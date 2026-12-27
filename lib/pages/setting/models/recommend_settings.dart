@@ -14,14 +14,14 @@ import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 
 List<SettingsModel> get recommendSettings => [
   NormalModel(
-    title: 'setting.recommend.source'.tr,
+    title: '首页推荐来源',
     getSubtitle: () => Pref.rcmdSource.label,
     leading: const Icon(Icons.swap_horiz_outlined),
     onTap: _showRcmdSourceDialog,
   ),
   SwitchModel(
-    title: 'setting.recommend.save_refresh'.tr,
-    subtitle: 'setting.recommend.save_refresh_desc'.tr,
+    title: '保留首页推荐刷新',
+    subtitle: '下拉刷新时保留上次内容',
     leading: const Icon(Icons.refresh),
     setKey: SettingBoxKey.enableSaveLastData,
     defaultVal: true,
@@ -36,8 +36,8 @@ List<SettingsModel> get recommendSettings => [
     },
   ),
   SwitchModel(
-    title: 'setting.recommend.show_last_pos'.tr,
-    subtitle: 'setting.recommend.show_last_pos_desc'.tr,
+    title: '显示上次看到位置提示',
+    subtitle: '保留上次推荐时，在上次刷新位置显示提示',
     leading: const Icon(Icons.tips_and_updates_outlined),
     setKey: SettingBoxKey.savedRcmdTip,
     defaultVal: true,
@@ -52,57 +52,57 @@ List<SettingsModel> get recommendSettings => [
     },
   ),
   getVideoFilterSelectModel(
-    title: 'setting.recommend.like_ratio'.tr,
+    title: '点赞率',
     suffix: '%',
     key: SettingBoxKey.minLikeRatioForRecommend,
     values: [0, 1, 2, 3, 4],
     onChanged: (value) => RecommendFilter.minLikeRatioForRecommend = value,
-    filterScope: 'setting.filter.scope_web'.tr,
+    filterScope: 'Web推荐、热门、分区',
   ),
   getBanWordModel(
-    title: 'setting.recommend.title_kw_filter'.tr,
+    title: '标题关键词过滤',
     key: SettingBoxKey.banWordForRecommend,
     onChanged: (value) {
       RecommendFilter.rcmdRegExp = value;
       RecommendFilter.enableFilter = value.pattern.isNotEmpty;
     },
-    banScope: 'setting.filter.scope_all'.tr,
+    banScope: '推荐、热门、分区、相关视频',
   ),
   getBanWordModel(
-    title: 'setting.filter.zone_keywords'.tr,
+    title: '分区关键词过滤',
     key: SettingBoxKey.banWordForZone,
     onChanged: (value) {
       VideoHttp.zoneRegExp = value;
       VideoHttp.enableFilter = value.pattern.isNotEmpty;
     },
-    banScope: 'setting.filter.scope_app'.tr,
+    banScope: 'App推荐、热门、分区',
   ),
   getVideoFilterSelectModel(
-    title: 'setting.recommend.duration'.tr,
+    title: '视频时长',
     suffix: 's',
     key: SettingBoxKey.minDurationForRcmd,
     values: [0, 30, 60, 90, 120],
     onChanged: (value) => RecommendFilter.minDurationForRcmd = value,
-    filterScope: 'setting.filter.scope_related'.tr,
+    filterScope: '推荐、相关视频',
   ),
   getVideoFilterSelectModel(
-    title: 'setting.recommend.play_count'.tr,
+    title: '播放量',
     key: SettingBoxKey.minPlayForRcmd,
     values: [0, 50, 100, 500, 1000],
     onChanged: (value) => RecommendFilter.minPlayForRcmd = value,
-    filterScope: 'setting.filter.scope_all'.tr,
+    filterScope: '推荐、热门、分区、相关视频',
   ),
   SwitchModel(
-    title: 'setting.recommend.exempt_followed'.tr,
-    subtitle: 'setting.recommend.exempt_followed_desc'.tr,
+    title: '已关注UP豁免推荐过滤',
+    subtitle: '推荐中已关注用户发布的内容不会被过滤',
     leading: const Icon(Icons.favorite_border_outlined),
     setKey: SettingBoxKey.exemptFilterForFollowed,
     defaultVal: true,
     onChanged: (value) => RecommendFilter.exemptFilterForFollowed = value,
   ),
   SwitchModel(
-    title: 'setting.recommend.filter_related'.tr,
-    subtitle: 'setting.recommend.filter_related_desc'.tr,
+    title: '过滤器也应用于详情页相关视频',
+    subtitle: '其它（如热门视频、搜索等）均不受过滤器影响，无法豁免相关视频中的已关注UP',
     leading: const Icon(Icons.explore_outlined),
     setKey: SettingBoxKey.applyFilterToRelatedVideos,
     defaultVal: true,
@@ -117,12 +117,15 @@ Future<void> _showRcmdSourceDialog(
   final res = await showDialog<RcmdSource>(
     context: context,
     builder: (context) => SelectDialog<RcmdSource>(
-      title: 'setting.recommend.source'.tr,
+      title: '首页推荐来源',
       value: Pref.rcmdSource,
       values: RcmdSource.values.map((e) => (e, e.label)).toList(),
       subtitleBuilder: (context, index, type) {
         if (type == .desktop) {
-          return Text('setting.recommend.desktop_desc'.tr);
+          return const Text(
+            '沿用公开的网页推荐接口，按哔哩哔哩官方 Windows 客户端'
+            '首页实际发送的参数组合请求，不涉及私有接口与设备指纹',
+          );
         }
         return null;
       },
@@ -149,7 +152,5 @@ void _switchRcmdSource(RcmdSource value, VoidCallback setState) {
   } catch (e) {
     if (kDebugMode) debugPrint('$e');
   }
-  SmartDialog.showToast(
-    'setting.recommend.source_changed'.trParams({'source': value.label}),
-  );
+  SmartDialog.showToast('已切换为${value.label}');
 }

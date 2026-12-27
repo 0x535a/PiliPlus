@@ -103,13 +103,8 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
                       ),
                       iconButton(
                         iconSize: 20,
-                        tooltip: 'live.switch_display'.trParams({
-                          'var0':
-                              (_controller.showFirstFrame
-                                      ? 'fav_create.cover'.tr
-                                      : 'live.first_frame'.tr)
-                                  .toString(),
-                        }),
+                        tooltip:
+                            '切换${_controller.showFirstFrame ? '封面' : '首帧'}',
                         icon: _controller.showFirstFrame
                             ? const Icon(MdiIcons.alphaFBox)
                             : const Icon(MdiIcons.image),
@@ -121,7 +116,7 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
                       ),
                       iconButton(
                         iconSize: 20,
-                        tooltip: 'live_area_detail.show_menu'.tr,
+                        tooltip: '显示菜单',
                         icon: const Icon(Icons.menu),
                         onPressed: () => _showTags(response),
                       ),

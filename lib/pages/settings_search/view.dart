@@ -87,10 +87,10 @@ class _SettingsSearchPageState
           controller: _textEditingController,
           textAlignVertical: TextAlignVertical.center,
           onChanged: ctr!.add,
-          decoration: InputDecoration(
+          decoration: const InputDecoration(
             isDense: true,
-            hintText: 'setting.search'.tr,
-            visualDensity: VisualDensity.standard,
+            hintText: '搜索',
+            visualDensity: .standard,
             border: InputBorder.none,
           ),
         ),

@@ -31,12 +31,7 @@ class MemberContributeCtr extends GetxController
       if (contribute.items!.length > 1) {
         // show if exist
         if (_ctr.hasSeasonOrSeries == true) {
-          items!.add(
-            SpaceTab2Item(
-              param: 'ugcSeason',
-              title: 'member_contribute.all_collectionslists'.tr,
-            ),
-          );
+          items.add(const SpaceTab2Item(param: 'ugcSeason', title: '全部合集/列表'));
         }
         tabs = items.map((item) => Tab(text: item.title)).toList();
         tabController = TabController(

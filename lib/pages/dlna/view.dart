@@ -66,7 +66,7 @@ class _DLNAPageState extends State<DLNAPage> {
         }
       }
     } catch (_) {
-      _searchError = 'dlna.search_failed'.tr;
+      _searchError = '搜索设备失败，请检查网络后重试';
     } finally {
       _timer?.cancel();
       _timer = null;
@@ -94,10 +94,10 @@ class _DLNAPageState extends State<DLNAPage> {
     final colorScheme = ColorScheme.of(context);
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text('common.screen_cast'.tr),
+        title: const Text('投屏'),
         actions: [
           IconButton(
-            tooltip: 'common.search'.tr,
+            tooltip: '搜索',
             onPressed: _onSearch,
             icon: const Icon(Icons.refresh),
           ),
@@ -119,16 +119,14 @@ class _DLNAPageState extends State<DLNAPage> {
         final permanentlyDenied = status.isPermanentlyDenied;
         return HttpError(
           errMsg: permanentlyDenied
-              ? 'dlna.permission_settings'.tr
-              : 'dlna.permission_required'.tr,
-          btnText: permanentlyDenied
-              ? 'common.open_settings'.tr
-              : 'common.grant_permission'.tr,
+              ? '局域网权限未授权，请在系统设置中允许附近的设备，返回后点击搜索'
+              : '需要局域网权限才能搜索投屏设备',
+          btnText: permanentlyDenied ? '前往设置' : '授予权限',
           onReload: permanentlyDenied ? openAppSettings : _onSearch,
         );
       }
       return HttpError(
-        errMsg: _searchError ?? 'dlna.no_equipment'.tr,
+        errMsg: _searchError ?? '没有设备',
         onReload: _onSearch,
       );
     }

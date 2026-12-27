@@ -102,7 +102,7 @@ class MemberShopItem extends StatelessWidget {
                   ),
                   if (item.itemSourceName?.isNotEmpty == true)
                     Text(
-                      'member_shop.from'.trParams({'var0': (item.itemSourceName).toString()}),
+                      '来自${item.itemSourceName}',
                       style: TextStyle(
                         fontSize: 11,
                         color: colorScheme.freeColor,

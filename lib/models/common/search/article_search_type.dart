@@ -1,33 +1,29 @@
-import 'package:get/get.dart';
-
 enum ArticleOrderType {
-  totalrank('enum.article_order.totalrank'),
-  pubdate('enum.article_order.pubdate'),
-  click('enum.article_order.click'),
-  attention('enum.article_order.attention'),
-  scores('enum.article_order.scores'),
+  totalrank('综合排序'),
+  pubdate('最新发布'),
+  click('最多点击'),
+  attention('最多喜欢'),
+  scores('最多评论'),
   ;
 
   String get order => name;
-  final String _labelKey;
-  const ArticleOrderType(this._labelKey);
-  String get label => _labelKey.tr;
+  final String label;
+  const ArticleOrderType(this.label);
 }
 
 enum ArticleZoneType {
-  all('enum.article_zone.all', 0),
-  douga('enum.article_zone.douga', 2),
-  game('enum.article_zone.game', 1),
-  cinephile('enum.article_zone.cinephile', 28),
-  life('enum.article_zone.life', 3),
-  interest('enum.article_zone.interest', 29),
-  novel('enum.article_zone.novel', 16),
-  tech('enum.article_zone.tech', 17),
-  note('enum.article_zone.note', 41),
+  all('全部分区', 0),
+  douga('动画', 2),
+  game('游戏', 1),
+  cinephile('影视', 28),
+  life('生活', 3),
+  interest('兴趣', 29),
+  novel('轻小说', 16),
+  tech('科技', 17),
+  note('笔记', 41),
   ;
 
-  final String _labelKey;
+  final String label;
   final int categoryId;
-  const ArticleZoneType(this._labelKey, this.categoryId);
-  String get label => _labelKey.tr;
+  const ArticleZoneType(this.label, this.categoryId);
 }

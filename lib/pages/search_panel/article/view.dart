@@ -53,7 +53,7 @@ class _SearchArticlePanelState
           children: [
             Obx(
               () => Text(
-                'search_panel.sort_by_1'.trParams({'var0': (controller.articleOrderType.value.label).toString()}),
+                '排序: ${controller.articleOrderType.value.label}',
                 maxLines: 1,
                 style: TextStyle(color: colorScheme.outline),
               ),
@@ -61,7 +61,7 @@ class _SearchArticlePanelState
             const Spacer(),
             Obx(
               () => Text(
-                'search_panel.partition_1'.trParams({'var0': (controller.articleZoneType!.value.label).toString()}),
+                '分区: ${controller.articleZoneType!.value.label}',
                 maxLines: 1,
                 style: TextStyle(color: colorScheme.outline),
               ),
@@ -71,7 +71,7 @@ class _SearchArticlePanelState
               width: 32,
               height: 32,
               child: IconButton(
-                tooltip: 'search.filter'.tr,
+                tooltip: '筛选',
                 style: const ButtonStyle(
                   padding: WidgetStatePropertyAll(EdgeInsets.zero),
                 ),

@@ -1,5 +1,3 @@
-import 'package:get/get.dart';
-
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
@@ -107,7 +105,7 @@ class _FullScreenScState extends State<FullScreenSc> {
       appBar: AppBar(
         title: Row(
           children: [
-            Text('setting.play.fullscreen_sc'.tr),
+            const Text('全屏 SuperChat 设置'),
             Transform.scale(
               scale: 0.8,
               alignment: .centerRight,
@@ -118,9 +116,7 @@ class _FullScreenScState extends State<FullScreenSc> {
             ),
           ],
         ),
-        actions: [
-          TextButton(onPressed: _onReset, child: Text('common.reset'.tr)),
-        ],
+        actions: [TextButton(onPressed: _onReset, child: const Text('重置'))],
       ),
       body: SafeArea(
         top: false,
@@ -160,10 +156,7 @@ class _FullScreenScState extends State<FullScreenSc> {
                             Expanded(
                               flex: 3,
                               child: Text(
-                                'setting.sc.opacity'.trParams({
-                                  'value': (_opacity.toStringAsFixed(2))
-                                      .toString(),
-                                }),
+                                '不透明度: ${_opacity.toStringAsFixed(2)}',
                               ),
                             ),
                             Expanded(
@@ -183,12 +176,7 @@ class _FullScreenScState extends State<FullScreenSc> {
                           children: [
                             Expanded(
                               flex: 3,
-                              child: Text(
-                                'setting.sc.scale'.trParams({
-                                  'value': (_scale.toStringAsFixed(2))
-                                      .toString(),
-                                }),
-                              ),
+                              child: Text('缩放: ${_scale.toStringAsFixed(2)}'),
                             ),
                             Expanded(
                               flex: 7,

@@ -38,7 +38,7 @@ class WhisperBlockController
         ..value.data!.add(KeywordBlockingItem(keyword: keyword))
         ..refresh();
       count.value += 1;
-      SmartDialog.showToast('whisper.add_success'.tr);
+      SmartDialog.showToast('添加成功');
     } else {
       res.toast();
     }
@@ -51,7 +51,7 @@ class WhisperBlockController
         ..value.data!.remove(item)
         ..refresh();
       count.value -= 1;
-      SmartDialog.showToast('dyn.delete_success'.tr);
+      SmartDialog.showToast('删除成功');
     } else {
       res.toast();
     }

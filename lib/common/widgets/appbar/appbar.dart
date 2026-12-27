@@ -25,20 +25,16 @@ class MultiSelectAppBarWidget extends StatelessWidget
       return AppBar(
         bottom: child.bottom,
         leading: IconButton(
-          tooltip: 'common.cancel'.tr,
+          tooltip: '取消',
           onPressed: ctr.handleSelect,
           icon: const Icon(Icons.close_outlined),
         ),
-        title: Obx(
-          () => Text(
-            'appbar.selected_count'.trParams({'count': '${ctr.checkedCount}'}),
-          ),
-        ),
+        title: Obx(() => Text('已选: ${ctr.checkedCount}')),
         actions: [
           TextButton(
             style: style,
             onPressed: () => ctr.handleSelect(checked: true),
-            child: Text('appbar.select_all'.tr),
+            child: const Text('全选'),
           ),
           ...?actions,
           TextButton(
@@ -48,7 +44,7 @@ class MultiSelectAppBarWidget extends StatelessWidget
               ctr.onRemove();
             },
             child: Text(
-              'appbar.remove'.tr,
+              '移除',
               style: TextStyle(color: colorScheme.error),
             ),
           ),

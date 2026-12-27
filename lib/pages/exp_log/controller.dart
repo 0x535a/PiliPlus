@@ -1,5 +1,4 @@
 import 'package:PiliPlus/http/loading_state.dart';
-import 'package:get/get.dart';
 import 'package:PiliPlus/http/user.dart';
 import 'package:PiliPlus/models_new/coin_log/data.dart';
 import 'package:PiliPlus/models_new/coin_log/list.dart';
@@ -20,12 +19,12 @@ class ExpLogController extends LogController<CoinLogData, CoinLogItem> {
   }
 
   @override
-  final CoinLogItem header = CoinLogItem(
-    time: 'dyn.time'.tr,
-    delta: 'common.change'.tr,
-    reason: 'common.reason'.tr,
+  final CoinLogItem header = const CoinLogItem(
+    time: '时间',
+    delta: '变化',
+    reason: '原因',
   );
 
   @override
-  final String title = 'exp_log.experience_log'.tr;
+  final String title = '经验记录';
 }

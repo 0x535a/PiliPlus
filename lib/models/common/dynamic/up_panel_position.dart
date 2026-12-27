@@ -1,16 +1,14 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 
 enum UpPanelPosition implements EnumWithLabel {
-  top('enum.up_panel.top'),
-  leftFixed('enum.up_panel.left_fixed'),
-  rightFixed('enum.up_panel.right_fixed'),
-  leftDrawer('enum.up_panel.left_drawer'),
-  rightDrawer('enum.up_panel.right_drawer'),
+  top('顶部'),
+  leftFixed('左侧常驻'),
+  rightFixed('右侧常驻'),
+  leftDrawer('左侧抽屉'),
+  rightDrawer('右侧抽屉'),
   ;
 
-  final String _labelKey;
   @override
-  String get label => _labelKey.tr;
-  const UpPanelPosition(this._labelKey);
+  final String label;
+  const UpPanelPosition(this.label);
 }

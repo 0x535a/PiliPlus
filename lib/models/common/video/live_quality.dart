@@ -1,7 +1,7 @@
 part of 'base_quality.dart';
 
 class LiveQuality extends BaseQuality {
-  const LiveQuality(super.code, super._description);
+  const LiveQuality(super.code, super.desc);
 
   static const LiveQuality dolby = .new(30000, '杜比');
   static const LiveQuality origin4K = .new(25000, '4K 原画');

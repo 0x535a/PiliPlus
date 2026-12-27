@@ -1,5 +1,3 @@
-import 'package:PiliPlus/utils/accounts/account.dart';
-import 'package:get/get.dart';
 import 'package:PiliPlus/http/api.dart';
 import 'package:PiliPlus/http/browser_ua.dart';
 import 'package:PiliPlus/http/init.dart';
@@ -99,7 +97,7 @@ abstract final class SearchHttp {
         final vVoucher = dataData['v_voucher'];
         if (vVoucher != null) {
           // RequestUtils.validate(vVoucher, onSuccess);
-          return Error('http.search_risk'.tr);
+          return const Error('触发风控');
         }
         try {
           return Success(
@@ -119,7 +117,7 @@ abstract final class SearchHttp {
         return Error(resData['message'], code: resData['code']);
       }
     } else {
-      return Error('http.server_error'.tr);
+      return const Error('服务器错误');
     }
   }
 
@@ -131,12 +129,10 @@ abstract final class SearchHttp {
     dynamic aid,
     dynamic bvid,
     int? part,
-    Account? account,
   }) async {
     final res = await Request().get(
       Api.ab2c,
       queryParameters: {'aid': ?aid, 'bvid': ?bvid},
-      options: Options(extra: account == null ? null : {'account': account}),
     );
     if (res.data['code'] == 0) {
       if (res.data['data'] case List list) {
@@ -160,7 +156,10 @@ abstract final class SearchHttp {
   }) async {
     final res = await Request().get(
       Api.pgcInfo,
-      queryParameters: {'season_id': ?seasonId, 'ep_id': ?epId},
+      queryParameters: {
+        'season_id': ?seasonId,
+        'ep_id': ?epId,
+      },
     );
     if (res.data['code'] == 0) {
       return Success(PgcInfoModel.fromJson(res.data['result']));
@@ -175,7 +174,10 @@ abstract final class SearchHttp {
   }) async {
     final res = await Request().get(
       Api.pugvInfo,
-      queryParameters: {'season_id': ?seasonId, 'ep_id': ?epId},
+      queryParameters: {
+        'season_id': ?seasonId,
+        'ep_id': ?epId,
+      },
     );
     if (res.data['code'] == 0) {
       return Success(PgcInfoModel.fromJson(res.data['data']));
@@ -204,7 +206,9 @@ abstract final class SearchHttp {
   }) async {
     final res = await Request().get(
       Api.searchTrending,
-      queryParameters: {'limit': limit},
+      queryParameters: {
+        'limit': limit,
+      },
     );
     if (res.data['code'] == 0) {
       return Success(

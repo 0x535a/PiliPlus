@@ -63,9 +63,7 @@ class _UpPanelState extends State<UpPanel> {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: 'dyn.live_count'.trParams({
-                        'count': '${upData.liveUsers?.count ?? 0}',
-                      }),
+                      text: 'Live(${upData.liveUsers?.count ?? 0})',
                     ),
                     if (!isTop) ...[
                       const TextSpan(text: '\n'),
@@ -104,17 +102,14 @@ class _UpPanelState extends State<UpPanel> {
             },
           ),
         SliverToBoxAdapter(
-          child: upItemBuild(
-            theme,
-            UpItem(face: '', uname: 'dyn.all_dynamics'.tr, mid: -1),
-          ),
+          child: upItemBuild(theme, UpItem(face: '', uname: '全部动态', mid: -1)),
         ),
         SliverToBoxAdapter(
           child: Obx(
             () => upItemBuild(
               theme,
               UpItem(
-                uname: 'dynamics.me'.tr,
+                uname: '我',
                 face: controller.accountService.face.value,
                 mid: Accounts.main.mid,
               ),

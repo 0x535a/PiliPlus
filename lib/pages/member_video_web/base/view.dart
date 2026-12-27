@@ -50,7 +50,7 @@ abstract class BaseVideoWebState<
             () {
               final order = controller.order.value;
               return PopupMenuButton<V>(
-                tooltip: 'common.sort'.tr,
+                tooltip: '排序',
                 icon: const Icon(Icons.sort),
                 initialValue: order,
                 onSelected: controller.queryBySort,
@@ -135,7 +135,7 @@ abstract class BaseVideoWebState<
     final count = controller.count;
     if (count == null) return null;
     return Text(
-      'member_video_web.total_videos'.trParams({'var0': (count).toString()}),
+      '共 $count 视频',
       style: const TextStyle(height: 1),
       strutStyle: const StrutStyle(leading: 0, height: 1),
     );
@@ -153,7 +153,7 @@ abstract class BaseVideoWebState<
     final backwardBtn = iconButton(
       size: size,
       iconSize: iconSize,
-      tooltip: canBackward ? 'member_video_web.previous_page'.tr : null,
+      tooltip: canBackward ? '上一页' : null,
       icon: const Icon(Icons.keyboard_arrow_left),
       onPressed: canBackward ? () => controller.jumpToPage(page - 1) : null,
     );
@@ -161,7 +161,7 @@ abstract class BaseVideoWebState<
     final forwardBtn = iconButton(
       size: size,
       iconSize: iconSize,
-      tooltip: canForward ? 'member_video_web.next_page'.tr : null,
+      tooltip: canForward ? '下一页' : null,
       icon: const Icon(Icons.keyboard_arrow_right),
       onPressed: canForward ? () => controller.jumpToPage(page + 1) : null,
     );
@@ -200,13 +200,13 @@ abstract class BaseVideoWebState<
 
     showConfirmDialog(
       context: context,
-      title: Text('member_video_web.jump_to'.tr),
+      title: const Text('跳至: '),
       content: TextFormField(
         autofocus: true,
         initialValue: pageStr,
         onChanged: (value) => pageStr = value,
-        decoration: InputDecoration(
-          labelText: 'member_video_web.number_of_pages'.tr,
+        decoration: const InputDecoration(
+          labelText: '页数',
           border: OutlineInputBorder(),
         ),
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],

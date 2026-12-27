@@ -63,10 +63,7 @@ class FavFolderItem extends StatelessWidget {
             style: const TextStyle(height: 1.42, letterSpacing: 0.3),
           ),
           Text(
-            'mine.total_videos'.trParams({
-              'var0': (item.mediaCount).toString(),
-              'var1': (BiliUtils.isPublicFavText(item.attr)).toString(),
-            }),
+            ' 共${item.mediaCount}条视频 · ${BiliUtils.isPublicFavText(item.attr)}',
             style: theme.textTheme.labelSmall!.copyWith(
               color: theme.colorScheme.outline,
             ),

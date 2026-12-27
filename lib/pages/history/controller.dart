@@ -103,12 +103,12 @@ class HistoryController
     if (viewedList != null && viewedList.isNotEmpty) {
       _onDelete(viewedList);
     } else {
-      SmartDialog.showToast('common.no_history'.tr);
+      SmartDialog.showToast('无已看记录');
     }
   }
 
   Future<void> _onDelete(Set<HistoryItemModel> removeList) async {
-    SmartDialog.showLoading(msg: 'history.requesting'.tr);
+    SmartDialog.showLoading(msg: '请求中');
     final res = await UserHttp.delHistory(
       removeList
           .map((item) => '${item.history.business}_${item.kid}')
@@ -118,7 +118,7 @@ class HistoryController
     SmartDialog.dismiss();
     if (res.isSuccess) {
       afterDelete(removeList);
-      SmartDialog.showToast('history.deleted'.tr);
+      SmartDialog.showToast('已删除');
     } else {
       res.toast();
     }
@@ -129,8 +129,8 @@ class HistoryController
   void onRemove() {
     showConfirmDialog(
       context: Get.context!,
-      title: Text('dialog.info'.tr),
-      content: Text('history.delete_confirm'.tr),
+      title: const Text('提示'),
+      content: const Text('确认删除所选历史记录吗？'),
       onConfirm: () => _onDelete(allChecked.toSet()),
     );
   }

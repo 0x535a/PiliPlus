@@ -1,5 +1,3 @@
-import 'package:get/get.dart';
-
 import 'dart:convert';
 
 import 'package:PiliPlus/common/constants.dart';
@@ -86,11 +84,7 @@ class WebDav {
     try {
       client = await _connect(config);
     } catch (e) {
-      SmartDialog.showToast(
-        'webdav.backup_failed_please_check_configuration'.trParams({
-          'var0': (e).toString(),
-        }),
-      );
+      SmartDialog.showToast('备份失败，请检查配置: $e');
       return;
     }
     try {
@@ -99,11 +93,9 @@ class WebDav {
         await client.remove(path);
       } catch (_) {}
       await client.write(path, utf8.encode(data));
-      SmartDialog.showToast('webdav.backup_successful'.tr);
+      SmartDialog.showToast('备份成功');
     } catch (e) {
-      SmartDialog.showToast(
-        'webdav.backup_failed'.trParams({'var0': (e).toString()}),
-      );
+      SmartDialog.showToast('备份失败: $e');
     }
   }
 
@@ -113,22 +105,16 @@ class WebDav {
     try {
       client = await _connect(config);
     } catch (e) {
-      SmartDialog.showToast(
-        'webdav.recovery_failed_please_check_configuration'.trParams({
-          'var0': (e).toString(),
-        }),
-      );
+      SmartDialog.showToast('恢复失败，请检查配置: $e');
       return;
     }
     try {
       final path = '${config.directory}/${_getFileName()}';
       final data = await client.read(path);
       await GStorage.importAllSettings(utf8.decode(data));
-      SmartDialog.showToast('webdav.recovery_successful'.tr);
+      SmartDialog.showToast('恢复成功');
     } catch (e) {
-      SmartDialog.showToast(
-        'webdav.recovery_failed'.trParams({'var0': (e).toString()}),
-      );
+      SmartDialog.showToast('恢复失败: $e');
     }
   }
 }

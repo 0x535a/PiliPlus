@@ -47,7 +47,7 @@ class _DownloadSearchPageState
   @override
   List<Widget>? get extraActions => [
     IconButton(
-      tooltip: 'common.multi_select'.tr,
+      tooltip: '多选',
       onPressed: () {
         if (controller.loadingState.value is! Success) {
           return;

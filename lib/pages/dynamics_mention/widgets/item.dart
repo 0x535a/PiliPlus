@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/models_new/dynamic/dyn_mention/item.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
@@ -37,9 +36,7 @@ class DynMentionItem extends StatelessWidget {
         subtitle: item.fans == null
             ? null
             : Text(
-                'dyn.fans_count'.trParams({
-                  'count': (NumUtils.numFormat(item.fans)).toString(),
-                }),
+                '${NumUtils.numFormat(item.fans)}粉丝',
                 style: TextStyle(color: ColorScheme.of(context).outline),
               ),
         trailing: onCheck == null

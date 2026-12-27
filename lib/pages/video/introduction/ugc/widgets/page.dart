@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/models_new/video/video_detail/episode.dart';
 import 'package:PiliPlus/models_new/video/video_detail/page.dart';
@@ -160,10 +159,10 @@ class _PagePanelState extends State<PagePanel> {
         child: Row(
           mainAxisAlignment: .spaceBetween,
           children: [
-            Text('video.video_episodes'.tr),
+            const Text('视频选集 '),
             Expanded(
               child: Text(
-                'video.playing'.trParams({'var0': _parts[_index].part ?? ''}),
+                ' 正在播放：${_parts[_index].part}',
                 overflow: .ellipsis,
                 style: TextStyle(fontSize: 12, color: colorScheme.outline),
               ),
@@ -177,7 +176,7 @@ class _PagePanelState extends State<PagePanel> {
                 ),
                 onPressed: () => widget.showEpisodes!(type: .part),
                 child: Text(
-                  'video.total_episodes'.trParams({'var0': '${_parts.length}'}),
+                  '共${_parts.length}集',
                   style: const TextStyle(fontSize: 13),
                 ),
               ),
@@ -229,7 +228,9 @@ class _PagePanelState extends State<PagePanel> {
                 child: Container(
                   padding: const .symmetric(horizontal: 4),
                   decoration: BoxDecoration(
-                    color: colorScheme.secondaryContainer.withValues(alpha: .7),
+                    color: colorScheme.secondaryContainer.withValues(
+                      alpha: .7,
+                    ),
                     borderRadius: const .only(
                       topLeft: .circular(2),
                       bottomRight: .circular(6),
@@ -271,7 +272,7 @@ class _PagePanelState extends State<PagePanel> {
                                 color: colorScheme.primary,
                                 height: 12,
                                 cacheHeight: 12.cacheSize(context),
-                                semanticLabel: 'common.now_playing'.tr,
+                                semanticLabel: "正在播放：",
                               ),
                             ),
                           )

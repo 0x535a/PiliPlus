@@ -1,19 +1,17 @@
 import 'dart:collection';
 
-import 'package:get/get.dart';
 import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart';
 import 'package:collection/collection.dart';
 import 'package:fixnum/fixnum.dart';
 
 /// 无法显示父评论的原因分类
 enum ReasonType {
-  deleted('history.deleted'),
-  blocked('reply.blocked'),
+  deleted('已删除'),
+  blocked('已屏蔽'),
   ;
 
-  final String _key;
-  String get desc => _key.tr;
-  const ReasonType(this._key);
+  final String desc;
+  const ReasonType(this.desc);
 }
 
 /// DFS 序里的一行（含合成占位）。

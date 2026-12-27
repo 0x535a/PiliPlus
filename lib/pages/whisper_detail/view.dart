@@ -36,7 +36,10 @@ const _kMaxExtent = 625.0;
 const _kConstraints = BoxConstraints(maxWidth: _kMaxExtent);
 
 class WhisperDetailPage extends CommonRichTextPubPage {
-  const WhisperDetailPage({super.key, super.autofocus = false});
+  const WhisperDetailPage({
+    super.key,
+    super.autofocus = false,
+  });
 
   @override
   State<WhisperDetailPage> createState() => _WhisperDetailPageState();
@@ -103,7 +106,7 @@ class _WhisperDetailPageState
         ),
         actions: [
           IconButton(
-            tooltip: 'about.setting'.tr,
+            tooltip: '设置',
             onPressed: () => Get.to(
               WhisperLinkSettingPage(
                 talkerUid: _whisperDetailController.talkerId,
@@ -202,19 +205,13 @@ class _WhisperDetailPageState
               msgType: .EN_MSG_TYPE_DRAW_BACK,
               index: index,
             ),
-            child: Text(
-              'whisper_detail.withdraw'.tr,
-              style: const TextStyle(fontSize: 14),
-            ),
+            child: const Text('撤回', style: TextStyle(fontSize: 14)),
           )
         else
           PopupMenuItem(
             height: 42,
             onTap: () => onReport(item),
-            child: Text(
-              'common.report'.tr,
-              style: const TextStyle(fontSize: 14),
-            ),
+            child: const Text('举报', style: TextStyle(fontSize: 14)),
           ),
       ],
     );
@@ -251,10 +248,7 @@ class _WhisperDetailPageState
                   );
                 },
                 dense: true,
-                title: Text(
-                  'whisper_detail.withdraw'.tr,
-                  style: const TextStyle(fontSize: 14),
-                ),
+                title: const Text('撤回', style: TextStyle(fontSize: 14)),
               )
             : ListTile(
                 onTap: () {
@@ -262,10 +256,7 @@ class _WhisperDetailPageState
                   onReport(item);
                 },
                 dense: true,
-                title: Text(
-                  'common.report'.tr,
-                  style: const TextStyle(fontSize: 14),
-                ),
+                title: const Text('举报', style: TextStyle(fontSize: 14)),
               ),
       ),
     );
@@ -285,7 +276,7 @@ class _WhisperDetailPageState
             onPressed: () =>
                 updatePanelType(panelType.value == .emoji ? .keyboard : .emoji),
             icon: const Icon(Icons.emoji_emotions),
-            tooltip: 'common.expression'.tr,
+            tooltip: '表情',
           ),
           Expanded(
             child: RichTextField(
@@ -299,7 +290,7 @@ class _WhisperDetailPageState
               textInputAction: TextInputAction.newline,
               decoration: InputDecoration(
                 filled: true,
-                hintText: 'whisper_detail.send_a_message_and_lets'.tr,
+                hintText: '发个消息聊聊呗~',
                 fillColor: theme.colorScheme.surface,
                 border: const OutlineInputBorder(
                   borderSide: BorderSide.none,
@@ -311,80 +302,78 @@ class _WhisperDetailPageState
               // inputFormatters: [LengthLimitingTextInputFormatter(500)],
             ),
           ),
-          Obx(() {
-            final enablePublish = this.enablePublish.value;
-            return IconButton(
-              onPressed: () async {
-                if (enablePublish) {
-                  _whisperDetailController.sendMsg(
-                    message: editController.rawText,
-                    onClearText: () {
-                      editController.clear();
-                      this.enablePublish.value = false;
-                    },
-                  );
-                } else {
-                  try {
-                    final pickedFile = await imagePicker.pickImage(
-                      source: ImageSource.gallery,
-                      imageQuality: 100,
-                      requestFullMetadata: false,
+          Obx(
+            () {
+              final enablePublish = this.enablePublish.value;
+              return IconButton(
+                onPressed: () async {
+                  if (enablePublish) {
+                    _whisperDetailController.sendMsg(
+                      message: editController.rawText,
+                      onClearText: () {
+                        editController.clear();
+                        this.enablePublish.value = false;
+                      },
                     );
-                    if (pickedFile != null) {
-                      final path = pickedFile.path;
-                      SmartDialog.showLoading(
-                        msg: 'whisper_detail.uploading_pictures'.tr,
+                  } else {
+                    try {
+                      final pickedFile = await imagePicker.pickImage(
+                        source: ImageSource.gallery,
+                        imageQuality: 100,
+                        requestFullMetadata: false,
                       );
-                      final result = await MsgHttp.uploadBfs(
-                        path: path,
-                        biz: 'im',
-                      );
-                      if (result case Success(:final response)) {
-                        final mimeType =
-                            lookupMimeType(path)
-                                ?.split('/')
-                                .elementAtOrNull(1) ??
-                            'jpg';
-                        final picMsg = {
-                          'url': response.imageUrl,
-                          'height': response.imageHeight,
-                          'width': response.imageWidth,
-                          'imageType': mimeType,
-                          'original': 1,
-                          'size': response.imgSize,
-                        };
-                        SmartDialog.showLoading(
-                          msg: 'whisper_detail.sending'.tr,
+                      if (pickedFile != null) {
+                        final path = pickedFile.path;
+                        SmartDialog.showLoading(msg: '正在上传图片');
+                        final result = await MsgHttp.uploadBfs(
+                          path: path,
+                          biz: 'im',
                         );
-                        await _whisperDetailController
-                            .sendMsg(
-                              picMsg: picMsg,
-                              onClearText: editController.clear,
-                            )
-                            .whenComplete(() {
-                              if (PlatformUtils.isMobile) {
-                                File(path).tryDel();
-                              }
-                            });
-                      } else {
-                        SmartDialog.dismiss();
-                        result.toast();
-                        return;
+                        if (result case Success(:final response)) {
+                          final mimeType =
+                              lookupMimeType(
+                                path,
+                              )?.split('/').elementAtOrNull(1) ??
+                              'jpg';
+                          final picMsg = {
+                            'url': response.imageUrl,
+                            'height': response.imageHeight,
+                            'width': response.imageWidth,
+                            'imageType': mimeType,
+                            'original': 1,
+                            'size': response.imgSize,
+                          };
+                          SmartDialog.showLoading(msg: '正在发送');
+                          await _whisperDetailController
+                              .sendMsg(
+                                picMsg: picMsg,
+                                onClearText: editController.clear,
+                              )
+                              .whenComplete(() {
+                                if (PlatformUtils.isMobile) {
+                                  File(path).tryDel();
+                                }
+                              });
+                        } else {
+                          SmartDialog.dismiss();
+                          result.toast();
+                          return;
+                        }
                       }
+                    } catch (e) {
+                      SmartDialog.showToast(e.toString());
                     }
-                  } catch (e) {
-                    SmartDialog.showToast(e.toString());
                   }
-                }
-              },
-              icon: Icon(
-                enablePublish ? Icons.send : Icons.add_photo_alternate_outlined,
-              ),
-              tooltip: enablePublish
-                  ? 'common.send'.tr
-                  : 'player.webp_photo'.tr,
-            );
-          }),
+                },
+                icon: Icon(
+                  enablePublish
+                      ? Icons.send
+                      : Icons.add_photo_alternate_outlined,
+                ),
+                tooltip: enablePublish ? '发送' : '图片',
+              );
+            },
+          ),
         ],
       ),
     );

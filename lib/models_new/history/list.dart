@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/progress_bar/video_progress_indicator.dart';
 import 'package:PiliPlus/models_new/history/history.dart';
@@ -29,8 +28,8 @@ class HistoryItemModel with MultiSelectData {
   int? liveStatus;
 
   Widget? get label => isFav == 1
-      ? PBadge(
-          text: 'history.collected'.tr,
+      ? const PBadge(
+          text: '已收藏',
           top: 6.0,
           right: 6.0,
           type: .gray,
@@ -49,7 +48,7 @@ class HistoryItemModel with MultiSelectData {
   Iterable<Widget> progressIndicator(ColorScheme colorScheme) sync* {
     yield PBadge(
       text: progress == -1
-          ? 'common.already_finished_reading'.tr
+          ? '已看完'
           : '${DurationUtils.formatDuration(progress)}/${DurationUtils.formatDuration(duration)}',
       right: 6.0,
       bottom: 8.0,

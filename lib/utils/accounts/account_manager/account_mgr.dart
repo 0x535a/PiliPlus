@@ -1,5 +1,3 @@
-import 'package:material_ui/material_ui.dart';
-
 // edit from package:dio_cookie_manager
 import 'dart:io';
 
@@ -16,7 +14,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 final _setCookieReg = RegExp('(?<=)(,)(?=[^;]+?=)');
 
@@ -245,21 +243,21 @@ class AccountManager extends Interceptor {
   static Future<String> dioError(DioException error) async {
     switch (error.type) {
       case .badCertificate:
-        return 'net.cert_error'.tr;
+        return '证书有误！';
       case .badResponse:
-        return 'net.server_error'.tr;
+        return '服务器异常，请稍后重试！';
       case .cancel:
-        return 'net.request_cancelled'.tr;
+        return '请求已被取消，请重新请求';
       case .connectionError:
-        return 'net.connect_error'.tr;
+        return '连接错误，请检查网络设置';
       case .connectionTimeout:
-        return 'net.connect_timeout'.tr;
+        return '网络连接超时，请检查网络设置';
       case .receiveTimeout:
-        return 'net.response_timeout'.tr;
+        return '响应超时，请稍后重试！';
       case .sendTimeout:
-        return 'net.send_timeout'.tr;
+        return '发送请求超时，请检查网络设置';
       case .transformTimeout:
-        return 'net.transform_timeout'.tr;
+        return '转换响应数据超时！';
       case .unknown:
         String desc;
         try {
@@ -269,19 +267,11 @@ class AccountManager extends Interceptor {
         } catch (_) {
           desc = '';
         }
-        return 'net.error'.trParams({'desc': desc, 'error': '${error.error}'});
+        return '$desc网络异常 ${error.error}';
     }
   }
 }
 
 extension _ConnectivityResultExt on ConnectivityResult {
-  String get desc => switch (this) {
-    ConnectivityResult.bluetooth => 'net.conn.bluetooth'.tr,
-    ConnectivityResult.wifi => 'net.conn.wifi'.tr,
-    ConnectivityResult.ethernet => 'net.conn.ethernet'.tr,
-    ConnectivityResult.mobile => 'net.conn.mobile'.tr,
-    ConnectivityResult.none => 'net.conn.none'.tr,
-    ConnectivityResult.vpn => 'net.conn.proxy'.tr,
-    _ => 'net.conn.other'.tr,
-  };
+  String get desc => const ['蓝牙', 'Wi-Fi', '局域', '流量', '无', '代理', '其他'][index];
 }

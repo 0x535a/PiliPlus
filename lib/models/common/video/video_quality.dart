@@ -1,12 +1,9 @@
 part of 'base_quality.dart';
 
 final class VideoQuality extends BaseQuality {
-  final String _shortDesc;
+  final String shortDesc;
 
-  String get shortDesc =>
-      BaseQuality._descriptionKeys[_shortDesc]?.tr ?? _shortDesc;
-
-  const VideoQuality(super.code, super._description, this._shortDesc);
+  const VideoQuality(super.code, super.desc, this.shortDesc);
 
   @override
   String toString() => '${super.toString()}, shortDesc: $shortDesc';
@@ -45,7 +42,7 @@ final class VideoQuality extends BaseQuality {
 
   static final _codeMap = {for (final i in values) i.code: i};
 
-  VideoQuality.fromId(super.id, super.idStr) : _shortDesc = idStr;
+  VideoQuality.fromId(super.id, super.idStr) : shortDesc = idStr;
 
   factory VideoQuality.fromCode(int code) =>
       _codeMap[code] ?? .fromId(code, code.toString());

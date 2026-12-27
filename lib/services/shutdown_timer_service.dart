@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 // 定时关闭服务
 
 import 'dart:async' show Timer;
@@ -13,20 +12,21 @@ import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:collection/collection.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPicker;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:get/get_rx/src/rx_types/rx_types.dart';
+import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _kSqueeze = 1.25;
 const _kItemExtent = 38.0;
 
 enum _ShutdownType with EnumWithLabel {
-  pause('shutdown.pause_video'),
-  exit('shutdown.exit_app'),
+  pause('暂停视频'),
+  exit('退出APP'),
   ;
 
-  final String _labelKey;
   @override
-  String get label => _labelKey.tr;
-  const _ShutdownType(this._labelKey);
+  final String label;
+  const _ShutdownType(this.label);
 }
 
 final shutdownTimerService = ShutdownTimerService._internal();
@@ -65,14 +65,10 @@ class ShutdownTimerService {
   void _startShutdownTimer(int durationInMinutes) {
     reset(durationInMinutes);
     if (durationInMinutes == 0) {
-      SmartDialog.showToast('shutdown.cancel'.tr);
+      SmartDialog.showToast('取消定时关闭');
       return;
     }
-    SmartDialog.showToast(
-      'shutdown.set'.trParams({
-        'duration': (_format(durationInMinutes)).toString(),
-      }),
-    );
+    SmartDialog.showToast('设置 ${_format(durationInMinutes)} 后定时关闭');
     _deadline = DateTime.now().add(Duration(minutes: durationInMinutes));
     _shutdownTimer = Timer(
       Duration(minutes: durationInMinutes),
@@ -92,7 +88,7 @@ class ShutdownTimerService {
           } else {
             _durationInMinutes = 0;
             (onPause ?? player?.pause)?.call();
-            SmartDialog.showToast('shutdown.time_up_paused'.tr);
+            SmartDialog.showToast('定时时间已到，已暂停');
           }
         }
       case .exit:
@@ -115,7 +111,7 @@ class ShutdownTimerService {
       case .pause:
         _isWaiting = false;
         _durationInMinutes = 0;
-        SmartDialog.showToast('shutdown.time_up_paused'.tr);
+        SmartDialog.showToast('定时时间已到，已暂停');
       case .exit:
         _syncProgressAndExit();
     }
@@ -140,17 +136,14 @@ class ShutdownTimerService {
       (minutes ~/ 60, minutes % 60);
 
   static String _format(int minutes) {
-    if (minutes == 60) return 'shutdown.minute_60'.tr;
+    if (minutes == 60) return '60分钟';
     final (int hour, int minute) = _parseMinutes(minutes);
     if (hour > 0 && minute > 0) {
-      return 'shutdown.hour_minute'.trParams({
-        'hour': (hour).toString(),
-        'minute': (minute).toString(),
-      });
+      return '$hour小时$minute分钟';
     } else if (hour > 0) {
-      return 'shutdown.hour'.trParams({'hour': (hour).toString()});
+      return '$hour小时';
     } else {
-      return 'shutdown.minute'.trParams({'minute': (minute).toString()});
+      return '$minute分钟';
     }
   }
 
@@ -204,7 +197,7 @@ class ShutdownTimerService {
                 onSelectedItemChanged: (value) => hour = value,
               ),
             ),
-            Text('shutdown.hour_unit'.tr),
+            const Text('时'),
             const SizedBox(width: 10),
             Expanded(
               child: _pickerBuider(
@@ -213,14 +206,14 @@ class ShutdownTimerService {
                 onSelectedItemChanged: (value) => minute = value,
               ),
             ),
-            Text('shutdown.minute_unit'.tr),
+            const Text('分'),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
-              'common.cancel'.tr,
+              '取消',
               style: TextStyle(color: ColorScheme.of(context).outline),
             ),
           ),
@@ -231,7 +224,7 @@ class ShutdownTimerService {
               onCountdown();
               setState(() {});
             },
-            child: Text('common.confirm_updated'.tr),
+            child: const Text('确认'),
           ),
         ],
       ),
@@ -267,7 +260,7 @@ class ShutdownTimerService {
                   alignment: .center,
                   clipBehavior: .none,
                   children: [
-                    Text('shutdown.title'.tr, style: titleStyle),
+                    const Text('定时关闭', style: titleStyle),
                     Positioned(top: 0, bottom: 0, right: 16, child: countdown),
                   ],
                 ),
@@ -283,7 +276,7 @@ class ShutdownTimerService {
                         },
                         title: Text(
                           switch (minutes) {
-                            0 => 'shutdown.disabled'.tr,
+                            0 => '禁用',
                             _ => _format(minutes),
                           },
                           style: titleStyle,
@@ -301,7 +294,7 @@ class ShutdownTimerService {
                   dense: true,
                   onTap: () =>
                       _showTimePickerDialog(context, onCountdown, setState),
-                  title: Text('common.custom'.tr, style: titleStyle),
+                  title: const Text('自定义', style: titleStyle),
                 ),
                 if (!isLive) ...[
                   Builder(
@@ -314,10 +307,7 @@ class ShutdownTimerService {
                       return ListTile(
                         dense: true,
                         onTap: onChanged,
-                        title: Text(
-                          'shutdown.wait_until_complete'.tr,
-                          style: titleStyle,
-                        ),
+                        title: const Text('额外等待视频播放完毕', style: titleStyle),
                         trailing: Transform.scale(
                           alignment: .centerRight,
                           scale: 0.8,
@@ -338,7 +328,7 @@ class ShutdownTimerService {
                       return Row(
                         spacing: 12,
                         children: [
-                          Text('shutdown.countdown_end'.tr, style: titleStyle),
+                          const Text('倒计时结束:', style: titleStyle),
                           ..._ShutdownType.values.map(
                             (e) => ActionRowLineItem(
                               onTap: () {
@@ -422,7 +412,7 @@ mixin ShutdownMixin<T extends StatefulWidget> on State<T> {
 
   bool _updateCountdownText([_]) {
     if (shutdownTimerService.isWaiting) {
-      _updateCountdownTextEnd('shutdown.after_playback'.tr);
+      _updateCountdownTextEnd('当前播放结束后关闭');
       return false;
     }
     final deadline = shutdownTimerService.deadline;

@@ -59,11 +59,7 @@ class _FavSortPageState extends State<FavSortPage> with ReorderMixin {
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text(
-          'search_panel.sort_by_1'.trParams({
-            'var0': (_favDetailController.folderInfo.value.title).toString(),
-          }),
-        ),
+        title: Text('排序: ${_favDetailController.folderInfo.value.title}'),
         actions: [
           TextButton(
             onPressed: () {
@@ -76,7 +72,7 @@ class _FavSortPageState extends State<FavSortPage> with ReorderMixin {
                 sort: sort.join(','),
               ).then((res) {
                 if (res.isSuccess) {
-                  SmartDialog.showToast('common.sorting_completed'.tr);
+                  SmartDialog.showToast('排序完成');
                   _favDetailController.loadingState.value = Success(sortList);
                   if (mounted) {
                     Get.back();
@@ -86,7 +82,7 @@ class _FavSortPageState extends State<FavSortPage> with ReorderMixin {
                 }
               });
             },
-            child: Text('common.complete'.tr),
+            child: const Text('完成'),
           ),
           const SizedBox(width: 16),
         ],

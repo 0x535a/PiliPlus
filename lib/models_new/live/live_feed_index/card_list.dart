@@ -13,6 +13,5 @@ class LiveCardList {
         : CardData.fromJson(json['card_data'] as Map<String, dynamic>),
   );
 
-  static LiveCardList get kAreaEntrance =>
-      LiveCardList(cardData: CardData.kAreaEntrance);
+  static const kAreaEntrance = LiveCardList(cardData: CardData.kAreaEntrance);
 }

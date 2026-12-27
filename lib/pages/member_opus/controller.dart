@@ -20,10 +20,10 @@ class MemberOpusController
   final int mid;
 
   String? next;
-  Rx<SpaceTabFilter> type = SpaceTabFilter(
-    text: 'member_opus.all_pictures_and_texts'.tr,
+  Rx<SpaceTabFilter> type = const SpaceTabFilter(
+    text: "全部图文",
     meta: "all",
-    tabName: 'common.graphics_and_text'.tr,
+    tabName: "图文",
   ).obs;
   List<SpaceTabFilter>? filter;
   SectionOpusCollection? collection;

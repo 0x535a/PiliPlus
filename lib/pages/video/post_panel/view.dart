@@ -71,12 +71,12 @@ class PostPanel extends CommonSlidePage {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '${isFirst ? 'player.segment_start'.tr : 'player.segment_end'.tr}: $value',
+              '${isFirst ? '开始' : '结束'}: $value',
             ),
             iconButton(
               context: context,
               size: 26,
-              tooltip: 'video.set_as_current'.tr,
+              tooltip: '设为当前',
               icon: const Icon(Icons.my_location),
               onPressed: () {
                 updateSegment(
@@ -90,9 +90,7 @@ class PostPanel extends CommonSlidePage {
             iconButton(
               context: context,
               size: 26,
-              tooltip: isFirst
-                  ? 'video.beginning_of_video'.tr
-                  : 'video.end_of_video'.tr,
+              tooltip: isFirst ? '视频开头' : '视频结尾',
               icon: isFirst
                   ? const Icon(Icons.first_page)
                   : const Icon(Icons.last_page),
@@ -108,7 +106,7 @@ class PostPanel extends CommonSlidePage {
             iconButton(
               context: context,
               size: 26,
-              tooltip: 'favorite.edit'.tr,
+              tooltip: '编辑',
               icon: const Icon(Icons.edit),
               onPressed: () async {
                 String initV = value;
@@ -136,7 +134,7 @@ class PostPanel extends CommonSlidePage {
                     builder: (context) => AlertDialog(
                       content: textField,
                       title: Text(
-                        '${isFirst ? 'player.segment_start'.tr : 'player.segment_end'.tr}: ',
+                        '${isFirst ? '开始' : '结束'}: ',
                         style: const TextStyle(fontSize: 16),
                       ),
                       contentPadding: const .fromLTRB(24, 6, 24, 16),
@@ -144,13 +142,13 @@ class PostPanel extends CommonSlidePage {
                         TextButton(
                           onPressed: Get.back,
                           child: Text(
-                            'common.cancel'.tr,
+                            '取消',
                             style: TextStyle(color: theme.colorScheme.outline),
                           ),
                         ),
                         TextButton(
                           onPressed: () => Get.back(result: initV),
-                          child: Text('common.confirm'.tr),
+                          child: const Text('确定'),
                         ),
                       ],
                     ),
@@ -172,14 +170,12 @@ class PostPanel extends CommonSlidePage {
                               spacing: 10,
                               mainAxisSize: .min,
                               children: [
-                                Text(
-                                  '${isFirst ? 'player.segment_start'.tr : 'player.segment_end'.tr}: ',
-                                ),
+                                Text('${isFirst ? '开始' : '结束'}: '),
                                 Expanded(child: textField),
                                 iconButton(
                                   size: 34,
                                   iconSize: 19,
-                                  tooltip: 'common.cancel'.tr,
+                                  tooltip: '取消',
                                   onPressed: Get.back,
                                   iconColor: colorScheme.outline,
                                   bgColor: colorScheme.onInverseSurface,
@@ -188,7 +184,7 @@ class PostPanel extends CommonSlidePage {
                                 iconButton(
                                   size: 34,
                                   iconSize: 19,
-                                  tooltip: 'common.confirm'.tr,
+                                  tooltip: '确定',
                                   onPressed: () => Get.back(result: initV),
                                   iconColor: colorScheme.onSecondaryContainer,
                                   bgColor: colorScheme.secondaryContainer,
@@ -262,22 +258,20 @@ class _PostPanelState extends State<PostPanel>
         child: Row(
           children: [
             const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                'video.submit_snippet'.tr,
-                style: TextStyle(fontSize: 16),
-              ),
-            ),
+            const Expanded(child: Text('提交片段', style: TextStyle(fontSize: 16))),
             iconButton(
               size: 32,
               context: context,
-              tooltip: 'video.add_fragment'.tr,
+              tooltip: '添加片段',
               onPressed: () {
                 setState(() {
                   list.insert(
                     0,
                     PostSegmentModel(
-                      segment: Pair(first: 0, second: currentPos()),
+                      segment: Pair(
+                        first: 0,
+                        second: currentPos(),
+                      ),
                       category: SegmentType.sponsor,
                       actionType: ActionType.skip,
                     ),
@@ -290,7 +284,7 @@ class _PostPanelState extends State<PostPanel>
             iconButton(
               size: 32,
               context: context,
-              tooltip: 'common.close'.tr,
+              tooltip: '关闭',
               onPressed: Get.back,
               icon: const Icon(Icons.close),
             ),
@@ -305,22 +299,22 @@ class _PostPanelState extends State<PostPanel>
               minRight: kFloatingActionButtonMargin,
               minBottom: kFloatingActionButtonMargin,
               child: FloatingActionButton(
-                tooltip: 'dialog.submit'.tr,
+                tooltip: '提交',
                 onPressed: () => showDialog(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: Text('video.make_sure_it_is_correct'.tr),
+                    title: const Text('确定无误再提交'),
                     actions: [
                       TextButton(
                         onPressed: Get.back,
                         child: Text(
-                          'common.cancel'.tr,
+                          '取消',
                           style: TextStyle(color: theme.colorScheme.outline),
                         ),
                       ),
                       TextButton(
                         onPressed: _onPost,
-                        child: Text('video.confirm_submission'.tr),
+                        child: const Text('确定提交'),
                       ),
                     ],
                   ),
@@ -373,16 +367,14 @@ class _PostPanelState extends State<PostPanel>
 
     if (res case Success(:final response)) {
       Get.back();
-      SmartDialog.showToast('video.submission_successful'.tr);
+      SmartDialog.showToast('提交成功');
       list.clear();
       videoDetailController.handleSBData(response);
       if (videoDetailController.blockListener == null) {
         videoDetailController.initSkip();
       }
     } else {
-      SmartDialog.showToast(
-        'video.submission_failed'.trParams({'var0': (res).toString()}),
-      );
+      SmartDialog.showToast('提交失败: $res');
     }
   }
 
@@ -392,7 +384,10 @@ class _PostPanelState extends State<PostPanel>
       children: [
         Container(
           width: double.infinity,
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+          margin: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 5,
+          ),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: theme.colorScheme.onInverseSurface,
@@ -416,7 +411,7 @@ class _PostPanelState extends State<PostPanel>
                   spacing: 16,
                   children: [
                     PopupMenuText(
-                      title: 'video.classification'.tr,
+                      title: '分类',
                       value: () => item.category,
                       onSelected: (e) {
                         bool flag = false;
@@ -461,7 +456,7 @@ class _PostPanelState extends State<PostPanel>
                       getSelectTitle: (category) => category.title,
                     ),
                     PopupMenuText(
-                      title: 'video.behavior_category'.tr,
+                      title: '行为类别',
                       value: () => item.actionType,
                       onSelected: (e) {
                         bool flag = false;
@@ -505,7 +500,7 @@ class _PostPanelState extends State<PostPanel>
           child: iconButton(
             context: context,
             size: 26,
-            tooltip: 'dyn.remove'.tr,
+            tooltip: '移除',
             icon: const Icon(Icons.clear),
             onPressed: () {
               setState(() {
@@ -520,7 +515,7 @@ class _PostPanelState extends State<PostPanel>
           child: iconButton(
             context: context,
             size: 26,
-            tooltip: 'video.preview_preview'.tr,
+            tooltip: '预览',
             icon: const Icon(Icons.preview_outlined),
             onPressed: () async {
               final player = plPlayerController.videoPlayerController;

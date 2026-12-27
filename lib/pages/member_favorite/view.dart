@@ -212,7 +212,7 @@ class _MemberFavoriteState extends State<MemberFavorite>
           height: 40,
           alignment: .center,
           child: Text(
-            'member_favorite.see_more'.tr,
+            '查看更多内容',
             textAlign: TextAlign.center,
             style: TextStyle(color: theme.colorScheme.primary),
           ),

@@ -84,7 +84,7 @@ abstract final class ConfigArchive {
     required Future<bool> Function(String warning) onWarning,
   }) async {
     if (bytes.length > _maxTotalBytes) {
-      throw UnsupportedError('archive.too_large'.tr);
+      throw UnsupportedError('数据包过大');
     }
 
     final archive = ZipDecoder().decodeBytes(bytes);
@@ -92,26 +92,20 @@ abstract final class ConfigArchive {
     // 校验 meta
     final metaFile = archive.find(metaFileName);
     if (metaFile == null) {
-      throw UnsupportedError(
-        'archive.missing_file'.trParams({'file': (metaFileName).toString()}),
-      );
+      throw UnsupportedError('不是有效的数据包（缺少 $metaFileName）');
     }
     final meta = jsonDecode(utf8.decode(metaFile.content));
     if (meta is! Map || meta['type'] != _type) {
-      throw UnsupportedError('archive.invalid'.tr);
+      throw UnsupportedError('不是有效的数据包');
     }
 
     // 校验 formatVersion
     final format = _parseFormat(meta['formatVersion']);
     if (format == null) {
-      throw UnsupportedError('archive.invalid_version'.tr);
+      throw UnsupportedError('不是有效的数据包（缺少合法的 formatVersion）');
     }
     if (format.major > _majorVersion) {
-      throw UnsupportedError(
-        'archive.newer_version'.trParams({
-          'version': (format.toVersionString()).toString(),
-        }),
-      );
+      throw UnsupportedError('数据包格式过新（${format.toVersionString()}），请升级应用后再导入');
     }
 
     final warning = _warningOf(meta);
@@ -128,8 +122,7 @@ abstract final class ConfigArchive {
     ) async {
       if (archive.find(name) case final file?) {
         totalBytes += file.size;
-        if (totalBytes > _maxTotalBytes)
-          throw UnsupportedError('archive.too_large'.tr);
+        if (totalBytes > _maxTotalBytes) throw UnsupportedError('数据包过大');
 
         try {
           await action(jsonDecode(utf8.decode(file.content)) as T);
@@ -149,8 +142,7 @@ abstract final class ConfigArchive {
 
     if (archive.find(fontFileName) case final file?) {
       totalBytes += file.size;
-      if (totalBytes > _maxTotalBytes)
-        throw UnsupportedError('archive.too_large'.tr);
+      if (totalBytes > _maxTotalBytes) throw UnsupportedError('数据包过大');
       final family = GStorage.setting.get(SettingBoxKey.appFont);
       if (family is String && family.contains('/')) {
         try {
@@ -164,11 +156,7 @@ abstract final class ConfigArchive {
           file.closeSync();
         }
       } else {
-        sb.writeln(
-          'archive.font_name_failed'.trParams({
-            'file': (fontFileName).toString(),
-          }),
-        );
+        sb.writeln('$fontFileName：无法获取字体名');
       }
     }
 
@@ -183,30 +171,21 @@ abstract final class ConfigArchive {
     if (format != null &&
         format.major == _majorVersion &&
         format.minor > _minorVersion) {
-      warnings.writeln(
-        'archive.newer_warning'.trParams({
-          'version': (format.toVersionString()).toString(),
-        }),
-      );
+      warnings.writeln('此数据包使用更新的归档格式（${format.toVersionString()}），部分数据可能无法识别');
     }
 
     final sourceApp = meta['appName'];
     if (sourceApp != Constants.appName) {
-      warnings.writeln(
-        'archive.other_app_warning'.trParams({'app': (sourceApp).toString()}),
-      );
+      warnings.writeln('此数据包来自「$sourceApp」，与当前应用不同，可能不完全兼容');
     }
 
     final packageCode = safeToInt(meta['versionCode']);
     if (packageCode != null && packageCode > BuildConfig.versionCode) {
       final versionName = meta['versionName'];
       warnings.writeln(
-        'archive.newer_app_warning'.trParams({
-          'sourceVersion': '$versionName',
-          'sourceBuild': '$packageCode',
-          'appVersion': BuildConfig.versionName,
-          'appBuild': '${BuildConfig.versionCode}',
-        }),
+        '此数据包来自更新版本（v$versionName，构建号 $packageCode），'
+        '当前应用较旧（v${BuildConfig.versionName}，构建号 ${BuildConfig.versionCode}），'
+        '部分数据可能无法正确还原',
       );
     }
     return warnings.isEmpty ? null : warnings.toString();
@@ -264,7 +243,7 @@ abstract final class ConfigArchive {
     // 先校验结构，避免 clear 后 putAll 失败导致旧设置丢失
     if (data[GStorage.setting.name] is! Map ||
         data[GStorage.video.name] is! Map) {
-      throw ArgumentError('archive.invalid_settings'.tr);
+      throw ArgumentError('设置数据格式不正确');
     }
     await GStorage.importAllJsonSettings(data);
   }

@@ -18,8 +18,6 @@ import 'package:catcher_2/catcher_2.dart';
 import 'package:catcher_2/utils/log_printer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:get/get.dart';
 
 const _snackBarDisplayDuration = Duration(seconds: 1);
 
@@ -84,8 +82,8 @@ class _LogsPageState extends State<LogsPage> {
     );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('common.copied'.tr),
+        const SnackBar(
+          content: Text('复制成功'),
           duration: _snackBarDisplayDuration,
         ),
       );
@@ -96,8 +94,8 @@ class _LogsPageState extends State<LogsPage> {
     if (await LoggerUtils.clearLogs()) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('common.cleared'.tr),
+          const SnackBar(
+            content: Text('已清空'),
             duration: _snackBarDisplayDuration,
           ),
         );
@@ -111,7 +109,7 @@ class _LogsPageState extends State<LogsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('setting.logs.title'.tr),
+        title: const Text('日志'),
         actions: [
           PopupMenuButton(
             itemBuilder: (_) => [
@@ -127,40 +125,33 @@ class _LogsPageState extends State<LogsPage> {
                       }
                     },
                   ),
-                  child: Text('setting.logs.trigger_error'.tr),
+                  child: const Text('引发错误'),
                 ),
               PopupMenuItem(
                 onTap: () {
                   enableLog = !enableLog;
                   GStorage.setting.put(SettingBoxKey.enableLog, enableLog);
-                  SmartDialog.showToast(
-                    'setting.logs.enable_status'.trParams({
-                      'status': enableLog
-                          ? 'common.enabled'.tr
-                          : 'common.disabled'.tr,
-                    }),
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('已${enableLog ? '开启' : '关闭'}，重启生效'),
+                      duration: _snackBarDisplayDuration,
+                    ),
                   );
                 },
-                child: Text(
-                  'setting.logs.toggle_log'.trParams({
-                    'action': enableLog
-                        ? 'common.disable'.tr
-                        : 'common.enable'.tr,
-                  }),
-                ),
+                child: Text('${enableLog ? '关闭' : '开启'}日志'),
               ),
               PopupMenuItem(
                 onTap: copyLogs,
-                child: Text('setting.logs.copy_logs'.tr),
+                child: const Text('复制日志'),
               ),
               PopupMenuItem(
                 onTap: () =>
                     PageUtils.launchURL('${Constants.sourceCodeUrl}/issues'),
-                child: Text('setting.logs.error_feedback'.tr),
+                child: const Text('错误反馈'),
               ),
               PopupMenuItem(
                 onTap: clearLogs,
-                child: Text('setting.logs.clear_logs'.tr),
+                child: const Text('清空日志'),
               ),
             ],
           ),
@@ -254,10 +245,11 @@ class _InfoCard extends StatelessWidget {
             size: 22,
             color: colorScheme.primary,
           ),
-          Expanded(
+          const SizedBox(width: 8),
+          const Expanded(
             child: Text(
-              'setting.logs.related_info'.tr,
-              style: const TextStyle(fontWeight: .bold, fontSize: 15),
+              '相关信息',
+              style: TextStyle(fontWeight: .bold, fontSize: 15),
               maxLines: 1,
               overflow: .ellipsis,
             ),
@@ -265,9 +257,31 @@ class _InfoCard extends StatelessWidget {
           iconButton(
             size: 34,
             iconSize: 22,
-            tooltip: info.isExpanded
-                ? 'common.collapse'.tr
-                : 'common.expand'.tr,
+            tooltip: '复制',
+            onPressed: () {
+              final report = Report(
+                '',
+                null,
+                DateTime(1970),
+                info.item.$1,
+                info.item.$2,
+                info.item.$3,
+                null,
+              ).formatInfo();
+              Utils.copyText('```\n$report```', needToast: false);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('已将相关信息复制至剪贴板'),
+                  duration: _snackBarDisplayDuration,
+                ),
+              );
+            },
+            icon: const Icon(Icons.copy_outlined, size: 16),
+          ),
+          iconButton(
+            size: 34,
+            iconSize: 22,
+            tooltip: info.isExpanded ? '收起' : '展开',
             icon: Icon(
               info.isExpanded ? Icons.expand_less : Icons.expand_more,
             ),
@@ -279,21 +293,9 @@ class _InfoCard extends StatelessWidget {
         ],
       ),
       if (info.isExpanded) ...[
-        _buildMapSection(
-          colorScheme.primary,
-          'setting.logs.device_info'.tr,
-          info.item.$1,
-        ),
-        _buildMapSection(
-          colorScheme.primary,
-          'setting.logs.app_info'.tr,
-          info.item.$2,
-        ),
-        _buildMapSection(
-          colorScheme.primary,
-          'setting.logs.build_info'.tr,
-          info.item.$3,
-        ),
+        _buildMapSection(colorScheme.primary, '设备信息', info.item.$1),
+        _buildMapSection(colorScheme.primary, '应用信息', info.item.$2),
+        _buildMapSection(colorScheme.primary, '编译信息', info.item.$3),
       ],
     ]);
   }
@@ -341,16 +343,12 @@ class _ReportCard extends StatelessWidget {
           iconButton(
             size: 34,
             iconSize: 22,
-            tooltip: 'common.copy'.tr,
+            tooltip: '复制',
             onPressed: () {
               Utils.copyText('```\n$report```', needToast: false);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(
-                    'common.copied_to_clipboard'.trParams({
-                      'value': dateTime,
-                    }),
-                  ),
+                  content: Text('已将 $dateTime 复制至剪贴板'),
                   duration: _snackBarDisplayDuration,
                 ),
               );
@@ -360,9 +358,7 @@ class _ReportCard extends StatelessWidget {
           iconButton(
             size: 34,
             iconSize: 22,
-            tooltip: report.isExpanded
-                ? 'common.collapse'.tr
-                : 'common.expand'.tr,
+            tooltip: report.isExpanded ? '收起' : '展开',
             icon: Icon(
               report.isExpanded ? Icons.expand_less : Icons.expand_more,
             ),
@@ -376,7 +372,7 @@ class _ReportCard extends StatelessWidget {
       if (report.isExpanded) ...[
         const SizedBox(height: 16),
         Text(
-          'setting.logs.error_detail'.tr,
+          '错误详情',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: colorScheme.error,
@@ -403,7 +399,7 @@ class _ReportCard extends StatelessWidget {
         if (stackTrace != null && stackTrace.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(
-            'setting.logs.stack_trace'.tr,
+            '堆栈跟踪',
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: colorScheme.error,

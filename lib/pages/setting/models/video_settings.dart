@@ -21,23 +21,23 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:material_ui/material_ui.dart';
 
 List<SettingsModel> get videoSettings => [
-  SwitchModel(
-    title: 'setting.video.enable_ha'.tr,
-    subtitle: 'setting.video.enable_ha_desc'.tr,
-    leading: const Icon(Icons.flash_on_outlined),
+  const SwitchModel(
+    title: '开启硬解',
+    subtitle: '以较低功耗播放视频，若异常卡死请关闭',
+    leading: Icon(Icons.flash_on_outlined),
     setKey: SettingBoxKey.enableHA,
     defaultVal: true,
   ),
-  SwitchModel(
-    title: 'setting.video.p1080'.tr,
-    subtitle: 'setting.video.p1080_desc'.tr,
-    leading: const Icon(Icons.hd_outlined),
+  const SwitchModel(
+    title: '免登录1080P',
+    subtitle: '免登录查看1080P视频',
+    leading: Icon(Icons.hd_outlined),
     setKey: SettingBoxKey.p1080,
     defaultVal: true,
   ),
   NormalModel(
-    title: 'setting.video.bili_data'.tr,
-    subtitle: 'setting.video.bili_data_desc'.tr,
+    title: 'B站定向流量支持',
+    subtitle: '若套餐含B站定向流量，则会自动使用。可查阅运营商的流量记录确认。',
     leading: const Icon(Icons.perm_data_setting_outlined),
     getTrailing: (theme) => IgnorePointer(
       child: Transform.scale(
@@ -54,170 +54,139 @@ List<SettingsModel> get videoSettings => [
     ),
   ),
   NormalModel(
-    title: 'setting.video.cdn'.tr,
+    title: 'CDN 设置',
     leading: const Icon(MdiIcons.cloudPlusOutline),
-    getSubtitle: () => 'setting.video.cdn_cur'.trParams({
-      'desc': VideoUtils.cdnService.desc.tr,
-    }),
+    getSubtitle: () =>
+        '当前使用：${VideoUtils.cdnService.desc}，部分 CDN 可能失效，如无法播放请尝试切换',
     onTap: _showCDNDialog,
   ),
   NormalModel(
-    title: 'setting.video.live_cdn'.tr,
+    title: '直播 CDN 设置',
     leading: const Icon(MdiIcons.cloudPlusOutline),
-    getSubtitle: () => 'setting.video.live_cdn_cur'.trParams({
-      'url': Pref.liveCdnUrl ?? 'setting.video.cdn_default'.tr,
-    }),
+    getSubtitle: () => '当前使用：${Pref.liveCdnUrl ?? "默认"}',
     onTap: _showLiveCDNDialog,
   ),
-  SwitchModel(
-    title: 'setting.video.cdn_speed_test'.tr,
-    leading: const Icon(Icons.speed),
-    subtitle: 'setting.video.cdn_speed_test_desc'.tr,
+  const SwitchModel(
+    title: 'CDN 测速',
+    leading: Icon(Icons.speed),
+    subtitle: '测速通过模拟加载视频实现，注意流量消耗，结果仅供参考',
     setKey: SettingBoxKey.cdnSpeedTest,
     defaultVal: true,
   ),
   SwitchModel(
-    title: 'setting.video.audio_no_cdn'.tr,
-    subtitle: 'setting.video.audio_no_cdn_desc'.tr,
+    title: '音频不跟随 CDN 设置',
+    subtitle: '直接采用备用 URL，可解决部分视频无声',
     leading: const Icon(MdiIcons.musicNotePlus),
     setKey: SettingBoxKey.disableAudioCDN,
     defaultVal: false,
     onChanged: (value) => VideoUtils.disableAudioCDN = value,
   ),
   NormalModel(
-    title: 'setting.video.default_qa'.tr,
+    title: '默认画质',
     leading: const Icon(Icons.video_settings_outlined),
-    getSubtitle: () => 'setting.video.cur_qa'.trParams({
-      'desc': VideoQuality.fromCode(Pref.defaultVideoQa).desc,
-    }),
+    getSubtitle: () =>
+        '当前画质：${VideoQuality.fromCode(Pref.defaultVideoQa).desc}',
     onTap: _showVideoQaDialog,
   ),
   NormalModel(
-    title: 'setting.video.cellular_qa'.tr,
+    title: '蜂窝网络画质',
     leading: const Icon(Icons.video_settings_outlined),
-    getSubtitle: () => 'setting.video.cur_qa'.trParams({
-      'desc': VideoQuality.fromCode(Pref.defaultVideoQaCellular).desc,
-    }),
+    getSubtitle: () =>
+        '当前画质：${VideoQuality.fromCode(Pref.defaultVideoQaCellular).desc}',
     onTap: _showVideoCellularQaDialog,
   ),
   NormalModel(
-    title: 'setting.video.default_audio_qa'.tr,
+    title: '默认音质',
     leading: const Icon(Icons.music_video_outlined),
-    getSubtitle: () => 'setting.video.cur_audio_qa'.trParams({
-      'desc': AudioQuality.fromCode(Pref.defaultAudioQa).desc,
-    }),
+    getSubtitle: () =>
+        '当前音质：${AudioQuality.fromCode(Pref.defaultAudioQa).desc}',
     onTap: _showAudioQaDialog,
   ),
   NormalModel(
-    title: 'setting.video.cellular_audio_qa'.tr,
+    title: '蜂窝网络音质',
     leading: const Icon(Icons.music_video_outlined),
-    getSubtitle: () => 'setting.video.cur_audio_qa'.trParams({
-      'desc': AudioQuality.fromCode(Pref.defaultAudioQaCellular).desc,
-    }),
+    getSubtitle: () =>
+        '当前音质：${AudioQuality.fromCode(Pref.defaultAudioQaCellular).desc}',
     onTap: _showAudioCellularQaDialog,
   ),
   NormalModel(
-    title: 'setting.video.live_default_qa'.tr,
+    title: '直播默认画质',
     leading: const Icon(Icons.video_settings_outlined),
-    getSubtitle: () => 'setting.video.cur_qa'.trParams({
-      'desc': (LiveQuality.fromCode(Pref.liveQuality).desc).toString(),
-    }),
+    getSubtitle: () => '当前画质：${LiveQuality.fromCode(Pref.liveQuality).desc}',
     onTap: _showLiveQaDialog,
   ),
   NormalModel(
-    title: 'setting.video.live_cellular_qa'.tr,
+    title: '蜂窝网络直播默认画质',
     leading: const Icon(Icons.video_settings_outlined),
-    getSubtitle: () => 'setting.video.cur_qa'.trParams({
-      'desc': (LiveQuality.fromCode(Pref.liveQualityCellular).desc).toString(),
-    }),
+    getSubtitle: () =>
+        '当前画质：${LiveQuality.fromCode(Pref.liveQualityCellular).desc}',
     onTap: _showLiveCellularQaDialog,
   ),
   NormalModel(
-    title: 'setting.video.decode_first'.tr,
+    title: '首选解码格式',
     leading: const Icon(Icons.movie_creation_outlined),
-    getSubtitle: () => 'setting.video.decode_second_desc'.trParams({
-      'fmt': Pref.preferCodecs.map((i) => i.name).join(','),
-    }),
+    getSubtitle: () =>
+        '首选解码格式：${(Pref.preferCodecs.map((i) => i.name).join(","))}，请根据设备支持情况与需求调整',
     onTap: _showCodecsDialog,
   ),
   NormalModel(
-    title: 'setting.video.cellular_codec'.tr,
+    title: '蜂窝网络首选解码格式',
     leading: const Icon(Icons.movie_creation_outlined),
-    getSubtitle: () => 'setting.video.decode_first_desc'.trParams({
-      'fmt': ((Pref.preferCodecsCellular.map((i) => i.name).join(",")))
-          .toString(),
-    }),
+    getSubtitle: () =>
+        '首选解码格式：${(Pref.preferCodecsCellular.map((i) => i.name).join(","))}，请根据设备支持情况与需求调整',
     onTap: _showCellularCodecsDialog,
   ),
   if (kDebugMode || Platform.isAndroid)
     NormalModel(
-      title: 'setting.video.audio_output'.tr,
+      title: '音频输出设备',
       leading: const Icon(Icons.speaker_outlined),
-      getSubtitle: () =>
-          'setting.video.audio_output_cur'.trParams({'val': Pref.audioOutput}),
+      getSubtitle: () => '当前：${Pref.audioOutput}',
       onTap: _showAudioOutputDialog,
     ),
   NormalModel(
-    title: 'setting.video.buffer_size'.tr,
+    title: '缓冲大小',
     leading: const Icon(Icons.storage_outlined),
-    getSubtitle: () => 'setting.video.buffer_size_vod'.trParams({
-      'size': '${Pref.bufferSize}MB',
-    }),
+    getSubtitle: () =>
+        '当前：${Pref.bufferSize}MB。点播视频的前向和后向缓冲区大小（此选项即mpv的--demuxer-max-bytes，--demuxer-max-back-bytes）。直播流请设置下方的直播缓冲大小',
     onTap: _showBufferSizeDialog,
   ),
   NormalModel(
-    title: 'setting.video.buffer_sec'.tr,
+    title: '缓冲时长',
     leading: const Icon(Icons.av_timer),
-    getSubtitle: () => 'setting.video.buffer_seconds_vod'.trParams({
-      'seconds': '${Pref.bufferSec}s',
-    }),
+    getSubtitle: () =>
+        '当前：${Pref.bufferSec}s。点播视频的实际缓冲为大小与时长二者的最小值（此选项即mpv的--cache-secs）。直播流该选项无效，请设置下方的直播缓冲时长',
     onTap: _showBufferSecDialog,
   ),
   NormalModel(
-    title: 'setting.video.live_buffer_size'.tr,
+    title: '直播缓冲大小',
     leading: const Icon(Icons.storage_outlined),
-    getSubtitle: () => 'setting.video.live_buffer_size_desc'.trParams({
-      'size':
-          (Pref.liveBufferSize > 0
-                  ? '${Pref.liveBufferSize}MB'
-                  : 'setting.video.live_buffer_follow'.trParams({
-                      'size': '${(Pref.bufferSize * 2).toStringAsFixed(0)}MB',
-                    }))
-              .toString(),
-    }),
+    getSubtitle: () =>
+        '当前：${Pref.liveBufferSize > 0 ? '${Pref.liveBufferSize}MB' : '跟随缓冲大小（${(Pref.bufferSize * 2).toStringAsFixed(0)}MB）'}。仅对直播流生效，小于等于0时使用缓冲大小的2倍（此选项即mpv的--demuxer-max-bytes）',
     onTap: _showLiveBufferSizeDialog,
   ),
   NormalModel(
-    title: 'setting.video.live_buffer_seconds'.tr,
+    title: '直播缓冲时长',
     leading: const Icon(Icons.av_timer),
-    getSubtitle: () => 'setting.video.live_buffer_seconds_desc'.trParams({
-      'duration':
-          (Pref.liveBufferSec > 0
-                  ? '${Pref.liveBufferSec}s'
-                  : 'common.unlimited'.tr)
-              .toString(),
-    }),
+    getSubtitle: () =>
+        '当前：${Pref.liveBufferSec > 0 ? '${Pref.liveBufferSec}s' : '不限制'}。仅对直播流生效，大于0时可限制直播缓冲时长以降低延迟（此选项即mpv的--cache-secs）',
     onTap: _showLiveBufferSecDialog,
   ),
   NormalModel(
-    title: 'setting.video.autosync'.tr,
+    title: '自动同步',
     leading: const Icon(Icons.sync_rounded),
-    getSubtitle: () =>
-        'setting.video.autosync_desc'.trParams({'val': Pref.autosync}),
+    getSubtitle: () => '当前：${Pref.autosync}（此项即mpv的--autosync）',
     onTap: _showAutoSyncDialog,
   ),
   NormalModel(
-    title: 'setting.video.video_sync'.tr,
+    title: '视频同步',
     leading: const Icon(Icons.view_timeline_outlined),
-    getSubtitle: () =>
-        'setting.video.video_sync_desc'.trParams({'val': Pref.videoSync}),
+    getSubtitle: () => '当前：${Pref.videoSync}（此项即mpv的--video-sync）',
     onTap: _showVideoSyncDialog,
   ),
   NormalModel(
-    title: 'setting.video.hwdec'.tr,
+    title: '硬解模式',
     leading: const Icon(Icons.memory_outlined),
-    getSubtitle: () =>
-        'setting.video.hwdec_desc'.trParams({'val': Pref.hardwareDecoding}),
+    getSubtitle: () => '当前：${Pref.hardwareDecoding}（此项即mpv的--hwdec）',
     onTap: _showHwDecDialog,
   ),
 ];
@@ -242,7 +211,7 @@ Future<void> _showLiveCDNDialog(
   String? res = await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('setting.video.input_cdn_host'.tr),
+      title: const Text('输入CDN host'),
       content: TextFormField(
         initialValue: host,
         autofocus: true,
@@ -252,13 +221,13 @@ Future<void> _showLiveCDNDialog(
         TextButton(
           onPressed: Get.back,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(color: ColorScheme.of(context).outline),
           ),
         ),
         TextButton(
           onPressed: () => Get.back(result: host),
-          child: Text('common.confirm'.tr),
+          child: const Text('确定'),
         ),
       ],
     ),
@@ -285,7 +254,7 @@ Future<void> _showVideoQaDialog(
   final res = await showDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
-      title: 'setting.video.default_qa'.tr,
+      title: '默认画质',
       value: Pref.defaultVideoQa,
       values: VideoQuality.values.map((e) => (e.code, e.desc)).toList(),
     ),
@@ -303,7 +272,7 @@ Future<void> _showVideoCellularQaDialog(
   final res = await showDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
-      title: 'setting.video.cellular_qa'.tr,
+      title: '蜂窝网络画质',
       value: Pref.defaultVideoQaCellular,
       values: VideoQuality.values.map((e) => (e.code, e.desc)).toList(),
     ),
@@ -324,7 +293,7 @@ Future<void> _showAudioQaDialog(
   final res = await showDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
-      title: 'setting.video.default_audio_qa'.tr,
+      title: '默认音质',
       value: Pref.defaultAudioQa,
       values: AudioQuality.values.map((e) => (e.code, e.desc)).toList(),
     ),
@@ -342,7 +311,7 @@ Future<void> _showAudioCellularQaDialog(
   final res = await showDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
-      title: 'setting.video.cellular_audio_qa'.tr,
+      title: '蜂窝网络音质',
       value: Pref.defaultAudioQaCellular,
       values: AudioQuality.values.map((e) => (e.code, e.desc)).toList(),
     ),
@@ -363,7 +332,7 @@ Future<void> _showLiveQaDialog(
   final res = await showDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
-      title: 'setting.video.live_default_qa'.tr,
+      title: '直播默认画质',
       value: Pref.liveQuality,
       values: LiveQuality.values.map((e) => (e.code, e.desc)).toList(),
     ),
@@ -381,7 +350,7 @@ Future<void> _showLiveCellularQaDialog(
   final res = await showDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
-      title: 'setting.video.live_cellular_qa'.tr,
+      title: '蜂窝网络直播默认画质',
       value: Pref.liveQualityCellular,
       values: LiveQuality.values.map((e) => (e.code, e.desc)).toList(),
     ),
@@ -399,7 +368,7 @@ Future<void> _showCodecsDialog(
   final res = await showDialog<List<VideoDecodeFormatType>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<VideoDecodeFormatType>(
-      title: Text('setting.video.decode_first'.tr),
+      title: const Text('首选解码格式'),
       initValues: Pref.preferCodecs,
       values: {for (final e in VideoDecodeFormatType.values) e: e.name},
     ),
@@ -420,7 +389,7 @@ Future<void> _showCellularCodecsDialog(
   final res = await showDialog<List<VideoDecodeFormatType>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<VideoDecodeFormatType>(
-      title: Text('setting.video.cellular_codec'.tr),
+      title: const Text('蜂窝网络首选解码格式'),
       initValues: Pref.preferCodecsCellular,
       values: {for (final e in VideoDecodeFormatType.values) e: e.name},
     ),
@@ -441,7 +410,7 @@ Future<void> _showAudioOutputDialog(
   final res = await showDialog<List<String>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<String>(
-      title: Text('setting.video.audio_output'.tr),
+      title: const Text('音频输出设备'),
       initValues: Pref.audioOutput.split(','),
       values: {
         for (final e in AudioOutput.values) e.name: e.label,
@@ -464,7 +433,7 @@ Future<void> _showVideoSyncDialog(
   final res = await showDialog<String>(
     context: context,
     builder: (context) => SelectDialog<String>(
-      title: 'setting.video.video_sync'.tr,
+      title: '视频同步',
       value: Pref.videoSync,
       values: const [
         'audio',
@@ -492,7 +461,7 @@ Future<void> _showHwDecDialog(
   final res = await showDialog<List<String>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<String>(
-      title: Text('setting.video.hwdec'.tr),
+      title: const Text('硬解模式'),
       initValues: Pref.hardwareDecoding.split(','),
       values: {
         for (final e in HwDecType.values) e.hwdec: '${e.hwdec}\n${e.desc}',
@@ -513,7 +482,7 @@ void _showAutoSyncDialog(BuildContext context, VoidCallback setState) {
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('setting.video.autosync'.tr),
+      title: const Text('自动同步'),
       content: TextFormField(
         autofocus: true,
         initialValue: autosync,
@@ -525,7 +494,7 @@ void _showAutoSyncDialog(BuildContext context, VoidCallback setState) {
         TextButton(
           onPressed: Get.back,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(color: ColorScheme.of(context).outline),
           ),
         ),
@@ -541,7 +510,7 @@ void _showAutoSyncDialog(BuildContext context, VoidCallback setState) {
               SmartDialog.showToast(e.toString());
             }
           },
-          child: Text('common.confirm'.tr),
+          child: const Text('确定'),
         ),
       ],
     ),
@@ -573,7 +542,7 @@ void _showDecimalDialog(
         TextButton(
           onPressed: Get.back,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(color: ColorScheme.of(context).outline),
           ),
         ),
@@ -588,7 +557,7 @@ void _showDecimalDialog(
               SmartDialog.showToast(e.toString());
             }
           },
-          child: Text('common.confirm'.tr),
+          child: const Text('确定'),
         ),
       ],
     ),
@@ -601,7 +570,7 @@ void _showBufferSizeDialog(BuildContext context, VoidCallback setState) =>
       setState,
       key: SettingBoxKey.bufferSize,
       defVal: Pref.bufferSize,
-      title: 'setting.video.buffer_size'.tr,
+      title: '缓冲大小',
       suffix: 'MB',
     );
 
@@ -611,7 +580,7 @@ void _showBufferSecDialog(BuildContext context, VoidCallback setState) =>
       setState,
       key: SettingBoxKey.bufferSec,
       defVal: Pref.bufferSec,
-      title: 'setting.video.buffer_sec'.tr,
+      title: '缓冲时长',
       suffix: 's',
     );
 
@@ -621,7 +590,7 @@ void _showLiveBufferSizeDialog(BuildContext context, VoidCallback setState) =>
       setState,
       key: SettingBoxKey.liveBufferSize,
       defVal: Pref.liveBufferSize,
-      title: 'setting.video.live_buffer_size'.tr,
+      title: '直播缓冲大小',
       suffix: 'MB',
     );
 
@@ -631,6 +600,6 @@ void _showLiveBufferSecDialog(BuildContext context, VoidCallback setState) =>
       setState,
       key: SettingBoxKey.liveBufferSec,
       defVal: Pref.liveBufferSec,
-      title: 'setting.video.live_buffer_seconds'.tr,
+      title: '直播缓冲时长',
       suffix: 's',
     );

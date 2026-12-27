@@ -63,13 +63,7 @@ class DetailItem extends StatelessWidget {
               title: Text(SegmentType.values.byName(item.category).title),
               contentPadding: const .only(left: 16, right: 8),
               subtitle: Text(
-                'sponsor_block.to'.trParams({
-                  'var0': (DurationUtils.formatDuration(
-                    item.segment.first / 1000,
-                  )).toString(),
-                  'var1': (DurationUtils.formatDuration(item.segment[1] / 1000))
-                      .toString(),
-                }),
+                '${DurationUtils.formatDuration(item.segment.first / 1000)} 至 ${DurationUtils.formatDuration(item.segment[1] / 1000)}',
                 style: const TextStyle(fontSize: 13),
               ),
             ),
@@ -82,9 +76,9 @@ class DetailItem extends StatelessWidget {
     Get.back();
     final res = await onUpdate();
     if (res) {
-      SmartDialog.showToast('download.update_success'.tr);
+      SmartDialog.showToast('更新成功');
     } else {
-      SmartDialog.showToast('download.update_failed'.tr);
+      SmartDialog.showToast('更新失败');
     }
   }
 
@@ -107,14 +101,11 @@ class DetailItem extends StatelessWidget {
                     Get.back();
                     showConfirmDialog(
                       context: context,
-                      title: Text('download.are_you_sure_you_want'.tr),
+                      title: const Text('确定删除该视频？'),
                       onConfirm: onDelete,
                     );
                   },
-                  child: Text(
-                    'common.delete'.tr,
-                    style: const TextStyle(fontSize: 14),
-                  ),
+                  child: const Text('删除'),
                 ),
                 DialogOption(
                   onPressed: () => _onUpdate(
@@ -123,7 +114,7 @@ class DetailItem extends StatelessWidget {
                       isUpdate: true,
                     ),
                   ),
-                  child: Text('download.update_danmaku'.tr),
+                  child: const Text('更新弹幕'),
                 ),
                 if (entry.segments != null)
                   DialogOption(
@@ -131,7 +122,7 @@ class DetailItem extends StatelessWidget {
                       Get.back();
                       showSegmentsDetail(context);
                     },
-                    child: Text('download.segments'.tr),
+                    child: const Text('空降片段'),
                   ),
                 if (entry.isCompleted) ...[
                   if (entry.ep != null)
@@ -139,7 +130,7 @@ class DetailItem extends StatelessWidget {
                       onPressed: () => _onUpdate(
                         () => downloadService.updatePgcSegmentsAndVolume(entry),
                       ),
-                      child: Text('download.update_segments_and_volume'.tr),
+                      child: const Text('更新空降、音量均衡'),
                     )
                   else ...[
                     DialogOption(
@@ -149,25 +140,25 @@ class DetailItem extends StatelessWidget {
                           refresh: true,
                         ),
                       ),
-                      child: Text('download.update_season_info'.tr),
+                      child: const Text('更新合集信息'),
                     ),
                     DialogOption(
                       onPressed: () => _onUpdate(
                         () => downloadService.updateUgcSegments(entry),
                       ),
-                      child: Text('download.update_segments'.tr),
+                      child: const Text('更新空降片段'),
                     ),
                     DialogOption(
                       onPressed: () => _onUpdate(
                         () => downloadService.updateUgcVolume(entry),
                       ),
-                      child: Text('download.update_volume'.tr),
+                      child: const Text('更新音量均衡'),
                     ),
                   ],
                   DialogOption(
                     onPressed: () =>
                         _onUpdate(() => downloadService.updatePlayInfo(entry)),
-                    child: Text('download.update_play_info'.tr),
+                    child: const Text('更新字幕、分段信息'),
                   ),
                 ],
               ],
@@ -290,7 +281,7 @@ class DetailItem extends StatelessWidget {
                                   child: PBadge(
                                     isStack: false,
                                     text: progress >= entry.totalTimeMilli - 400
-                                        ? 'common.already_finished_reading'.tr
+                                        ? '已看完'
                                         : '${DurationUtils.formatDuration(
                                                 progress ~/ 1000,
                                               )}/'

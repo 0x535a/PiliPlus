@@ -87,9 +87,7 @@ class SubItem extends StatelessWidget {
                 ),
               ),
               Text(
-                'subscription.up_owner'.trParams({
-                  'var0': (item.upper!.name!).toString(),
-                }),
+                'UP主: ${item.upper!.name!}',
                 textAlign: TextAlign.start,
                 style: style,
                 maxLines: 1,
@@ -97,9 +95,7 @@ class SubItem extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'subscription.videos'.trParams({
-                  'var0': (item.mediaCount).toString(),
-                }),
+                '${item.mediaCount}个视频',
                 textAlign: TextAlign.start,
                 style: style,
               ),
@@ -127,9 +123,7 @@ class SubItem extends StatelessWidget {
 
 Future<void>? onPushSub(String label, String heroTag, SubItemModel item) {
   if (item.state == 1) {
-    SmartDialog.showToast(
-      'subscription.this_has_expired'.trParams({'var0': (label).toString()}),
-    );
+    SmartDialog.showToast('该$label已失效');
     return null;
   }
   if (item.type == 11) {

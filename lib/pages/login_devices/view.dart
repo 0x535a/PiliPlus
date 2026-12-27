@@ -23,9 +23,8 @@ class LoginDevicesPageState extends State<LoginDevicesPage> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text('login.devices'.tr)),
+    return SimpleScaffold(
+      appBar: AppBar(title: const Text('登录设备')),
       body: refreshIndicator(
         onRefresh: _controller.onRefresh,
         child: CustomScrollView(
@@ -85,7 +84,7 @@ class LoginDevicesPageState extends State<LoginDevicesPage> {
         style: style,
       ),
       trailing: item.isCurrentDevice == true
-          ? Text('login.current_device'.tr, style: style)
+          ? Text('(本机)', style: style)
           : null,
     );
   }

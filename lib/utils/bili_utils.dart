@@ -1,6 +1,5 @@
 import 'package:PiliPlus/common/widgets/svg/level_icon.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 abstract final class BiliUtils {
   static bool isDefaultFav(int? attr) {
@@ -14,7 +13,7 @@ abstract final class BiliUtils {
     if (attr == null) {
       return '';
     }
-    return isPublicFav(attr) ? 'fav.public'.tr : 'fav.private'.tr;
+    return isPublicFav(attr) ? '公开' : '私密';
   }
 
   static bool isPublicFav(int attr) {
@@ -56,14 +55,14 @@ abstract final class BiliUtils {
   };
 
   static String? pgcType2Label(int? pgcType) => switch (pgcType) {
-    -1 => 'download.course'.tr,
-    1 => 'enum.rank.anime'.tr,
-    2 => 'enum.rank.movie'.tr,
-    3 => 'download.documentary'.tr,
-    4 => 'enum.rank.guochuang'.tr,
-    5 => 'download.tv_series'.tr,
-    6 => 'member_home.comics'.tr,
-    7 => 'enum.rank.variety'.tr,
+    -1 => '课程',
+    1 => '番剧',
+    2 => '电影',
+    3 => '纪录片',
+    4 => '国创',
+    5 => '电视剧',
+    6 => '漫画',
+    7 => '综艺',
     _ => null,
   };
 

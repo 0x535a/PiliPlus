@@ -9,7 +9,7 @@ Widget dynTextMenuBuilder(
     ..insertOrAdd(
       3,
       ContextMenuButtonItem(
-        label: 'player.webp_text'.tr,
+        label: '文本',
         onPressed: () {
           state.hideAndClear();
           _showTextDialog(text);
@@ -19,7 +19,7 @@ Widget dynTextMenuBuilder(
     ..insertOrAdd(
       4,
       ContextMenuButtonItem(
-        label: 'common.expression'.tr,
+        label: '表情',
         onPressed: () {
           state.hideAndClear();
           _showEmoteDialog(moduleDynamic);

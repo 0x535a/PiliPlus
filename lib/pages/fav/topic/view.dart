@@ -81,7 +81,7 @@ class _FavTopicPageState extends State<FavTopicPage>
 
                   void onLongPress() => showConfirmDialog(
                     context: context,
-                    title: Text('fav.are_you_sure_you_want_2'.tr),
+                    title: const Text('确定取消收藏？'),
                     onConfirm: () => _controller.onRemove(index, item.id!),
                   );
 

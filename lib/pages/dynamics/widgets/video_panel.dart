@@ -7,7 +7,6 @@ import 'package:PiliPlus/models/common/badge_type.dart';
 import 'package:PiliPlus/models/dynamics/result.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 Widget videoSeasonWidget(
   BuildContext context, {
@@ -31,12 +30,12 @@ Widget videoSeasonWidget(
   };
 
   if (video == null) {
-    return SizedBox.shrink();
+    return const SizedBox.shrink();
   }
 
   EdgeInsets padding;
   if (floor == 1) {
-    padding = EdgeInsets.symmetric(horizontal: 12);
+    padding = const EdgeInsets.symmetric(horizontal: 12);
   } else {
     padding = EdgeInsets.zero;
   }
@@ -64,9 +63,10 @@ Widget videoSeasonWidget(
                   right: 10.0,
                   bottom: null,
                   left: null,
-                  type: badge == 'common.exclusive_for_charging'.tr
-                      ? PBadgeType.error
-                      : PBadgeType.primary,
+                  type: switch (badge) {
+                    '充电专属' => PBadgeType.error,
+                    _ => PBadgeType.primary,
+                  },
                 ),
               Positioned(
                 left: 0,
@@ -106,21 +106,9 @@ Widget videoSeasonWidget(
                           const SizedBox(width: 6),
                         ],
                         if (video.stat case final stat?) ...[
-                          Text(
-                            'dynamics.play'.trParams({
-                              'var0': (NumUtils.numFormat(
-                                stat.play,
-                              )).toString(),
-                            }),
-                          ),
+                          Text('${NumUtils.numFormat(stat.play)}播放'),
                           const SizedBox(width: 6),
-                          Text(
-                            'live_room.barrage'.trParams({
-                              'var0': (NumUtils.numFormat(
-                                stat.danmu,
-                              )).toString(),
-                            }),
-                          ),
+                          Text('${NumUtils.numFormat(stat.danmu)}弹幕'),
                         ],
                         const Spacer(),
                         const PlayIcon(size: 50),

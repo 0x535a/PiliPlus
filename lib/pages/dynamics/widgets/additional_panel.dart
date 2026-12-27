@@ -355,8 +355,8 @@ Widget? addWidget(
                                         color: theme.colorScheme.primary,
                                       ),
                                     ),
-                                    TextSpan(
-                                      text: 'dynamics.from'.tr,
+                                    const TextSpan(
+                                      text: ' 起',
                                       style: TextStyle(fontSize: 12),
                                     ),
                                   ],
@@ -444,7 +444,7 @@ Widget? addWidget(
                           overflow: TextOverflow.ellipsis,
                         ),
                       Text(
-                        'dynamics.people_participated'.trParams({'var0': (NumUtils.numFormat(vote.joinNum)).toString()}),
+                        '${NumUtils.numFormat(vote.joinNum)}人参与',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -477,7 +477,7 @@ Widget? addWidget(
                     ),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: Text('dyn.vote_join'.tr),
+                  child: const Text('参与'),
                 ),
               ],
             ),

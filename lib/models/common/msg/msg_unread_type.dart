@@ -1,15 +1,11 @@
-import 'package:get/get.dart';
-
 enum MsgUnReadType {
-  pm('enum.msg_unread.pm'),
-  reply('enum.msg_unread.reply'),
-  at('enum.msg_unread.at'),
-  like('enum.msg_unread.like'),
-  sysMsg('enum.msg_unread.sys_msg'),
+  pm('私信'),
+  reply('回复我的'),
+  at('@我'),
+  like('收到的赞'),
+  sysMsg('系统通知'),
   ;
 
-  final String _key;
-  const MsgUnReadType(this._key);
-
-  String get title => _key.tr;
+  final String title;
+  const MsgUnReadType(this.title);
 }

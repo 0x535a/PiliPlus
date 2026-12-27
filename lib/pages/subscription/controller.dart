@@ -21,7 +21,7 @@ class SubController extends CommonListController<SubData, SubItemModel> {
   @override
   Future<void> queryData([bool isRefresh = true]) {
     if (!account.isLogin) {
-      loadingState.value = Error('video.account_not_logged_in'.tr);
+      loadingState.value = const Error('账号未登录');
       return Future.syncValue(null);
     }
     return super.queryData(isRefresh);
@@ -32,13 +32,13 @@ class SubController extends CommonListController<SubData, SubItemModel> {
     showDialog(
       context: Get.context!,
       builder: (context) => AlertDialog(
-        title: Text('dialog.info'.tr),
-        content: Text('subscription.are_you_sure_to_unsubscribe'.tr),
+        title: const Text('提示'),
+        content: const Text('确定取消订阅吗？'),
         actions: [
           TextButton(
             onPressed: Get.back,
             child: Text(
-              'common.cancel'.tr,
+              '取消',
               style: TextStyle(color: Theme.of(context).colorScheme.outline),
             ),
           ),
@@ -52,13 +52,13 @@ class SubController extends CommonListController<SubData, SubItemModel> {
                 loadingState
                   ..value.data!.remove(subFolderItem)
                   ..refresh();
-                SmartDialog.showToast('subscription.unsubscribed_successfully'.tr);
+                SmartDialog.showToast('取消订阅成功');
               } else {
                 res.toast();
               }
               Get.back();
             },
-            child: Text('dialog.confirm'.tr),
+            child: const Text('确定'),
           ),
         ],
       ),

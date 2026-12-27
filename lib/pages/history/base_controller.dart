@@ -19,30 +19,30 @@ class HistoryBaseController extends GetxController {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('dialog.info'.tr),
-        content: Text('history.ah_do_you_want_to_1'.tr),
+        title: const Text('提示'),
+        content: const Text('啊叻？你要清空历史记录功能吗？'),
         actions: [
           TextButton(
             onPressed: Get.back,
             child: Text(
-              'common.cancel'.tr,
+              '取消',
               style: TextStyle(color: Theme.of(context).colorScheme.outline),
             ),
           ),
           TextButton(
             onPressed: () async {
               Get.back();
-              SmartDialog.showLoading(msg: 'history.requesting'.tr);
+              SmartDialog.showLoading(msg: '请求中');
               final res = await UserHttp.clearHistory(account: account);
               SmartDialog.dismiss();
               if (res.isSuccess) {
-                SmartDialog.showToast('history.clear_viewing_history'.tr);
+                SmartDialog.showToast('清空观看历史');
                 onSuccess();
               } else {
                 res.toast();
               }
             },
-            child: Text('history.confirm_clearing'.tr),
+            child: const Text('确认清空'),
           ),
         ],
       ),
@@ -55,26 +55,26 @@ class HistoryBaseController extends GetxController {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('dialog.info'.tr),
-        content: Text(pauseStatus ? 'history.ah_do_you_want_to'.tr : 'history.ah_do_you_want_to_2'.tr),
+        title: const Text('提示'),
+        content: Text(pauseStatus ? '啊叻？你要暂停历史记录功能吗？' : '啊叻？要恢复历史记录功能吗？'),
         actions: [
           TextButton(
             onPressed: Get.back,
             child: Text(
-              'common.cancel'.tr,
+              '取消',
               style: TextStyle(color: Theme.of(context).colorScheme.outline),
             ),
           ),
           TextButton(
             onPressed: () async {
-              SmartDialog.showLoading(msg: 'history.requesting'.tr);
+              SmartDialog.showLoading(msg: '请求中');
               final res = await UserHttp.pauseHistory(
                 pauseStatus,
                 account: account,
               );
               SmartDialog.dismiss();
               if (res.isSuccess) {
-                SmartDialog.showToast(pauseStatus ? 'history.pause_viewing_history'.tr : 'history.restore_viewing_history'.tr);
+                SmartDialog.showToast(pauseStatus ? '暂停观看历史' : '恢复观看历史');
                 this.pauseStatus.value = pauseStatus;
                 GStorage.localCache.put(
                   LocalCacheKey.historyPause,
@@ -85,7 +85,7 @@ class HistoryBaseController extends GetxController {
               }
               Get.back();
             },
-            child: Text(pauseStatus ? 'history.confirm_pause'.tr : 'history.confirm_recovery'.tr),
+            child: Text(pauseStatus ? '确认暂停' : '确认恢复'),
           ),
         ],
       ),

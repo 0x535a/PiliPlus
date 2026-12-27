@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/msg.dart';
 import 'package:PiliPlus/models_new/msg/msg_sys/data.dart';
@@ -42,7 +41,7 @@ class SysMsgController
         loadingState
           ..value.data!.removeAt(index)
           ..refresh();
-        SmartDialog.showToast('dyn.delete_success'.tr);
+        SmartDialog.showToast('删除成功');
       } else {
         res.toast();
       }

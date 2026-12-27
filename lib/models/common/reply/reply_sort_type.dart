@@ -1,27 +1,14 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 
 enum ReplySortType implements EnumWithLabel {
-  time(
-    'enum.reply_sort.time_title',
-    'enum.reply_sort.time_label',
-    label: 'enum.reply_sort.time_text',
-  ),
-  hot(
-    'enum.reply_sort.hot_title',
-    'enum.reply_sort.hot_label',
-    label: 'enum.reply_sort.hot_text',
-  ),
-  select('enum.reply_sort.select_title', 'enum.reply_sort.select_label'),
+  time('最新评论', '最新', label: '按时间'),
+  hot('最热评论', '最热', label: '按热度'),
+  select('精选评论', '精选'),
   ;
 
-  final String _labelKey;
   @override
-  String get label => _labelKey.tr;
-  final String _descKey;
-  String get desc => _descKey.tr;
-  final String _descShortKey;
-  String get descShort => _descShortKey.tr;
-  const ReplySortType(this._descKey, this._descShortKey, {String label = ''})
-    : _labelKey = label;
+  final String label;
+  final String desc;
+  final String descShort;
+  const ReplySortType(this.desc, this.descShort, {this.label = ''});
 }

@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/skeleton/video_card_v.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -44,10 +43,7 @@ class _RcmdPageState extends State<RcmdPage>
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverPadding(
-              padding: .only(
-                top: Style.cardSpace,
-                bottom: MainNavigationClearance.of(context),
-              ),
+              padding: const .only(top: Style.cardSpace, bottom: 100),
               sliver: Obx(
                 () => _buildBody(colorScheme, controller.loadingState.value),
               ),
@@ -65,7 +61,7 @@ class _RcmdPageState extends State<RcmdPage>
             bottom: 80 + kFloatingActionButtonMargin,
           ),
           child: FloatingActionButton(
-            tooltip: 'search.refresh'.tr,
+            tooltip: '刷新',
             onPressed: controller.toTopAndRefresh,
             backgroundColor: colorScheme.secondaryContainer,
             foregroundColor: colorScheme.onSecondaryContainer,
@@ -110,7 +106,7 @@ class _RcmdPageState extends State<RcmdPage>
                             alignment: Alignment.center,
                             padding: const .symmetric(horizontal: 10),
                             child: Text(
-                              'rcmd.last_seen_herenclick_to_refresh'.tr,
+                              '上次看到这里\n点击刷新',
                               textAlign: .center,
                               style: TextStyle(
                                 color: colorScheme.onSurfaceVariant,

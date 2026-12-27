@@ -14,10 +14,10 @@ import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
 
 List<SettingsModel> get dynSettings => [
   SplitModel(
-    normalModel: NormalModel.split(
-      title: 'setting.extra.check_dynamic'.tr,
-      subtitle: 'setting.extra.check_dynamic_desc'.tr,
-      leading: const Icon(Icons.notifications_none),
+    normalModel: const NormalModel.split(
+      title: '检查未读动态',
+      subtitle: '点击设置检查周期(min)',
+      leading: Icon(Icons.notifications_none),
     ),
     switchModel: SwitchModel.split(
       defaultVal: true,
@@ -27,42 +27,42 @@ List<SettingsModel> get dynSettings => [
     ),
   ),
   SwitchModel(
-    title: 'setting.extra.show_dyn_dispute'.tr,
+    title: '显示动态警告/争议信息',
     leading: const Icon(Icons.warning_amber_rounded),
     setKey: SettingBoxKey.showDynDispute,
     defaultVal: false,
     onChanged: (val) => ItemModulesModel.showDynDispute = val,
   ),
   getBanWordModel(
-    title: 'setting.extra.dyn_kw_filter'.tr,
+    title: '动态关键词过滤',
     key: SettingBoxKey.banWordForDyn,
     onChanged: (value) {
       DynamicsDataModel.banWordForDyn = value;
       DynamicsDataModel.enableFilter = value.pattern.isNotEmpty;
     },
   ),
-  SwitchModel(
-    title: 'setting.extra.create_dyn_antifraud'.tr,
-    subtitle: 'setting.extra.create_dyn_antifraud_desc'.tr,
-    leading: const Icon(CustomIcons.shield_published),
+  const SwitchModel(
+    title: '发布/转发动态反诈',
+    subtitle: '发布/转发动态后检查动态是否可见',
+    leading: Icon(CustomIcons.shield_published),
     setKey: SettingBoxKey.enableCreateDynAntifraud,
     defaultVal: false,
   ),
   SwitchModel(
-    title: 'setting.extra.anti_goods_dyn'.tr,
+    title: '屏蔽带货动态',
     leading: const Icon(CustomIcons.shopping_bag_not_interested),
     setKey: SettingBoxKey.antiGoodsDyn,
     defaultVal: false,
     onChanged: (value) => DynamicsDataModel.antiGoodsDyn = value,
   ),
-  SwitchModel(
-    title: 'setting.extra.show_dyn_action_bar'.tr,
-    leading: const Icon(Icons.more_horiz),
+  const SwitchModel(
+    title: '动态/专栏详情页展示底部操作栏',
+    leading: Icon(Icons.more_horiz),
     setKey: SettingBoxKey.showDynActionBar,
     defaultVal: true,
   ),
   PopupModel(
-    title: 'setting.extra.dynamic_display'.tr,
+    title: '动态展示',
     leading: const Icon(Icons.dynamic_feed_rounded),
     value: () => Pref.defaultDynamicType,
     items: DynamicsTabType.values.take(4),
@@ -71,8 +71,8 @@ List<SettingsModel> get dynSettings => [
         .whenComplete(setState),
   ),
   SwitchModel(
-    title: 'setting.extra.dyn_interaction'.tr,
-    subtitle: 'setting.extra.dyn_interaction_desc'.tr,
+    title: '显示动态互动内容',
+    subtitle: '开启后则在动态卡片底部显示互动内容（如关注的人点赞、热评等）',
     leading: const Icon(Icons.quickreply_outlined),
     setKey: SettingBoxKey.showDynInteraction,
     defaultVal: true,
@@ -85,7 +85,7 @@ void _showDynDialog(BuildContext context) {
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('setting.extra.dynamic_period'.tr),
+      title: const Text('检查周期'),
       content: TextFormField(
         autofocus: true,
         initialValue: dynamicPeriod,
@@ -98,7 +98,7 @@ void _showDynDialog(BuildContext context) {
         TextButton(
           onPressed: Get.back,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(color: ColorScheme.of(context).outline),
           ),
         ),
@@ -113,7 +113,7 @@ void _showDynDialog(BuildContext context) {
               SmartDialog.showToast(e.toString());
             }
           },
-          child: Text('common.confirm'.tr),
+          child: const Text('确定'),
         ),
       ],
     ),

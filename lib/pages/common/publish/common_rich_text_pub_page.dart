@@ -205,12 +205,12 @@ abstract class CommonRichTextPubPageState<T extends CommonRichTextPubPage>
       sourcePath: path,
       uiSettings: [
         AndroidUiSettings(
-          toolbarTitle: 'enum.video_fit.cover'.tr,
+          toolbarTitle: '裁剪',
           toolbarColor: colorScheme.secondaryContainer,
           toolbarWidgetColor: colorScheme.onSecondaryContainer,
           statusBarLight: colorScheme.isLight,
         ),
-        IOSUiSettings(title: 'enum.video_fit.cover'.tr),
+        IOSUiSettings(title: '裁剪'),
       ],
     );
     if (croppedFile != null) {
@@ -239,11 +239,7 @@ abstract class CommonRichTextPubPageState<T extends CommonRichTextPubPage>
       if (pickedFiles.isNotEmpty) {
         for (int i = 0; i < pickedFiles.length; i++) {
           if (imageList.length == limit) {
-            SmartDialog.showToast(
-              'common.select_up_to_images'.trParams({
-                'var0': (limit).toString(),
-              }),
-            );
+            SmartDialog.showToast('最多选择$limit张图片');
             break;
           } else {
             imageList.add(FilePicModel(path: pickedFiles[i].path));
@@ -473,14 +469,8 @@ abstract class CommonRichTextPubPageState<T extends CommonRichTextPubPage>
     () {
       final isEmoji = panelType.value == PanelType.emoji;
       return ToolbarIconButton(
-        tooltip: isEmoji ? 'common.input'.tr : 'common.expression'.tr,
-        onPressed: () {
-          if (isEmoji) {
-            updatePanelType(PanelType.keyboard);
-          } else {
-            updatePanelType(PanelType.emoji);
-          }
-        },
+        tooltip: isEmoji ? '输入' : '表情',
+        onPressed: () => updatePanelType(isEmoji ? .keyboard : .emoji),
         icon: isEmoji
             ? const Icon(Icons.keyboard, size: 22)
             : const Icon(Icons.emoji_emotions, size: 22),
@@ -500,14 +490,8 @@ abstract class CommonRichTextPubPageState<T extends CommonRichTextPubPage>
     () {
       final isMore = panelType.value == PanelType.more;
       return ToolbarIconButton(
-        tooltip: isMore ? 'common.input'.tr : 'common.more'.tr,
-        onPressed: () {
-          if (isMore) {
-            updatePanelType(PanelType.keyboard);
-          } else {
-            updatePanelType(PanelType.more);
-          }
-        },
+        tooltip: isMore ? '输入' : '更多',
+        onPressed: () => updatePanelType(isMore ? .keyboard : .more),
         icon: isMore
             ? const Icon(Icons.keyboard, size: 22)
             : const Icon(Icons.add_circle_outline, size: 22),
@@ -521,7 +505,7 @@ abstract class CommonRichTextPubPageState<T extends CommonRichTextPubPage>
     feedBack();
     List<Map<String, dynamic>>? pictures;
     if (imageList.isNotEmpty) {
-      SmartDialog.showLoading(msg: 'common.uploading_pictures'.tr);
+      SmartDialog.showLoading(msg: '正在上传图片...');
       final cancelToken = CancelToken();
       try {
         pictures = await Future.wait<Map<String, dynamic>>(

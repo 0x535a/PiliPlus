@@ -1,6 +1,5 @@
 import 'dart:async' show StreamSubscription;
 
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -238,7 +237,7 @@ class _SectionPanelState extends State<SectionPanel> {
           return;
         }
         if (item.badge == '会员' && !_isVip) {
-          SmartDialog.showToast('video.need_vip'.tr);
+          SmartDialog.showToast('需要大会员');
         }
         widget.onChangeEpisode(item, episodeType: .section);
       },

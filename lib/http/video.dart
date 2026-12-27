@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
@@ -29,7 +28,6 @@ import 'package:PiliPlus/models_new/video/video_play_info/data.dart';
 import 'package:PiliPlus/models_new/video/video_relation/data.dart';
 import 'package:PiliPlus/models_new/video/video_shot/data.dart';
 import 'package:PiliPlus/utils/accounts.dart';
-import 'package:PiliPlus/utils/accounts/account.dart';
 import 'package:PiliPlus/utils/app_sign.dart';
 import 'package:PiliPlus/utils/extension/string_ext.dart';
 import 'package:PiliPlus/utils/global_data.dart';
@@ -250,7 +248,6 @@ abstract final class VideoHttp {
     String? language,
     bool voiceBalance = false,
     bool fallback = false,
-    Account? account,
   }) async {
     final dmImgStr = Utils.base64EncodeRandomString(16, 64);
     final dmCoverImgStr = Utils.base64EncodeRandomString(32, 128);
@@ -289,7 +286,6 @@ abstract final class VideoHttp {
       final res = await Request().get(
         fallback ? videoType.fallbackApi : videoType.api,
         queryParameters: params,
-        options: Options(extra: account == null ? null : {'account': account}),
       );
 
       if (res.data['code'] == 0) {
@@ -323,7 +319,6 @@ abstract final class VideoHttp {
                 language: language,
                 voiceBalance: voiceBalance,
                 fallback: true,
-                account: account,
               );
             } else {
               final reason = result['not_playable_reason'];
@@ -360,7 +355,6 @@ abstract final class VideoHttp {
           language: language,
           voiceBalance: voiceBalance,
           fallback: fallback,
-          account: account,
         );
       }
       return Error(_parseVideoErr(res.data['code'], res.data['message']));
@@ -371,9 +365,9 @@ abstract final class VideoHttp {
 
   static String _parseVideoErr(int? code, String? msg) {
     return switch (code) {
-      -404 => 'http.video_deleted'.tr,
-      87008 => 'http.charge_only'.trParams({'msg': msg ?? ''}),
-      _ => 'http.error_code'.trParams({'code': '$code', 'msg': '$msg'}),
+      -404 => '视频不存在或已被删除',
+      87008 => '当前视频可能是专属视频，可能需包月充电观看($msg})',
+      _ => '错误($code): $msg',
     };
   }
 
@@ -546,7 +540,7 @@ abstract final class VideoHttp {
     required bool type,
   }) async {
     if (Accounts.main.accessKey.isNullOrEmpty) {
-      return Error('video_menu.re_login'.tr);
+      return const Error('请退出账号后重新登录');
     }
     final res = await Request().post(
       Api.dislikeVideo,
@@ -571,7 +565,7 @@ abstract final class VideoHttp {
     int? feedbackId,
   }) async {
     if (Accounts.get(AccountType.recommend).accessKey.isNullOrEmpty) {
-      return Error('video_menu.re_login'.tr);
+      return const Error('请退出账号后重新登录');
     }
     assert((reasonId != null) ^ (feedbackId != null));
     final res = await Request().get(
@@ -600,7 +594,7 @@ abstract final class VideoHttp {
     int? feedbackId,
   }) async {
     if (Accounts.get(AccountType.recommend).accessKey.isNullOrEmpty) {
-      return Error('video_menu.re_login'.tr);
+      return const Error('请退出账号后重新登录');
     }
     final res = await Request().get(
       Api.feedDislikeCancel,
@@ -694,7 +688,7 @@ abstract final class VideoHttp {
       GStorage.reply?.delete(rpid.toString());
       return const Success(null);
     } else {
-      return Error('video_menu.re_login'.tr);
+      return const Error('请退出账号后重新登录');
     }
   }
 

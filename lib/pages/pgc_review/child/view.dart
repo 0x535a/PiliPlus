@@ -134,10 +134,7 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
         children: [
           if (author.mid == Accounts.main.mid) ...[
             DialogOption(
-              child: Text(
-                'common.edit'.tr,
-                style: const TextStyle(fontSize: 14),
-              ),
+              child: const Text('编辑', style: TextStyle(fontSize: 14)),
               onPressed: () {
                 Get.back();
                 showModalBottomSheet(
@@ -157,25 +154,19 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
               },
             ),
             DialogOption(
-              child: Text(
-                'common.delete'.tr,
-                style: const TextStyle(fontSize: 14),
-              ),
+              child: const Text('删除', style: TextStyle(fontSize: 14)),
               onPressed: () {
                 Get.back();
                 showConfirmDialog(
                   context: context,
-                  title: Text('pgc_review.delete_the_short_review_and'.tr),
+                  title: const Text('删除短评，同时删除评分？'),
                   onConfirm: () => _controller.onDel(index, item.reviewId!),
                 );
               },
             ),
           ],
           DialogOption(
-            child: Text(
-              'common.report'.tr,
-              style: const TextStyle(fontSize: 14),
-            ),
+            child: const Text('举报', style: TextStyle(fontSize: 14)),
             onPressed: () => Get
               ..back()
               ..toNamed(
@@ -398,9 +389,7 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
               return count == null
                   ? const SizedBox.shrink()
                   : Text(
-                      'pgc_review.reviews'.trParams({
-                        'var0': (NumUtils.numFormat(count)).toString(),
-                      }),
+                      '${NumUtils.numFormat(count)}条点评',
                       style: const TextStyle(fontSize: 13),
                     );
             },

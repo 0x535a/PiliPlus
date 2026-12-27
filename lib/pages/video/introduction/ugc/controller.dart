@@ -241,12 +241,12 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
   Future<void> actionTriple() async {
     feedBack();
     if (!isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
     if (hasLike.value && hasCoin && hasFav.value) {
       // 已点赞、投币、收藏
-      SmartDialog.showToast('common.like_and_coin'.tr);
+      SmartDialog.showToast('已三连');
       return;
     }
     final result = await VideoHttp.ugcTriple(bvid: bvid);
@@ -267,9 +267,9 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
       }
       hasDislike.value = false;
       if (!hasCoin) {
-        SmartDialog.showToast('audio.coin_failed'.tr);
+        SmartDialog.showToast('投币失败');
       } else {
-        SmartDialog.showToast('audio.triple_completed_successfully'.tr);
+        SmartDialog.showToast('三连成功');
       }
     } else {
       result.toast();
@@ -280,7 +280,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
   @override
   Future<void> actionLikeVideo() async {
     if (!isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
     if (videoDetail.value.stat == null) {
@@ -289,7 +289,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
     final newVal = !hasLike.value;
     final result = await VideoHttp.likeVideo(bvid: bvid, type: newVal);
     if (result case Success(:final response)) {
-      SmartDialog.showToast(newVal ? response : 'request.cancel_like'.tr);
+      SmartDialog.showToast(newVal ? response : '取消赞');
       videoDetail.value.stat?.like += newVal ? 1 : -1;
       hasLike.value = newVal;
       if (newVal) {
@@ -302,7 +302,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
 
   Future<void> actionDislikeVideo() async {
     if (!isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
     final res = await VideoHttp.dislikeVideo(
@@ -311,14 +311,14 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
     );
     if (res.isSuccess) {
       if (!hasDislike.value) {
-        SmartDialog.showToast('video_menu.dislike_success'.tr);
+        SmartDialog.showToast('点踩成功');
         hasDislike.value = true;
         if (hasLike.value) {
           videoDetail.value.stat?.like--;
           hasLike.value = false;
         }
       } else {
-        SmartDialog.showToast('video_menu.cancel_dislike'.tr);
+        SmartDialog.showToast('取消踩');
         hasDislike.value = false;
       }
     } else {
@@ -353,9 +353,9 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
         children: [
           ListTile(
             dense: true,
-            title: Text(
-              'common.copy_link'.tr,
-              style: const TextStyle(fontSize: 14),
+            title: const Text(
+              '复制链接',
+              style: TextStyle(fontSize: 14),
             ),
             onTap: () {
               Get.back();
@@ -363,7 +363,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
             },
             trailing: playedTimePos.isNotEmpty
                 ? iconButton(
-                    tooltip: 'video.precise_share'.tr,
+                    tooltip: '精确分享',
                     icon: const Icon(Icons.timer_outlined),
                     onPressed: () {
                       Get.back();
@@ -374,9 +374,9 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
           ),
           ListTile(
             dense: true,
-            title: Text(
-              'audio.open_with_other_apps'.tr,
-              style: const TextStyle(fontSize: 14),
+            title: const Text(
+              '其它app打开',
+              style: TextStyle(fontSize: 14),
             ),
             onTap: () {
               Get.back();
@@ -386,15 +386,15 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
           if (PlatformUtils.isMobile)
             ListTile(
               dense: true,
-              title: Text(
-                'audio.share_video'.tr,
-                style: const TextStyle(fontSize: 14),
+              title: const Text(
+                '分享视频',
+                style: TextStyle(fontSize: 14),
               ),
               onTap: () {
                 Get.back();
                 ShareUtils.shareText(
                   '${videoDetail.title} '
-                  '${'video.uploader_name'.trParams({'name': videoDetail.owner!.name!})}'
+                  'UP主: ${videoDetail.owner!.name!}'
                   ' - $videoUrl',
                 );
               },
@@ -402,9 +402,9 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
           if (isLogin)
             ListTile(
               dense: true,
-              title: Text(
-                'dyn.share_to_dynamic'.tr,
-                style: const TextStyle(fontSize: 14),
+              title: const Text(
+                '分享至动态',
+                style: TextStyle(fontSize: 14),
               ),
               onTap: () {
                 Get.back();
@@ -430,9 +430,9 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
           if (isLogin)
             ListTile(
               dense: true,
-              title: Text(
-                'dyn.share_to_msg'.tr,
-                style: const TextStyle(fontSize: 14),
+              title: const Text(
+                '分享至消息',
+                style: TextStyle(fontSize: 14),
               ),
               onTap: () {
                 Get.back();
@@ -475,7 +475,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
   // 关注/取关up
   Future<void> actionRelationMod(BuildContext context) async {
     if (!isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
     final videoDetail = this.videoDetail.value;
@@ -769,7 +769,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
     if (relatedCtr.loadingState.value case Success(:final response)) {
       final firstItem = response?.firstOrNull;
       if (firstItem == null) {
-        SmartDialog.showToast('video.no_related_stop_play'.tr);
+        SmartDialog.showToast('暂无相关视频，停止连播');
         return false;
       }
       onChangeEpisode(
@@ -793,10 +793,10 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
     int? mid,
   ) async {
     if (!Accounts.heartbeat.isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast("账号未登录");
       return null;
     }
-    SmartDialog.showLoading(msg: 'video.getting_ai_summary'.tr);
+    SmartDialog.showLoading(msg: '正在获取AI总结');
     final res = await VideoHttp.aiConclusion(
       bvid: bvid,
       cid: cid,
@@ -806,9 +806,9 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
     if (res case Success(:final response)) {
       return response.modelResult;
     } else if (res is Error && res.code == 1) {
-      SmartDialog.showToast('video.ai_processing_please_try_again'.tr);
+      SmartDialog.showToast("AI处理中，请稍后再试");
     } else {
-      SmartDialog.showToast('video.the_current_video_does_not_1'.tr);
+      SmartDialog.showToast("当前视频暂不支持AI视频总结");
     }
     return null;
   }

@@ -46,7 +46,7 @@ class _LaterSearchPageState
           mediaId: null,
           mid: controller.mid,
         ),
-        child: Text('common.copy'.tr, style: textStyle),
+        child: Text('复制', style: textStyle),
       ),
       TextButton(
         style: btnStyle,
@@ -57,7 +57,7 @@ class _LaterSearchPageState
           mediaId: null,
           mid: controller.mid,
         ),
-        child: Text('common.move'.tr, style: textStyle),
+        child: Text('移动', style: textStyle),
       ),
     ];
   }
@@ -82,15 +82,17 @@ class _LaterSearchPageState
               cover: item.pic,
               title: item.title,
               dimension: item.dimension,
-              extraArguments: {
-                'oid': item.aid,
-                'sourceType': SourceType.watchLater,
-                'count': controller.count,
-                'favTitle': 'video_menu.watch_later'.tr,
-                'mediaId': controller.mid,
-                'desc': false,
-                'isContinuePlaying': index != 0,
-              },
+              extraArguments: enablePlayAll
+                  ? {
+                      'oid': item.aid,
+                      'sourceType': SourceType.watchLater,
+                      'count': controller.count,
+                      'favTitle': '稍后再看',
+                      'mediaId': controller.mid,
+                      'desc': false,
+                      'isContinuePlaying': index != 0,
+                    }
+                  : const {'viewLater': true},
             );
           },
         );

@@ -1,6 +1,5 @@
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 class SliderDialog extends StatefulWidget {
   const SliderDialog({
@@ -60,13 +59,13 @@ class _SliderDialogState extends State<SliderDialog> {
         TextButton(
           onPressed: Navigator.of(context).pop,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(color: Theme.of(context).colorScheme.outline),
           ),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, _tempValue),
-          child: Text('common.confirm'.tr),
+          child: const Text('确定'),
         ),
       ],
     );

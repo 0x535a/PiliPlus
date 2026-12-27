@@ -120,28 +120,3 @@ Widget content(
     ),
   );
 }
-
-Widget _contextMenuBuilder(EditableTextState state, String text) {
-  return AdaptiveTextSelectionToolbar.buttonItems(
-    buttonItems: state.contextMenuButtonItems
-      ..add(
-        ContextMenuButtonItem(label: 'dyn.copy_text'.tr, onPressed: () => _onCopyText(text)),
-      ),
-    anchors: state.contextMenuAnchors,
-  );
-}
-
-void _onCopyText(String text) {
-  showDialog(
-    context: Get.context!,
-    builder: (context) => Dialog(
-      child: Padding(
-        padding: const .symmetric(horizontal: 20, vertical: 16),
-        child: SelectableText(
-          text,
-          style: const TextStyle(fontSize: 15, height: 1.7),
-        ),
-      ),
-    ),
-  );
-}

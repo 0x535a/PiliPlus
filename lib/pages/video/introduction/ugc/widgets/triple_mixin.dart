@@ -36,7 +36,7 @@ mixin TripleMixin on GetxController, TickerProvider {
 
   void actionCoinVideo() {
     if (!isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
 
@@ -44,12 +44,12 @@ mixin TripleMixin on GetxController, TickerProvider {
     final copyright = this.copyright;
     final hasCopyright = isHasCopyright(copyright);
     if (reachCoinLimit(hasCopyright, coinNum)) {
-      SmartDialog.showToast('video.the_coin_input_limit_has'.tr);
+      SmartDialog.showToast('达到投币上限啦~');
       return;
     }
 
     if (GlobalData().coins != null && GlobalData().coins! < 1) {
-      SmartDialog.showToast('video.not_enough_coins'.tr);
+      SmartDialog.showToast('硬币不足');
       // return;
     }
 
@@ -94,7 +94,7 @@ mixin TripleMixin on GetxController, TickerProvider {
     _timer ??= Timer(_duration, () {
       HapticFeedback.lightImpact();
       if (hasTriple) {
-        SmartDialog.showToast('video.three_consecutive_rounds_completed'.tr);
+        SmartDialog.showToast('已完成三连');
       } else {
         tripleAnimCtr.forward().whenComplete(() {
           tripleAnimCtr.reset();

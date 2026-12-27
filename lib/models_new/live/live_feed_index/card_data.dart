@@ -31,7 +31,7 @@ class CardData {
         : CardLiveItem.fromJson(json['small_card_v1'] as Map<String, dynamic>),
   );
 
-  static CardData get kAreaEntrance => CardData(
+  static const kAreaEntrance = CardData(
     areaEntranceV3: CardDataItem.kAreaEntrance,
   );
 }

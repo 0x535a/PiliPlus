@@ -1,5 +1,4 @@
 import 'package:PiliPlus/http/api.dart';
-import 'package:get/get.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/user/info.dart';
@@ -184,7 +183,7 @@ abstract final class UserHttp {
       options: Options(contentType: Headers.formUrlEncodedContentType),
     );
     if (res.data['code'] == 0) {
-      SmartDialog.showToast('http.watch_later_success'.tr);
+      SmartDialog.showToast('yeah！稍后再看');
       return const Success(null);
     } else {
       SmartDialog.showToast(res.data['message'].toString());
@@ -204,7 +203,7 @@ abstract final class UserHttp {
       options: Options(contentType: Headers.formUrlEncodedContentType),
     );
     if (res.data['code'] == 0) {
-      SmartDialog.showToast('http.watch_later_remove'.tr);
+      SmartDialog.showToast('yeah！成功移除');
       return const Success(null);
     } else {
       SmartDialog.showToast(res.data['message'].toString());

@@ -152,10 +152,3 @@ dist
 test*
 !/test/
 !/test/**
-/test/**/.DS_Store
-
-/doc/*
-!/doc/pip/
-/doc/pip/*
-!/doc/pip/README.md
-!/doc/pip/IMPLEMENTATION.md

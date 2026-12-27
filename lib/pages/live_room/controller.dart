@@ -147,12 +147,12 @@ class LiveRoomController extends GetxController
     );
     if (res case Success(:final response)) {
       if (response.liveStatus != 1) {
-        _showDialog('live_room.the_current_live_broadcast_room'.tr);
+        _showDialog('当前直播间未开播');
         return;
       }
       final playurl = response.playurlInfo?.playurl;
       if (playurl == null) {
-        _showDialog('live_room.unable_to_obtain_playback_address'.tr);
+        _showDialog('无法获取播放地址');
         return;
       }
 
@@ -264,7 +264,7 @@ class LiveRoomController extends GetxController
           TextButton(
             onPressed: Get.back,
             child: Text(
-              'common.close'.tr,
+              '关闭',
               style: TextStyle(color: ThemeUtils.theme.colorScheme.outline),
             ),
           ),
@@ -277,7 +277,7 @@ class LiveRoomController extends GetxController
                 ..back()
                 ..back();
             },
-            child: Text('live_room.exit'.tr),
+            child: const Text('退出'),
           ),
         ],
       ),
@@ -300,7 +300,7 @@ class LiveRoomController extends GetxController
   }
 
   void toastNotLogin() {
-    SmartDialog.showToast('video.account_not_logged_in'.tr);
+    SmartDialog.showToast('账号未登录');
   }
 
   void onSendDanmaku([bool fromEmote = false]) {

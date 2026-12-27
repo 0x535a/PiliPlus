@@ -96,18 +96,20 @@ class _ReplyPageState extends CommonRichTextPubPageState<LiveSendDmPanel>
       padding: const .only(left: 8, top: 2, right: 8),
       child: Row(
         children: [
-          Obx(() {
-            final isEmoji = panelType.value == .emoji;
-            return iconButton(
-              tooltip: 'common.expression'.tr,
-              onPressed: () => updatePanelType(isEmoji ? .keyboard : .emoji),
-              iconSize: 22,
-              icon: const Icon(Icons.emoji_emotions_outlined),
-              iconColor: isEmoji
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.onSurfaceVariant,
-            );
-          }),
+          Obx(
+            () {
+              final isEmoji = panelType.value == .emoji;
+              return iconButton(
+                tooltip: '表情',
+                onPressed: () => updatePanelType(isEmoji ? .keyboard : .emoji),
+                iconSize: 22,
+                icon: const Icon(Icons.emoji_emotions_outlined),
+                iconColor: isEmoji
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
+              );
+            },
+          ),
           ?medalBtn,
           const SizedBox(width: 12),
           Expanded(
@@ -119,8 +121,8 @@ class _ReplyPageState extends CommonRichTextPubPageState<LiveSendDmPanel>
               onChanged: onChanged,
               onSubmitted: onSubmitted,
               focusNode: focusNode,
-              decoration: InputDecoration(
-                hintText: 'common.enter_the_barrage_content'.tr,
+              decoration: const InputDecoration(
+                hintText: "输入弹幕内容",
                 border: InputBorder.none,
                 hintStyle: TextStyle(fontSize: 14),
               ),
@@ -144,7 +146,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<LiveSendDmPanel>
           const SizedBox(width: 12),
           Obx(
             () => iconButton(
-              tooltip: 'common.send'.tr,
+              tooltip: '发送',
               iconSize: 22,
               iconColor: enablePublish.value
                   ? theme.colorScheme.primary
@@ -193,7 +195,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<LiveSendDmPanel>
       liveController
         ..savedDanmaku?.clear()
         ..savedDanmaku = null;
-      SmartDialog.showToast('common.send_success'.tr);
+      SmartDialog.showToast('发送成功');
     } else {
       res.toast();
     }

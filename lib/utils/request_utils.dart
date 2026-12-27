@@ -107,7 +107,7 @@ abstract final class RequestUtils {
     String tagName = '';
     final onCreate = await showConfirmDialog(
       context: context,
-      title: Text('request.new_group'.tr),
+      title: const Text('新建分组'),
       content: TextFormField(
         autofocus: true,
         initialValue: tagName,
@@ -122,7 +122,7 @@ abstract final class RequestUtils {
       final res = await MemberHttp.createFollowTag(tagName);
       if (res case Success(:final response)) {
         onSuccess((tagid: response, tagName: tagName));
-        SmartDialog.showToast('request.create_success'.tr);
+        SmartDialog.showToast('创建成功');
       } else {
         res.toast();
       }
@@ -147,7 +147,7 @@ abstract final class RequestUtils {
         reSrc: 11,
       );
       if (res.isSuccess) {
-        SmartDialog.showToast('request.follow_success'.tr);
+        SmartDialog.showToast('关注成功');
         afterMod?.call(2);
       } else {
         res.toast();
@@ -165,9 +165,7 @@ abstract final class RequestUtils {
 
       if (context.mounted) {
         bool isSpecialFollowed = followStatus!.special == 1;
-        String text = isSpecialFollowed
-            ? 'request.remove_special'.tr
-            : 'request.add_special'.tr;
+        String text = isSpecialFollowed ? '移除特别关注' : '加入特别关注';
         showDialog(
           context: context,
           builder: (context) => SimpleDialog(
@@ -182,9 +180,7 @@ abstract final class RequestUtils {
                     isAdd: !isSpecialFollowed,
                   );
                   if (res.isSuccess) {
-                    SmartDialog.showToast(
-                      'request.op_success'.trParams({'text': text}),
-                    );
+                    SmartDialog.showToast('$text成功');
                     afterMod?.call(isSpecialFollowed ? 2 : -10);
                   } else {
                     res.toast();
@@ -229,10 +225,7 @@ abstract final class RequestUtils {
                     afterMod?.call(result.contains(-10) ? -10 : 2);
                   }
                 },
-                child: Text(
-                  'request.set_group'.tr,
-                  style: const TextStyle(fontSize: 14),
-                ),
+                child: const Text('设置分组', style: TextStyle(fontSize: 14)),
               ),
               DialogOption(
                 onPressed: () async {
@@ -243,16 +236,13 @@ abstract final class RequestUtils {
                     reSrc: 11,
                   );
                   if (res.isSuccess) {
-                    SmartDialog.showToast('request.unfollow_success'.tr);
+                    SmartDialog.showToast('取消关注成功');
                     afterMod?.call(0);
                   } else {
                     res.toast();
                   }
                 },
-                child: Text(
-                  'request.unfollow'.tr,
-                  style: const TextStyle(fontSize: 14),
-                ),
+                child: const Text('取消关注', style: TextStyle(fontSize: 14)),
               ),
             ],
           ),
@@ -337,42 +327,68 @@ abstract final class RequestUtils {
             clearCookie: true,
           );
           final isSuccess = res.isSuccess;
-          final theme = ThemeUtils.theme;
-          final actions = [
-            if (!isSuccess)
-              TextButton(
-                onPressed: () {
-                  Get.back();
-                  Utils.copyText('https://www.bilibili.com/opus/$id');
-                  Get.toNamed(
-                    '/webview',
-                    parameters: {
-                      'url':
-                          'https://www.bilibili.com/h5/comment/appeal?${ThemeUtils.themeUrl(theme.isDark)}',
-                    },
-                  );
-                },
-                child: Text('request.appeal'.tr),
-              ),
-            if (!isManual)
-              TextButton(
-                onPressed: Get.back,
-                child: Text(
-                  'request.close'.tr,
-                  style: TextStyle(color: theme.colorScheme.outline),
-                ),
-              ),
-          ];
           showDialog(
             context: Get.context!,
             barrierDismissible: isManual,
-            builder: (context) => AlertDialog(
-              title: Text('request.dyn_check_title'.tr),
-              content: SelectableText(
-                '${isSuccess ? 'request.dyn_normal'.tr : 'request.dyn_banned'.tr}${dynText != null ? 'request.dyn_content'.trParams({'text': dynText}) : ''}',
-              ),
-              actions: actions.isEmpty ? null : actions,
-            ),
+            builder: (context) {
+              final colorScheme = ColorScheme.of(context);
+              final color = isSuccess ? colorScheme.primary : colorScheme.error;
+              final actions = [
+                if (!isSuccess)
+                  TextButton(
+                    onPressed: () {
+                      Get.back();
+                      Utils.copyText('https://www.bilibili.com/opus/$id');
+                      Get.toNamed(
+                        '/webview',
+                        parameters: {
+                          'url':
+                              'https://www.bilibili.com/h5/comment/appeal?${ThemeUtils.themeUrl(colorScheme.isDark)}',
+                        },
+                      );
+                    },
+                    child: const Text('申诉'),
+                  ),
+                if (!isManual)
+                  TextButton(
+                    onPressed: Get.back,
+                    child: Text(
+                      '关闭',
+                      style: TextStyle(color: colorScheme.outline),
+                    ),
+                  ),
+              ];
+              return AlertDialog(
+                title: Text.rich(
+                  TextSpan(
+                    children: [
+                      WidgetSpan(
+                        alignment: .middle,
+                        child: isSuccess
+                            ? Icon(
+                                size: 22,
+                                color: color,
+                                Icons.check_circle_outline_rounded,
+                              )
+                            : Icon(
+                                size: 22,
+                                color: color,
+                                Icons.highlight_off_outlined,
+                              ),
+                      ),
+                      TextSpan(
+                        text: ' 动态检查结果',
+                        style: TextStyle(color: color),
+                      ),
+                    ],
+                  ),
+                ),
+                content: SelectionText(
+                  '${isSuccess ? '无账号状态下找到了你的动态，动态正常！' : '你的动态被shadow ban（仅自己可见）！'}${dynText != null ? ' \n\n动态内容: $dynText' : ''}',
+                ),
+                actions: actions.isEmpty ? null : actions,
+              );
+            },
           );
         }
       } catch (e) {
@@ -393,9 +409,7 @@ abstract final class RequestUtils {
     final status = like?.status ?? false;
 
     if (status ^ uiStatus) {
-      SmartDialog.showToast(
-        status ? 'request.like_success'.tr : 'request.cancel_like'.tr,
-      );
+      SmartDialog.showToast(status ? '点赞成功' : '取消赞');
       onSuccess();
       return;
     }
@@ -405,9 +419,7 @@ abstract final class RequestUtils {
       up: status ? 2 : 1, // 1 已点赞 2 不喜欢 0 未操作
     );
     if (res.isSuccess) {
-      SmartDialog.showToast(
-        status ? 'request.cancel_like'.tr : 'request.like_success'.tr,
-      );
+      SmartDialog.showToast(status ? '取消赞' : '点赞成功');
       like
         ?..count = (like.count ?? 0) + (status ? -1 : 1)
         ..status = !status;
@@ -434,7 +446,7 @@ abstract final class RequestUtils {
           context: context,
           builder: (context) {
             return AlertDialog(
-              title: Text(isCopy ? 'request.copy_to'.tr : 'request.move_to'.tr),
+              title: Text('${isCopy ? '复制' : '移动'}到'),
               contentPadding: const EdgeInsets.only(top: 5),
               content: SingleChildScrollView(
                 child: RadioGroup(
@@ -458,7 +470,7 @@ abstract final class RequestUtils {
                 TextButton(
                   onPressed: Get.back,
                   child: Text(
-                    'common.cancel'.tr,
+                    '取消',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.outline,
                     ),
@@ -501,11 +513,7 @@ abstract final class RequestUtils {
                             }
                           }
                           SmartDialog.dismiss();
-                          SmartDialog.showToast(
-                            isCopy
-                                ? 'request.copy_success'.tr
-                                : 'request.move_success'.tr,
-                          );
+                          SmartDialog.showToast('${isCopy ? '复制' : '移动'}成功');
                           Get.back();
                         } else {
                           SmartDialog.dismiss();
@@ -514,7 +522,7 @@ abstract final class RequestUtils {
                       });
                     }
                   },
-                  child: Text('common.confirm'.tr),
+                  child: const Text('确认'),
                 ),
               ],
             );
@@ -538,7 +546,7 @@ abstract final class RequestUtils {
 
     final resData = res.data;
     if (resData == null) {
-      SmartDialog.showToast('common.no_data'.tr);
+      SmartDialog.showToast("null data");
       return;
     }
 
@@ -556,7 +564,7 @@ abstract final class RequestUtils {
     }
 
     if (!isGeeArgumentValid()) {
-      SmartDialog.showToast('general.parameter_is_empty'.tr);
+      SmartDialog.showToast("参数为空");
       return;
     }
 
@@ -574,7 +582,7 @@ abstract final class RequestUtils {
             onSuccess(griskId);
           }
         } else {
-          SmartDialog.showToast('login.captcha_validation_failed'.tr);
+          SmartDialog.showToast('invalid');
         }
       } else {
         res.toast();
@@ -608,7 +616,7 @@ abstract final class RequestUtils {
           actions: [
             TextButton(
               onPressed: Get.back,
-              child: Text('request.close'.tr),
+              child: const Text('关闭'),
             ),
           ],
         ),

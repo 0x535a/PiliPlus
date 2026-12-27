@@ -99,15 +99,13 @@ class _MediaListPanelState extends State<MediaListPanel>
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
-                    widget.panelTitle ?? 'video_menu.watch_later'.tr,
+                    widget.panelTitle ?? '稍后再看',
                     style: const TextStyle(fontSize: 16),
                   ),
                 ),
                 iconButton(
                   iconSize: 20,
-                  tooltip: widget.desc
-                      ? 'enum.play_repeat.list_order'.tr
-                      : 'episode_panel.reverse_playback'.tr,
+                  tooltip: widget.desc ? '顺序播放' : '倒序播放',
                   icon: widget.desc
                       ? const Icon(MdiIcons.sortAscending)
                       : const Icon(MdiIcons.sortDescending),
@@ -118,7 +116,7 @@ class _MediaListPanelState extends State<MediaListPanel>
                 ),
                 iconButton(
                   iconSize: 20,
-                  tooltip: 'common.close'.tr,
+                  tooltip: '关闭',
                   icon: const Icon(Icons.close),
                   onPressed: Get.back,
                 ),
@@ -192,9 +190,7 @@ class _MediaListPanelState extends State<MediaListPanel>
           child: InkWell(
             onTap: () {
               if (item.type != 2) {
-                SmartDialog.showToast(
-                  'video.playback_of_this_type_of_video_is_not_supported'.tr,
-                );
+                SmartDialog.showToast('不支持播放该类型视频');
                 return;
               }
               Get.back();
@@ -310,7 +306,7 @@ class _MediaListPanelState extends State<MediaListPanel>
                       customBorder: const CircleBorder(),
                       onTap: () => showConfirmDialog(
                         context: context,
-                        title: Text('video.remove_confirm'.tr),
+                        title: const Text('确定移除该视频？'),
                         onConfirm: () => widget.onDelete!(item, index),
                       ),
                       onLongPress: () => widget.onDelete!(item, index),

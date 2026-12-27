@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/models_new/download/bili_download_entry_info.dart';
 import 'package:PiliPlus/models_new/download/download_info.dart';
 import 'package:PiliPlus/pages/common/multi_select/base.dart';
@@ -16,11 +15,7 @@ bool checkUpdateCount(int count) {
     case 0:
       return true;
     case > kMaxUpdateCount:
-      SmartDialog.showToast(
-        'download.too_many_updates'.trParams({
-          'count': (kMaxUpdateCount).toString(),
-        }),
-      );
+      SmartDialog.showToast('数量超过$kMaxUpdateCount');
       return true;
   }
   return false;
@@ -28,11 +23,11 @@ bool checkUpdateCount(int count) {
 
 void toastUpdateResult(bool dismiss, bool isSuccess) {
   if (dismiss) {
-    SmartDialog.showToast('common.cancelled'.tr);
+    SmartDialog.showToast('已取消');
   } else if (isSuccess) {
-    SmartDialog.showToast('download.update_success'.tr);
+    SmartDialog.showToast('更新成功');
   } else {
-    SmartDialog.showToast('download.update_failed'.tr);
+    SmartDialog.showToast('更新失败');
   }
   SmartDialog.dismiss();
 }
@@ -155,23 +150,23 @@ mixin BaseDownloadActionMixin<
       items: [
         PopupMenuItem(
           onTap: _onUpdateDm,
-          child: Text('download.update_danmaku'.tr),
+          child: const Text('更新弹幕'),
         ),
         PopupMenuItem(
           onTap: _onUpdateSeg,
-          child: Text('download.update_segment_action'.tr),
+          child: const Text('更新片段'),
         ),
         PopupMenuItem(
           onTap: _onUpdateSeasonInfo,
-          child: Text('download.update_season_info'.tr),
+          child: const Text('更新合集信息'),
         ),
         PopupMenuItem(
           onTap: _onUpdateVolume,
-          child: Text('download.update_volume'.tr),
+          child: const Text('更新音量均衡'),
         ),
         PopupMenuItem(
           onTap: _onUpdatePlayInfo,
-          child: Text('download.update_play_info'.tr),
+          child: const Text('更新字幕、分段信息'),
         ),
       ],
     );
@@ -182,10 +177,7 @@ mixin BaseDownloadActionMixin<
       builder: (context) => TextButton(
         style: TextButton.styleFrom(visualDensity: .compact),
         onPressed: () => _showUpdateMenu(context),
-        child: Text(
-          'download.update'.tr,
-          style: TextStyle(color: colorScheme.onSurface),
-        ),
+        child: Text('更新', style: TextStyle(color: colorScheme.onSurface)),
       ),
     );
   }

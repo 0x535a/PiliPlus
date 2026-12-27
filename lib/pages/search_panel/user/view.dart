@@ -55,7 +55,7 @@ class _SearchUserPanelState
           children: [
             Obx(
               () => Text(
-                'search_panel.sort_by_1'.trParams({'var0': (controller.userOrderType!.value.label).toString()}),
+                '排序: ${controller.userOrderType!.value.label}',
                 maxLines: 1,
                 style: TextStyle(color: colorScheme.outline),
               ),
@@ -63,7 +63,7 @@ class _SearchUserPanelState
             const Spacer(),
             Obx(
               () => Text(
-                'search_panel.user_type'.trParams({'var0': (controller.userType!.value.label).toString()}),
+                '用户类型: ${controller.userType!.value.label}',
                 maxLines: 1,
                 style: TextStyle(color: colorScheme.outline),
               ),
@@ -73,7 +73,7 @@ class _SearchUserPanelState
               width: 32,
               height: 32,
               child: IconButton(
-                tooltip: 'search.filter'.tr,
+                tooltip: '筛选',
                 style: const ButtonStyle(
                   padding: WidgetStatePropertyAll(EdgeInsets.zero),
                 ),

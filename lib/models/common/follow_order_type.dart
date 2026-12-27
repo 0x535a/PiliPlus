@@ -1,13 +1,10 @@
-import 'package:get/get.dart';
-
 enum FollowOrderType {
-  def('', 'enum.follow_order.def'),
-  attention('attention', 'enum.follow_order.attention'),
+  def('', '最近关注'),
+  attention('attention', '最常访问'),
   ;
 
   final String type;
-  final String _titleKey;
+  final String title;
 
-  const FollowOrderType(this.type, this._titleKey);
-  String get title => _titleKey.tr;
+  const FollowOrderType(this.type, this.title);
 }

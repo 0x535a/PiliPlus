@@ -1,5 +1,3 @@
-import 'package:get/get.dart';
-
 import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/assets.dart';
@@ -18,7 +16,7 @@ class TrayController {
   tray_manager.Image? _icon;
   int? _trayListenerId;
   Menu? _trayMenu;
-  final List<(MenuItem, int, String Function())> _trayMenuItems = [];
+  final List<(MenuItem, int)> _trayMenuItems = <(MenuItem, int)>[];
 
   final bool showTrayIcon = Pref.showTrayIcon;
 
@@ -42,15 +40,11 @@ class TrayController {
     final trayMenu = Menu.create();
     if (trayMenu != null) {
       _trayMenu = trayMenu;
-      _addTrayMenuItem(
-        trayMenu,
-        () => 'main.display_window'.tr,
-        WindowController.instance.show,
-      );
+      _addTrayMenuItem(trayMenu, '显示窗口', WindowController.instance.show);
       trayMenu.addSeparator();
       _addTrayMenuItem(
         trayMenu,
-        () => 'main.exit'.trParams({'var0': (Constants.appName).toString()}),
+        '退出 ${Constants.appName}',
         WindowController.instance.onClose,
       );
       trayIcon.setContextMenu(_trayMenu);
@@ -64,26 +58,16 @@ class TrayController {
     }
   }
 
-  void _addTrayMenuItem(
-    Menu menu,
-    String Function() label,
-    void Function() onTap,
-  ) {
-    final item = MenuItem.createWithLabelAndType(label(), .normal);
+  void _addTrayMenuItem(Menu menu, String label, void Function() onTap) {
+    final item = MenuItem.createWithLabelAndType(label, .normal);
     if (item == null) return;
     final id = item.addListener((MenuEvent event) {
       if (event is MenuItemClickedEvent) {
         onTap();
       }
     });
-    _trayMenuItems.add((item, id, label));
+    _trayMenuItems.add((item, id));
     menu.addItem(item);
-  }
-
-  void refreshLabels() {
-    for (final (item, _, label) in _trayMenuItems) {
-      item.label = label();
-    }
   }
 
   Future<void> _trayListener(TrayIconEvent event) async {
@@ -99,7 +83,7 @@ class TrayController {
   void dispose() {
     if (!showTrayIcon) return;
 
-    for (final (item, id, _) in _trayMenuItems) {
+    for (final (item, id) in _trayMenuItems) {
       item
         ..removeListener(id)
         ..dispose();

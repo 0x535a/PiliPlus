@@ -119,12 +119,12 @@ class _PgcReviewPostPanelState extends State<PgcReviewPostPanel> {
               final score = _score.value;
               return Text(
                 switch (score) {
-                  1 => 'pgc_review.very_bad'.tr,
-                  2 => 'pgc_review.poor'.tr,
-                  3 => 'pgc_review.ok'.tr,
-                  4 => 'pgc_review.very_good'.tr,
-                  5 => 'pgc_review.masterpiece'.tr,
-                  _ => 'pgc_review.tap_to_rate'.tr,
+                  1 => '很差',
+                  2 => '较差',
+                  3 => '还行',
+                  4 => '很好',
+                  5 => '佳作',
+                  _ => '轻触评分',
                 },
                 style: TextStyle(
                   fontSize: 16,
@@ -173,10 +173,7 @@ class _PgcReviewPostPanelState extends State<PgcReviewPostPanel> {
                             : Icons.check_box_outline_blank_outlined,
                         color: color,
                       ),
-                      Text(
-                        'pgc_review.share_to_news'.tr,
-                        style: TextStyle(color: color),
-                      ),
+                      Text(' 分享到动态', style: TextStyle(color: color)),
                     ],
                   );
                 },
@@ -211,9 +208,7 @@ class _PgcReviewPostPanelState extends State<PgcReviewPostPanel> {
                   ),
                 ),
                 onPressed: _enablePost.value ? _onPost : null,
-                child: _isMod
-                    ? Text('favorite.edit'.tr)
-                    : Text('dyn.publish'.tr),
+                child: _isMod ? const Text('编辑') : const Text('发布'),
               ),
             ),
           ),
@@ -232,14 +227,14 @@ class _PgcReviewPostPanelState extends State<PgcReviewPostPanel> {
       );
       if (res.isSuccess) {
         Get.back();
-        SmartDialog.showToast('pgc_review.edited_successfully'.tr);
+        SmartDialog.showToast('编辑成功');
       } else {
         res.toast();
       }
       return;
     }
     if (!Accounts.main.isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
     final res = await PgcHttp.pgcReviewPost(
@@ -250,7 +245,7 @@ class _PgcReviewPostPanelState extends State<PgcReviewPostPanel> {
     );
     if (res.isSuccess) {
       Get.back();
-      SmartDialog.showToast('pgc_review.review_successful'.tr);
+      SmartDialog.showToast('点评成功');
     } else {
       res.toast();
     }

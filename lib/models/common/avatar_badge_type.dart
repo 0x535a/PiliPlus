@@ -1,16 +1,14 @@
 import 'package:PiliPlus/utils/bili_colors.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 enum BadgeType {
   none(),
-  vip('enum.badge.vip'),
-  person('enum.badge.person', BiliColors.yellow),
-  institution('enum.badge.institution', Colors.lightBlueAccent),
+  vip('大会员'),
+  person('认证个人', BiliColors.yellow),
+  institution('认证机构', Colors.lightBlueAccent),
   ;
 
-  final String? _descKey;
+  final String? desc;
   final Color? color;
-  const BadgeType([this._descKey, this.color]);
-  String? get desc => _descKey?.tr;
+  const BadgeType([this.desc, this.color]);
 }

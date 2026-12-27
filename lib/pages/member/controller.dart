@@ -165,15 +165,15 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
 
   @override
   bool handleError(String? errMsg) {
-    tab2 = [
-      SpaceTab2(title: 'video.dynamic_tag'.tr, param: 'dynamic'),
+    tab2 = const [
+      SpaceTab2(title: '动态', param: 'dynamic'),
       SpaceTab2(
-        title: 'enum.member_tab.contribute'.tr,
+        title: '投稿',
         param: 'contribute',
-        items: [SpaceTab2Item(title: 'search.video'.tr, param: 'video')],
+        items: [SpaceTab2Item(title: '视频', param: 'video')],
       ),
-      SpaceTab2(title: 'favorite.title'.tr, param: 'favorite'),
-      SpaceTab2(title: 'enum.fav_tab.bangumi'.tr, param: 'bangumi'),
+      SpaceTab2(title: '收藏', param: 'favorite'),
+      SpaceTab2(title: '追番', param: 'bangumi'),
     ];
     tabs = tab2!.map((item) => Tab(text: item.title)).toList();
     tabController?.dispose();
@@ -195,30 +195,26 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
   void blockUser(BuildContext context) {
     if (!account.isLogin) {
       Pref.setBlackMid(mid);
-      SmartDialog.showToast('live_room.blocked_successfully'.tr);
+      SmartDialog.showToast('屏蔽成功');
       return;
     }
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('dialog.info'.tr),
-        content: Text(
-          relation.value != 128
-              ? 'member.are_you_sure_you_want'.tr
-              : 'member.remove_up_master_from_blacklist'.tr,
-        ),
+        title: const Text('提示'),
+        content: Text(relation.value != 128 ? '确定拉黑UP主?' : '从黑名单移除UP主'),
         actions: [
           TextButton(
             onPressed: () {
               Get.back();
               Pref.setBlackMid(mid);
             },
-            child: Text('blocklist.block_locally'.tr),
+            child: const Text('本地屏蔽'),
           ),
           TextButton(
             onPressed: Get.back,
             child: Text(
-              'common.cancel'.tr,
+              '取消',
               style: TextStyle(color: Theme.of(context).colorScheme.outline),
             ),
           ),
@@ -227,7 +223,7 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
               Get.back();
               _onBlock();
             },
-            child: Text('common.confirm'.tr),
+            child: const Text('确认'),
           ),
         ],
       ),
@@ -257,7 +253,7 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
       _onBlock();
     } else {
       if (!account.isLogin) {
-        SmartDialog.showToast('video.account_not_logged_in'.tr);
+        SmartDialog.showToast('账号未登录');
         return;
       }
       RequestUtils.actionRelationMod(
@@ -282,7 +278,7 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
       if (relation.value == 4) {
         relation.value = 2;
       }
-      SmartDialog.showToast('common.removed_successfully'.tr);
+      SmartDialog.showToast('移除成功');
     } else {
       res.toast();
     }
@@ -297,7 +293,7 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
   Future<void> vipExpAdd() async {
     final res = await UserHttp.vipExpAdd();
     if (res.isSuccess) {
-      SmartDialog.showToast('member.received_successfully'.tr);
+      SmartDialog.showToast('领取成功');
     } else {
       res.toast();
     }

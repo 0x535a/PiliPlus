@@ -59,7 +59,7 @@ class DynamicsTabController
       loadingState
         ..value.data!.removeAt(index)
         ..refresh();
-      SmartDialog.showToast('dyn.delete_success'.tr);
+      SmartDialog.showToast('删除成功');
     } else {
       res.toast();
     }

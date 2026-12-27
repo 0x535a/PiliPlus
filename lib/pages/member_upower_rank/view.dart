@@ -89,7 +89,7 @@ class _UpowerRankPageState extends State<UpowerRankPage>
     if (widget.privilegeType == null) {
       return SimpleScaffold(
         appBar: AppBar(
-          title: Text('member_upower_rank.s_sponsor_leaderboard'.trParams({'var0': (_name).toString(), 'var1': (_count == null ? '' : '($_count)').toString()})),
+          title: Text('$_name的充电排行榜${_count == null ? '' : '($_count)'}'),
           actions: [
             TextButton(
               onPressed: () => Get.toNamed(
@@ -100,7 +100,7 @@ class _UpowerRankPageState extends State<UpowerRankPage>
                 },
               ),
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-              child: Text('member.charge'.tr),
+              child: const Text('充电'),
             ),
             const SizedBox(width: 12),
           ],
@@ -237,8 +237,8 @@ class _UpowerRankPageState extends State<UpowerRankPage>
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            TextSpan(
-                              text: 'member_upower_rank.day'.tr,
+                            const TextSpan(
+                              text: ' 天',
                               style: TextStyle(fontSize: 13),
                             ),
                           ],

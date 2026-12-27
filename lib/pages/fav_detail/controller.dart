@@ -42,7 +42,7 @@ mixin BaseFavController
         ..value.data!.removeAt(index)
         ..refresh();
       updateCount?.call(1);
-      SmartDialog.showToast('dyn.cancel_fav'.tr);
+      SmartDialog.showToast('取消收藏');
     } else {
       res.toast();
     }
@@ -52,8 +52,8 @@ mixin BaseFavController
   void onRemove() {
     showConfirmDialog(
       context: Get.context!,
-      title: Text('dialog.info'.tr),
-      content: Text('fav_detail.are_you_sure_to_delete'.tr),
+      title: const Text('提示'),
+      content: const Text('确认删除所选收藏吗？'),
       onConfirm: () async {
         final removeList = allChecked.toSet();
         final res = await FavHttp.favVideo(
@@ -65,7 +65,7 @@ mixin BaseFavController
         if (res.isSuccess) {
           updateCount?.call(removeList.length);
           afterDelete(removeList);
-          SmartDialog.showToast('dyn.cancel_fav'.tr);
+          SmartDialog.showToast('取消收藏');
         } else {
           res.toast();
         }
@@ -178,7 +178,7 @@ class FavDetailController
 
   Future<void> onFav(bool isFav) async {
     if (!account.isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
     final res = isFav
@@ -189,11 +189,7 @@ class FavDetailController
       folderInfo
         ..value.favState = isFav ? 0 : 1
         ..refresh();
-      SmartDialog.showToast(
-        isFav
-            ? 'video.unfavorited_successfully'.tr
-            : 'video.favorited_successfully'.trParams({'var0': ''}),
-      );
+      SmartDialog.showToast('${isFav ? '取消' : ''}收藏成功');
     } else {
       res.toast();
     }
@@ -202,8 +198,8 @@ class FavDetailController
   Future<void> cleanFav() async {
     final res = await FavHttp.cleanFav(mediaId: mediaId);
     if (res.isSuccess) {
-      SmartDialog.showToast('fav_detail.clear_successfully'.tr);
-      Future.delayed(const Duration(milliseconds: 200), onReload);
+      SmartDialog.showToast('清除成功');
+      Timer(const Duration(milliseconds: 200), onReload);
     } else {
       res.toast();
     }
@@ -213,7 +209,7 @@ class FavDetailController
     if (loadingState.value case Success(:final response)) {
       if (response != null && response.isNotEmpty) {
         if (folderInfo.value.mediaCount > 1000) {
-          SmartDialog.showToast('fav_detail.theres_so_much_content_sorting'.tr);
+          SmartDialog.showToast('内容太多啦！超过1000不支持排序');
           return;
         }
         Get.to(FavSortPage(favDetailController: this));

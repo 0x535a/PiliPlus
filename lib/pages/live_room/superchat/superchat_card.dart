@@ -125,9 +125,7 @@ class _SuperChatCardState extends State<SuperChatCard> {
           height: 38,
           onTap: () => Get.toNamed('/member?mid=${item.uid}'),
           child: Text(
-            'live_room.visit'.trParams({
-              'var0': (item.userInfo.uname).toString(),
-            }),
+            '访问: ${item.userInfo.uname}',
             style: const TextStyle(fontSize: 13),
           ),
         ),
@@ -142,8 +140,8 @@ class _SuperChatCardState extends State<SuperChatCard> {
         PopupMenuItem(
           height: 38,
           onTap: () => Utils.copyText(Utils.jsonEncoder.convert(item.toJson())),
-          child: Text(
-            'live_room.copy_sc_information'.tr,
+          child: const Text(
+            '复制 SC 信息',
             style: TextStyle(fontSize: 13),
           ),
         ),
@@ -153,16 +151,16 @@ class _SuperChatCardState extends State<SuperChatCard> {
             if (!mounted) return;
             _screenShot(context, item);
           },
-          child: Text(
-            'live_room.save_as_image'.tr,
+          child: const Text(
+            '保存为图片',
             style: TextStyle(fontSize: 13),
           ),
         ),
         PopupMenuItem(
           height: 38,
           onTap: widget.onReport,
-          child: Text(
-            'common.report'.tr,
+          child: const Text(
+            '举报',
             style: TextStyle(fontSize: 13),
           ),
         ),

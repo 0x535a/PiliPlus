@@ -201,11 +201,7 @@ class ArticleController extends CommonDynController
         ..status = !isFav
         ..count = (favorite.count ?? 0) + (isFav ? -1 : 1);
       stats.refresh();
-      SmartDialog.showToast(
-        isFav
-            ? 'video.unfavorited_successfully'.tr
-            : 'video.favorited_successfully'.trParams({'var0': ''}),
-      );
+      SmartDialog.showToast('${isFav ? '取消' : ''}收藏成功');
     } else {
       res.toast();
     }
@@ -224,9 +220,7 @@ class ArticleController extends CommonDynController
         ..status = !isLike
         ..count = (like.count ?? 0) + (isLike ? -1 : 1);
       stats.refresh();
-      SmartDialog.showToast(
-        !isLike ? 'common.like_successfully'.tr : 'request.cancel_like'.tr,
-      );
+      SmartDialog.showToast(!isLike ? '点赞成功' : '取消赞');
     } else {
       res.toast();
     }

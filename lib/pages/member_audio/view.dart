@@ -79,9 +79,7 @@ class _MemberAudioState extends State<MemberAudio>
                       child: Row(
                         children: [
                           Text(
-                            'member_audio.total_songs'.trParams({
-                              'var0': (_controller.totalSize ?? 0).toString(),
-                            }),
+                            '共${_controller.totalSize ?? 0}首',
                             style: const TextStyle(fontSize: 13),
                           ),
                           Padding(
@@ -95,7 +93,7 @@ class _MemberAudioState extends State<MemberAudio>
                                 color: colorScheme.secondary,
                               ),
                               label: Text(
-                                'player.play_all'.tr,
+                                '播放全部',
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: colorScheme.secondary,

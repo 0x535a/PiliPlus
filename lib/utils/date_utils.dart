@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 abstract final class DateFormatUtils {
@@ -23,25 +22,20 @@ abstract final class DateFormatUtils {
     final diff = now.difference(date);
 
     final diffInMins = diff.inMinutes;
-    if (diffInMins < 1) return 'general.just_now'.tr;
-    if (diffInMins < 60)
-      return 'general.minutes_ago'.trParams({'var0': (diffInMins).toString()});
+    if (diffInMins < 1) return '刚刚';
+    if (diffInMins < 60) return '$diffInMins分钟前';
 
     final diffInHours = diff.inHours;
-    if (diffInHours < 24)
-      return 'general.hours_ago'.trParams({'var0': (diffInHours).toString()});
+    if (diffInHours < 24) return '$diffInHours小时前';
 
     final today = DateTime(now.year, now.month, now.day);
     final dateDay = DateTime(date.year, date.month, date.day);
     final dayDiff = today.difference(dateDay).inDays;
     if (dayDiff == 1) {
-      return 'general.yesterday'.trParams({
-        'var0': (_twoDigits(date.hour)).toString(),
-        'var1': (_twoDigits(date.minute)).toString(),
-      });
+      return '昨天 ${_twoDigits(date.hour)}:${_twoDigits(date.minute)}';
     }
     if (dayDiff < 4) {
-      return 'general.days_ago'.trParams({'var0': (dayDiff).toString()});
+      return '$dayDiff天前';
     }
     final DateFormat sdf = now.year == date.year
         ? short ?? shortFormat
@@ -62,15 +56,11 @@ abstract final class DateFormatUtils {
     final today = DateTime(now.year, now.month, now.day);
     final dateDay = DateTime(date.year, date.month, date.day);
     if (today == dateDay) {
-      final clock = '${_twoDigits(date.hour)}:${_twoDigits(date.minute)}';
-      return isHistory ? 'history.time_today'.trParams({'time': clock}) : clock;
+      return '${isHistory ? '今天 ' : ''}${_twoDigits(date.hour)}:${_twoDigits(date.minute)}';
     }
     final isYesterday = today.subtract(const Duration(days: 1)) == dateDay;
     if (isYesterday) {
-      return 'general.yesterday'.trParams({
-        'var0': (_twoDigits(date.hour)).toString(),
-        'var1': (_twoDigits(date.minute)).toString(),
-      });
+      return '昨天 ${_twoDigits(date.hour)}:${_twoDigits(date.minute)}';
     }
     if (isHistory) {
       final DateFormat sdf = now.year == date.year

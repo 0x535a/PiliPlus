@@ -44,7 +44,7 @@ class FavNoteController
     );
     if (res.isSuccess) {
       afterDelete(removeList);
-      SmartDialog.showToast('dyn.delete_success'.tr);
+      SmartDialog.showToast('删除成功');
     } else {
       res.toast();
     }

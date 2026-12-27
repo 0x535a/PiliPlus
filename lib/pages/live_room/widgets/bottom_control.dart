@@ -54,7 +54,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
             PlayOrPauseButton(plPlayerController: plPlayerController),
             ComBtn(
               height: 30,
-              tooltip: 'enum.webview_menu.refresh'.tr,
+              tooltip: '刷新',
               icon: const Icon(
                 Icons.refresh,
                 size: 18,
@@ -65,7 +65,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
             const Spacer(),
             ComBtn(
               height: 30,
-              tooltip: 'live_room.shield'.tr,
+              tooltip: '屏蔽',
               icon: const Icon(
                 size: 18,
                 Icons.block,
@@ -81,7 +81,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
                     arguments: liveRoomCtr,
                   );
                 } else {
-                  SmartDialog.showToast('video.account_not_logged_in'.tr);
+                  SmartDialog.showToast('账号未登录');
                 }
               },
             ),
@@ -92,13 +92,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
                     plPlayerController.enableShowLiveDanmaku.value;
                 return ComBtn(
                   height: 30,
-                  tooltip: 'live_room.barrage'.trParams({
-                    'var0':
-                        (enableShowLiveDanmaku
-                                ? 'common.close'.tr
-                                : 'common.enabled'.tr)
-                            .toString(),
-                  }),
+                  tooltip: "${enableShowLiveDanmaku ? '关闭' : '开启'}弹幕",
                   icon: enableShowLiveDanmaku
                       ? const Icon(
                           size: 18,
@@ -125,7 +119,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
             ),
             ComBtn(
               height: 30,
-              tooltip: 'player.danmaku_setting'.tr,
+              tooltip: '弹幕设置',
               icon: const Icon(
                 size: 18,
                 CustomIcons.dm_settings,
@@ -135,7 +129,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
             ),
             Obx(
               () => PopupMenuButton<VideoFitType>(
-                tooltip: 'player.fit'.tr,
+                tooltip: '画面比例',
                 initialValue: plPlayerController.videoFit.value,
                 color: Colors.black.withValues(alpha: 0.8),
                 itemBuilder: (context) {
@@ -174,7 +168,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
                   return const SizedBox.shrink();
                 }
                 return PopupMenuButton<LiveQuality>(
-                  tooltip: 'live.quality'.tr,
+                  tooltip: '画质',
                   padding: .zero,
                   initialValue: quality,
                   onSelected: liveRoomCtr.changeQn,
@@ -210,9 +204,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
             if (!plPlayerController.isDesktopPip)
               ComBtn(
                 height: 30,
-                tooltip: isFullScreen
-                    ? 'live_room.exit_full_screen'.tr
-                    : 'live_room.full_screen'.tr,
+                tooltip: isFullScreen ? '退出全屏' : '全屏',
                 icon: isFullScreen
                     ? const Icon(
                         Icons.fullscreen_exit,

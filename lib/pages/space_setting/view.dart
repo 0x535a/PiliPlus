@@ -20,9 +20,8 @@ class _SpaceSettingPageState extends State<SpaceSettingPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text('member.space_settings'.tr)),
+    return SimpleScaffold(
+      appBar: AppBar(title: const Text('空间设置')),
       body: Obx(() => _buildBody(theme, _controller.loadingState.value)),
     );
   }

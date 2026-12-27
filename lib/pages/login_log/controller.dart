@@ -1,5 +1,4 @@
 import 'package:PiliPlus/http/loading_state.dart';
-import 'package:get/get.dart';
 import 'package:PiliPlus/http/user.dart';
 import 'package:PiliPlus/models_new/login_log/data.dart';
 import 'package:PiliPlus/models_new/login_log/list.dart';
@@ -20,12 +19,12 @@ class LoginLogController extends LogController<LoginLogData, LoginLogItem> {
   }
 
   @override
-  final LoginLogItem header = LoginLogItem(
-    timeAt: 'dyn.time'.tr,
-    ip: 'common.change'.tr,
-    geo: 'login_log.geographical_location'.tr,
+  final LoginLogItem header = const LoginLogItem(
+    timeAt: '时间',
+    ip: '变化',
+    geo: '地理位置',
   );
 
   @override
-  final String title = 'member.login_records'.tr;
+  final String title = '登录记录';
 }

@@ -47,10 +47,7 @@ class _MemberCoinArcPageState extends State<MemberCoinArcPage> {
     return SimpleScaffold(
       appBar: AppBar(
         title: Text(
-          'member.recent_coins'.trParams({
-            'var0': (widget.mid == mid ? 'dyn.me'.tr : '${widget.name}')
-                .toString(),
-          }),
+          '${widget.mid == mid ? '我' : '${widget.name}'}的最近投币',
         ),
       ),
       body: refreshIndicator(

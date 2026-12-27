@@ -1,6 +1,5 @@
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 class DualSliderDialog extends StatefulWidget {
   final double value1;
@@ -96,13 +95,13 @@ class _DualSliderDialogState extends State<DualSliderDialog> {
         TextButton(
           onPressed: Navigator.of(context).pop,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(color: Theme.of(context).colorScheme.outline),
           ),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, (_tempValue1, _tempValue2)),
-          child: Text('common.confirm'.tr),
+          child: const Text('确定'),
         ),
       ],
     );

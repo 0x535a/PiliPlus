@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
@@ -79,24 +78,18 @@ class SearchPgcItem extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Text(
-                      'search_panel.score'.trParams({
-                        'var0': (item.mediaScore?['score']).toString(),
-                      }),
+                    Text('评分:${item.mediaScore?['score']}', style: style),
+                    Text.rich(
                       style: style,
-                    ),
-                    Row(
-                      children: [
-                        if (item.areas?.isNotEmpty == true)
-                          Text(item.areas!, style: style),
-                        const SizedBox(width: 3),
-                        const Text('·'),
-                        const SizedBox(width: 3),
-                        Text(
-                          DateFormatUtils.dateFormat(item.pubtime),
-                          style: style,
-                        ),
-                      ],
+                      TextSpan(
+                        children: [
+                          if (item.areas?.isNotEmpty == true)
+                            TextSpan(text: '${item.areas!}  ·  '),
+                          TextSpan(
+                            text: DateFormatUtils.dateFormat(item.pubtime),
+                          ),
+                        ],
+                      ),
                     ),
                     Text.rich(
                       style: style,

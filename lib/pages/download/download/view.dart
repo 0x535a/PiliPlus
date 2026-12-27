@@ -176,10 +176,10 @@ class _DownloadPageState extends State<DownloadPage>
             ctr: _controller,
             actions: [updateBtn()],
             child: AppBar(
-              title: Text('video.downloaded'.tr),
+              title: const Text('离线缓存'),
               actions: [
                 IconButton(
-                  tooltip: 'common.search'.tr,
+                  tooltip: '搜索',
                   onPressed: () async {
                     await downloadService.waitForInitialization;
                     if (!mounted) return;
@@ -188,7 +188,7 @@ class _DownloadPageState extends State<DownloadPage>
                   icon: const Icon(Icons.search),
                 ),
                 IconButton(
-                  tooltip: 'common.multi_select'.tr,
+                  tooltip: '多选',
                   onPressed: () {
                     if (enableMultiSelect) {
                       _controller.handleSelect();
@@ -218,11 +218,7 @@ class _DownloadPageState extends State<DownloadPage>
                           padding: const EdgeInsets.only(left: 12, bottom: 7),
                           sliver: SliverToBoxAdapter(
                             child: Text(
-                              'download.caching_1'.trParams({
-                                'var0':
-                                    (downloadService.waitDownloadQueue.length)
-                                        .toString(),
-                              }),
+                              '正在缓存 (${downloadService.waitDownloadQueue.length})',
                             ),
                           ),
                         ),
@@ -256,8 +252,8 @@ class _DownloadPageState extends State<DownloadPage>
                                 ? 0
                                 : 7,
                           ),
-                          sliver: SliverToBoxAdapter(
-                            child: Text('download.cached'.tr),
+                          sliver: const SliverToBoxAdapter(
+                            child: Text('已缓存视频'),
                           ),
                         ),
                         SliverGrid.builder(

@@ -89,7 +89,7 @@ class _LaterViewChildPageState extends State<LaterViewChildPage>
                               'count': _laterController
                                   .baseCtr
                                   .counts[LaterViewType.all.index],
-                              'favTitle': 'live.watch_later'.tr,
+                              'favTitle': '稍后再看',
                               'mediaId': _laterController.mid,
                               'desc': _laterController.asc.value,
                               'isContinuePlaying': index != 0,

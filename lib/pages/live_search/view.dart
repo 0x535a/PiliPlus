@@ -26,7 +26,7 @@ class _LiveSearchPageState extends State<LiveSearchPage> {
       appBar: AppBar(
         actions: [
           IconButton(
-            tooltip: 'common.search'.tr,
+            tooltip: '搜索',
             onPressed: _controller.submit,
             icon: const Icon(Icons.search, size: 22),
           ),
@@ -39,11 +39,11 @@ class _LiveSearchPageState extends State<LiveSearchPage> {
           textInputAction: TextInputAction.search,
           textAlignVertical: TextAlignVertical.center,
           decoration: InputDecoration(
-            hintText: 'live_search.search_for_a_room_or'.tr,
+            hintText: '搜索房间或主播',
             visualDensity: .standard,
             border: InputBorder.none,
             suffixIcon: IconButton(
-              tooltip: 'dialog.clear'.tr,
+              tooltip: '清空',
               icon: const Icon(Icons.clear, size: 22),
               onPressed: _controller.onClear,
             ),
@@ -68,13 +68,13 @@ class _LiveSearchPageState extends State<LiveSearchPage> {
                     Obx(
                       () => Tab(
                         text:
-                            'live_search.live_count'.trParams({'var0': (_controller.counts[0] != -1 ? _controller.counts[0] : '').toString()}),
+                            '正在直播 ${_controller.counts[0] != -1 ? _controller.counts[0] : ''}',
                       ),
                     ),
                     Obx(
                       () => Tab(
                         text:
-                            'live_search.streamer_count'.trParams({'var0': (_controller.counts[1] != -1 ? _controller.counts[1] : '').toString()}),
+                            '主播 ${_controller.counts[1] != -1 ? _controller.counts[1] : ''}',
                       ),
                     ),
                   ],

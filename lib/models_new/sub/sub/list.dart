@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/models/model_owner.dart';
 import 'package:PiliPlus/models_new/fav/fav_detail/cnt_info.dart';
 
@@ -22,9 +21,9 @@ class SubItemModel {
   CntInfo? cntInfo;
 
   String get type2Label => switch (type) {
-    11 => 'member.collections'.tr,
-    21 => 'video.collection'.tr,
-    _ => 'subscription.others'.trParams({'var0': (type).toString()}),
+    11 => '收藏夹',
+    21 => '合集',
+    _ => '其它($type)',
   };
 
   SubItemModel({

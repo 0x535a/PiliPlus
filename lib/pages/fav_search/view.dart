@@ -44,7 +44,7 @@ class _FavSearchPageState
           mediaId: controller.mediaId,
           mid: Accounts.main.mid,
         ),
-        child: Text('common.copy'.tr, style: textStyle),
+        child: Text('复制', style: textStyle),
       ),
       TextButton(
         style: btnStyle,
@@ -55,7 +55,7 @@ class _FavSearchPageState
           mediaId: controller.mediaId,
           mid: Accounts.main.mid,
         ),
-        child: Text('common.move'.tr, style: textStyle),
+        child: Text('移动', style: textStyle),
       ),
     ];
   }
@@ -68,7 +68,7 @@ class _FavSearchPageState
           icon: const Icon(Icons.sort),
           requestFocus: false,
           initialValue: controller.order.value,
-          tooltip: 'fav_detail.sort_by'.tr,
+          tooltip: '排序方式',
           onSelected: (value) => controller
             ..order.value = value
             ..onReload(),

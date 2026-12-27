@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 /*
  * This file is part of PiliPlus
  *
@@ -33,7 +32,9 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
-import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_navigation/src/extension_navigation.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ImageModel {
   ImageModel({
@@ -169,37 +170,25 @@ class ImageGridView extends StatelessWidget {
           PopupMenuItem(
             height: 42,
             onTap: () => ImageUtils.onShareImg(item.url),
-            child: Text(
-              'common.share'.tr,
-              style: const TextStyle(fontSize: 14),
-            ),
+            child: const Text('分享', style: TextStyle(fontSize: 14)),
           ),
         PopupMenuItem(
           height: 42,
           onTap: () => ImageUtils.downloadImg([item.url]),
-          child: Text(
-            'common.save_image'.tr,
-            style: const TextStyle(fontSize: 14),
-          ),
+          child: const Text('保存图片', style: TextStyle(fontSize: 14)),
         ),
         if (PlatformUtils.isDesktop)
           PopupMenuItem(
             height: 42,
             onTap: () => PageUtils.launchURL(item.url),
-            child: Text(
-              'common.open_in_browser'.tr,
-              style: const TextStyle(fontSize: 14),
-            ),
-          )
-        else if (picArr.length > 1)
+            child: const Text('网页打开', style: TextStyle(fontSize: 14)),
+          ),
+        if (picArr.length > 1)
           PopupMenuItem(
             height: 42,
             onTap: () =>
                 ImageUtils.downloadImg(picArr.map((item) => item.url).toList()),
-            child: Text(
-              'common.save_all'.tr,
-              style: const TextStyle(fontSize: 14),
-            ),
+            child: const Text('保存全部', style: TextStyle(fontSize: 14)),
           ),
         if (item.isLivePhoto)
           PopupMenuItem(
@@ -211,9 +200,7 @@ class ImageGridView extends StatelessWidget {
               height: item.height.toInt(),
             ),
             child: Text(
-              Platform.isIOS
-                  ? 'common.save_live_photo'.tr
-                  : 'common.save_video'.tr,
+              '保存${Platform.isIOS ? '实况' : '视频'}',
               style: const TextStyle(fontSize: 14),
             ),
           ),
@@ -274,24 +261,16 @@ class ImageGridView extends StatelessWidget {
                   placeHolder: () => placeHolder,
                 ),
                 if (item.isLivePhoto)
-                  PBadge(
-                    text: 'common.live_photo'.tr,
-                    right: 8,
-                    bottom: 8,
-                    type: .gray,
-                  )
+                  const PBadge(text: 'Live', right: 8, bottom: 8, type: .gray)
                 else if (item.isLongPic)
-                  PBadge(text: 'common.long_image'.tr, right: 8, bottom: 8),
+                  const PBadge(text: '长图', right: 8, bottom: 8),
               ],
             );
             if (!item.isLongPic) {
               child = Hero(tag: '${item.url}$hashCode', child: child);
             }
             child = Semantics(
-              label: 'common.image_semantics'.trParams({
-                'index': '${index + 1}',
-                'count': '${picArr.length}',
-              }),
+              label: '图片，第 ${index + 1} 张，共 ${picArr.length} 张',
               button: true,
               onTap: onTap,
               child: child,

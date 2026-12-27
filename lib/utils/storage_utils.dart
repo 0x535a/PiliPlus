@@ -1,7 +1,6 @@
 import 'dart:io' show File;
 import 'dart:typed_data' show Uint8List;
 
-import 'package:get/get.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -17,15 +16,15 @@ abstract final class StorageUtils {
         bytes: PlatformUtils.isDesktop ? Uint8List(0) : bytes,
       );
       if (path == null) {
-        SmartDialog.showToast('general.cancel_save'.tr);
+        SmartDialog.showToast("取消保存");
         return;
       }
       if (PlatformUtils.isDesktop) {
         await File(path.toFilePath()).writeAsBytes(bytes);
       }
-      SmartDialog.showToast('general.saved'.tr);
+      SmartDialog.showToast("已保存");
     } catch (e) {
-      SmartDialog.showToast('general.save_failed'.trParams({'var0': (e).toString()}));
+      SmartDialog.showToast("保存失败: $e");
     }
   }
 }

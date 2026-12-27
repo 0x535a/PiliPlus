@@ -1,6 +1,5 @@
 import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:get/get.dart';
 import 'package:PiliPlus/http/reply.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
@@ -35,11 +34,7 @@ class ZanButtonGrpc extends StatelessWidget {
     );
     // SmartDialog.dismiss();
     if (res.isSuccess) {
-      SmartDialog.showToast(
-        isDislike
-            ? 'video_menu.cancel_dislike'.tr
-            : 'video_menu.dislike_success'.tr,
-      );
+      SmartDialog.showToast(isDislike ? '取消踩' : '点踩成功');
       if (isDislike) {
         replyItem.replyControl.action = $fixnum.Int64.ZERO;
       } else {
@@ -72,9 +67,7 @@ class ZanButtonGrpc extends StatelessWidget {
       action: action,
     );
     if (res.isSuccess) {
-      SmartDialog.showToast(
-        isLike ? 'request.cancel_like'.tr : 'common.like_successfully'.tr,
-      );
+      SmartDialog.showToast(isLike ? '取消赞' : '点赞成功');
       if (isLike) {
         replyItem
           ..like -= $fixnum.Int64.ONE
@@ -93,7 +86,7 @@ class ZanButtonGrpc extends StatelessWidget {
   }
 
   static void _toastNotLogin() {
-    SmartDialog.showToast('http.fav_not_login'.tr);
+    SmartDialog.showToast('账号未登录');
   }
 
   @override
@@ -148,9 +141,7 @@ class ZanButtonGrpc extends StatelessWidget {
                   : FontAwesomeIcons.thumbsDown,
               size: 16,
               color: isDislike ? primary : outline,
-              semanticLabel: isDislike
-                  ? 'video.disliked'.tr
-                  : 'video.click_to_dislike'.tr,
+              semanticLabel: isDislike ? '已踩' : '点踩',
             ),
           ),
         ),
@@ -170,7 +161,7 @@ class ZanButtonGrpc extends StatelessWidget {
                       : FontAwesomeIcons.thumbsUp,
                   size: 16,
                   color: isLike ? primary : outline,
-                  semanticLabel: isLike ? 'common.liked'.tr : 'common.like'.tr,
+                  semanticLabel: isLike ? '已赞' : '点赞',
                 ),
                 Text(
                   NumUtils.numFormat(replyItem.like.toInt()),

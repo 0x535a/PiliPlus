@@ -69,7 +69,6 @@ import 'package:native_device_orientation/native_device_orientation.dart';
 import 'package:nativeapi/nativeapi.dart' as nativeapi show Size, Rectangle;
 import 'package:path/path.dart' as path;
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
-import 'package:synchronized/synchronized.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -111,18 +110,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   int _playerCount = 0;
 
+  late double lastPlaybackSpeed = 1.0;
   final RxDouble _playbackSpeed = Pref.playSpeedDefault.obs;
-  final _playbackSpeedLock = Lock();
   late final RxDouble _longPressSpeed = Pref.longPressSpeedDefault.obs;
-  Object? _longPressSpeedOwner;
-  static const _speedLockDistance = 80.0;
-  final RxDouble _speedLockProgress = 0.0.obs;
-  final RxBool _speedLockIndicatorExpired = false.obs;
-  Timer? _speedLockIndicatorTimer;
-
-  double get speedLockProgress => _speedLockProgress.value;
-  bool get showPlaybackSpeedIndicator =>
-      playbackSpeed != 1.0 && !_speedLockIndicatorExpired.value;
 
   final RxDouble volume = RxDouble(
     PlatformUtils.isDesktop ? Pref.desktopVolume : 1.0,
@@ -134,6 +124,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   final RxBool showControls = false.obs;
 
   final RxBool showBrightnessStatus = false.obs;
+
+  final RxBool longPressStatus = false.obs;
 
   final RxBool controlsLock = false.obs;
 
@@ -421,6 +413,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   // 弹幕相关配置
   late final enableTapDm = PlatformUtils.isMobile && Pref.enableTapDm;
+  late final enableTwoFingerDoubleTapDm =
+      PlatformUtils.isMobile && Pref.enableTwoFingerDoubleTapDm;
   late RuleFilter filters = Pref.danmakuFilterRule;
   // 关联弹幕控制器
   DanmakuController<DanmakuExtra>? danmakuController;
@@ -738,9 +732,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }) async {
     try {
       _processing = true;
-      if (_longPressSpeedOwner != null) {
-        await setPlaybackSpeed(1.0);
-      }
       this.isLive = isLive;
       _videoType = videoType ?? VideoType.ugc;
       this.width = width;
@@ -873,7 +864,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       ),
     );
 
-    // 支持的平台使用限幅；Apple 保留原有 mpv 音量处理。
+    // >100% 的音量走 af 增益+限幅，避免直接放大 mpv volume 导致削波
     await setVolumeCapped(
       player,
       PlatformUtils.isMobile ? Pref.playerVolume / 100 : volume.value,
@@ -991,7 +982,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (_videoPlayerController != null) {
       final speed = isLive ? 1.0 : playbackSpeed;
       if (_videoPlayerController!.state.rate != speed) {
-        await _applyPlaybackSpeed(speed);
+        await setPlaybackSpeed(speed);
       }
     }
     _initVideoFit();
@@ -1162,7 +1153,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
               // }
               if (isBuffering.value && buffered.value == 0) {
                 SmartDialog.showToast(
-                  'player.url_open_failed'.tr,
+                  '视频链接打开失败，重试中',
                   displayTime: const Duration(milliseconds: 500),
                 );
                 refreshPlayer();
@@ -1170,11 +1161,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
             }),
           );
         } else if (event.startsWith('Could not open codec')) {
-          SmartDialog.showToast(
-            'player.decoder_load_failed'.trParams({
-              'event': (event).toString(),
-            }),
-          );
+          SmartDialog.showToast('无法加载解码器, $event，可能会切换至软解');
         } else if (!onlyPlayAudio.value) {
           if (event.startsWith("error running") ||
               event.startsWith("Failed to open .") ||
@@ -1215,42 +1202,23 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   /// 设置倍速
   Future<void> setPlaybackSpeed(double speed) async {
-    _clearSpeedLock();
-    await _applyPlaybackSpeed(speed);
-    _speedLockIndicatorExpired.value = false;
-  }
+    lastPlaybackSpeed = playbackSpeed;
 
-  void _clearSpeedLock() {
-    _longPressSpeedOwner = null;
-    _speedLockIndicatorTimer?.cancel();
-    _speedLockIndicatorTimer = null;
-    _speedLockProgress.value = 0.0;
-  }
+    if (speed == _videoPlayerController?.state.rate) return;
 
-  Future<void> _applyPlaybackSpeed(double speed) {
-    final player = _videoPlayerController;
-    return _playbackSpeedLock.synchronized(() async {
-      if (!identical(player, _videoPlayerController)) return;
-      if (speed != player?.state.rate) {
-        await player?.setRate(speed);
-      } else if (isLive || speed == playbackSpeed) {
-        return;
-      }
-      if (!identical(player, _videoPlayerController)) return;
-
-      if (!isLive) _playbackSpeed.value = speed;
-      _updatePlaybackState();
-      if (danmakuController != null) {
-        try {
-          danmakuController?.updateOption(
-            danmakuController!.option.copyWith(
-              duration: DanmakuOptions.danmakuDuration / speed,
-              staticDuration: DanmakuOptions.danmakuStaticDuration / speed,
-            ),
-          );
-        } catch (_) {}
-      }
-    });
+    await _videoPlayerController?.setRate(speed);
+    if (!isLive) _playbackSpeed.value = speed;
+    _updatePlaybackState();
+    if (danmakuController != null) {
+      try {
+        danmakuController?.updateOption(
+          danmakuController!.option.copyWith(
+            duration: DanmakuOptions.danmakuDuration / speed,
+            staticDuration: DanmakuOptions.danmakuStaticDuration / speed,
+          ),
+        );
+      } catch (_) {}
+    }
   }
 
   /// 播放视频
@@ -1276,7 +1244,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     playerStatus = .paused;
 
     // 主动暂停时让出音频焦点
-    if (!isInterrupt && !(Platform.isIOS && IOSPipHelper.isActive)) {
+    if (!isInterrupt) {
       audioSessionHandler?.setActive(false);
     }
   }
@@ -1377,74 +1345,48 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     longPressTimer = null;
   }
 
-  bool get isLongPressSpeedActive => _longPressSpeedOwner != null;
-
-  bool get canHandleSpeedLongPress =>
-      !isLive &&
-      !_processing &&
-      !controlsLock.value &&
-      playerStatus.isPlaying &&
-      !isLongPressSpeedActive &&
-      !_playbackSpeedLock.locked;
-
-  bool get canStartLongPressSpeed =>
-      playbackSpeed == 1.0 && canHandleSpeedLongPress;
-
-  bool ownsLongPressSpeed(Object owner) =>
-      identical(_longPressSpeedOwner, owner);
-
-  Future<void> handleSpeedLongPress(Object owner) async {
-    if (!canHandleSpeedLongPress) return;
-
-    if (playbackSpeed == 1.0) {
-      await startLongPressSpeed(owner);
-    } else {
-      HapticFeedback.lightImpact();
-      await setPlaybackSpeed(1.0);
+  /// 设置长按倍速状态 live模式下禁用
+  Future<void> setLongPressStatus(bool val) async {
+    if (isLive) {
+      return;
     }
-  }
-
-  Future<void> startLongPressSpeed(Object owner) async {
-    if (!canStartLongPressSpeed) return;
-
-    final speed = enableAutoLongPressSpeed ? 2.0 : longPressSpeed;
-    if (speed == 1.0) return;
-
-    _longPressSpeedOwner = owner;
-    HapticFeedback.lightImpact();
-    try {
-      await _applyPlaybackSpeed(speed);
-    } catch (_) {
-      if (ownsLongPressSpeed(owner) || speedLockProgress == 1.0) {
-        _clearSpeedLock();
-        _speedLockIndicatorExpired.value = false;
+    if (controlsLock.value) {
+      return;
+    }
+    if (longPressStatus.value == val) {
+      return;
+    }
+    if (val) {
+      if (playerStatus.isPlaying) {
+        longPressStatus.value = val;
+        HapticFeedback.lightImpact();
+        await setPlaybackSpeed(
+          enableAutoLongPressSpeed ? playbackSpeed * 2 : longPressSpeed,
+        );
       }
-      rethrow;
+    } else {
+      // if (kDebugMode) debugPrint('$playbackSpeed');
+      longPressStatus.value = val;
+      await setPlaybackSpeed(lastPlaybackSpeed);
     }
-  }
-
-  void updateLongPressSpeedLock(Object owner, double downwardDistance) {
-    if (!ownsLongPressSpeed(owner) || controlsLock.value) return;
-
-    final progress = (downwardDistance / _speedLockDistance).clamp(0.0, 1.0);
-    if (progress == 1.0) {
-      _longPressSpeedOwner = null;
-      HapticFeedback.lightImpact();
-      _speedLockIndicatorTimer = Timer(const Duration(seconds: 1), () {
-        _speedLockIndicatorTimer = null;
-        _speedLockIndicatorExpired.value = true;
-      });
-    }
-    _speedLockProgress.value = progress;
-  }
-
-  Future<void> endLongPressSpeed(Object owner) async {
-    if (ownsLongPressSpeed(owner)) await setPlaybackSpeed(1.0);
   }
 
   bool get isCompleted =>
       videoPlayerController!.state.completed ||
       durationInMilliseconds - positionInMilliseconds <= 50;
+
+  void toggleDanmaku() {
+    final newVal = !enableShowDanmakuAdaptive.value;
+    enableShowDanmakuAdaptive.value = newVal;
+    if (!tempPlayerConf) {
+      setting.put(
+        isLive
+            ? SettingBoxKey.enableShowLiveDanmaku
+            : SettingBoxKey.enableShowDanmaku,
+        newVal,
+      );
+    }
+  }
 
   // 双击播放、暂停
   Future<void> onDoubleTapCenter() async {
@@ -1729,7 +1671,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     _playerCount = 0;
-    _speedLockIndicatorTimer?.cancel();
     if (removeSafeArea) {
       showSystemBar();
     }
@@ -1853,10 +1794,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   Future<void> takeScreenshot() async {
     if (_screenshotState > 0) return;
     _screenshotState = 1;
-    SmartDialog.showToast('player.screenshotting'.tr);
+    SmartDialog.showToast('截图中');
     final image = await videoPlayerController?.screenshot();
     if (image != null) {
-      SmartDialog.showToast('player.save_screenshot_hint'.tr);
+      SmartDialog.showToast('点击弹窗或按 Enter 保存截图');
       await showDialog(
         context: Get.context!,
         requestFocus: true,
@@ -1874,7 +1815,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
                 fileName: 'screenshot_${cid}_$time',
               );
             } else {
-              SmartDialog.showToast('image.save_failed'.tr);
+              SmartDialog.showToast('保存失败');
             }
             Get.back();
           }
@@ -1903,7 +1844,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       );
       image.dispose();
     } else {
-      SmartDialog.showToast('player.screenshot_failed'.tr);
+      SmartDialog.showToast('截图失败');
     }
     _screenshotState = 0;
   }

@@ -13,13 +13,13 @@ import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 List<SettingsModel> get privacySettings => [
   NormalModel(
     onTap: (context, setState) => Get.toNamed('/blackListPage'),
-    title: 'setting.privacy.blocklist_mgmt'.tr,
-    subtitle: 'setting.privacy.blocked_users'.tr,
+    title: '黑名单管理',
+    subtitle: '已拉黑用户',
     leading: const Icon(Icons.block),
   ),
-  NormalModel(
-    title: 'setting.privacy.buvid'.tr,
-    leading: const Icon(CustomIcons.identifier_circle),
+  const NormalModel(
+    title: 'buvid设置',
+    leading: Icon(CustomIcons.identifier_circle),
     onTap: _showBuvidDialog,
   ),
   NormalModel(
@@ -27,20 +27,24 @@ List<SettingsModel> get privacySettings => [
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text('setting.privacy.account_mode_detail'.tr),
-          content: SingleChildScrollView(child: _getAccountDetail(context)),
+          title: const Text('账号模式详情'),
+          content: SelectionArea(
+            child: SingleChildScrollView(
+              child: _getAccountDetail(context),
+            ),
+          ),
           actions: [
             TextButton(
               onPressed: Get.back,
-              child: Text('common.confirm'.tr),
+              child: const Text('确认'),
             ),
           ],
         ),
       );
     },
     leading: const Icon(Icons.flag_outlined),
-    title: 'setting.privacy.learn_account_mode'.tr,
-    subtitle: 'setting.privacy.account_mode_desc'.tr,
+    title: '了解账号模式',
+    subtitle: '查看各个账号模式作用的API列表',
   ),
 ];
 
@@ -107,7 +111,7 @@ void _showBuvidDialog(BuildContext context, VoidCallback setState) {
                           onPressed: () =>
                               i.$2.text = LoginUtils.generateBuvid(),
                           iconSize: 24,
-                          tooltip: 'audio.random'.tr,
+                          tooltip: '随机',
                           icon: const Icon(Icons.casino_outlined),
                         ),
                       ),
@@ -121,7 +125,7 @@ void _showBuvidDialog(BuildContext context, VoidCallback setState) {
             TextButton(
               onPressed: Get.back,
               child: Text(
-                'common.cancel'.tr,
+                '取消',
                 style: TextStyle(color: theme.colorScheme.outline),
               ),
             ),
@@ -134,7 +138,7 @@ void _showBuvidDialog(BuildContext context, VoidCallback setState) {
                   }
                 }
               },
-              child: Text('common.confirm'.tr),
+              child: const Text('确定'),
             ),
           ],
         ),

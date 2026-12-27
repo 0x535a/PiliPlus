@@ -41,9 +41,7 @@ class FollowItem extends StatelessWidget {
           backgroundColor: isFollow ? colorScheme.onInverseSurface : null,
         ),
         child: Text(
-          'follow.follow_status'.trParams({
-            'var0': (isFollow ? 'video.done'.tr : '').toString(),
-          }),
+          '${isFollow ? '已' : ''}关注',
           style: const TextStyle(fontSize: 12),
         ),
       );

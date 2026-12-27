@@ -45,8 +45,8 @@ class PgcIntroController extends CommonIntroController {
   late int epId;
 
   late final String pgcType = pgcItem.type == 1 || pgcItem.type == 4
-      ? 'fav.chase'.tr
-      : 'fav.catch_up_on_dramas'.tr;
+      ? '追番'
+      : '追剧';
 
   late final bool isPgc;
   late PgcInfoModel pgcItem;
@@ -132,13 +132,13 @@ class PgcIntroController extends CommonIntroController {
   @override
   Future<void> actionLikeVideo() async {
     if (!isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
     final newVal = !hasLike.value;
     final result = await VideoHttp.likeVideo(bvid: bvid, type: newVal);
     if (result case Success(:final response)) {
-      SmartDialog.showToast(newVal ? response : 'request.cancel_like'.tr);
+      SmartDialog.showToast(newVal ? response : '取消赞');
       pgcItem.stat?.like += newVal ? 1 : -1;
       hasLike.value = newVal;
     } else {
@@ -161,20 +161,14 @@ class PgcIntroController extends CommonIntroController {
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         children: [
           DialogOption(
-            child: Text(
-              'common.copy_link'.tr,
-              style: const TextStyle(fontSize: 14),
-            ),
+            child: const Text('复制链接', style: TextStyle(fontSize: 14)),
             onPressed: () {
               Get.back();
               Utils.copyText(videoUrl);
             },
           ),
           DialogOption(
-            child: Text(
-              'audio.open_with_other_apps'.tr,
-              style: const TextStyle(fontSize: 14),
-            ),
+            child: const Text('其它app打开', style: TextStyle(fontSize: 14)),
             onPressed: () {
               Get.back();
               PiliAndroidHelper.openUrl(videoUrl);
@@ -182,10 +176,7 @@ class PgcIntroController extends CommonIntroController {
           ),
           if (PlatformUtils.isMobile)
             DialogOption(
-              child: Text(
-                'audio.share_video'.tr,
-                style: const TextStyle(fontSize: 14),
-              ),
+              child: const Text('分享视频', style: TextStyle(fontSize: 14)),
               onPressed: () {
                 final item = findEpisode(cid.value);
                 Get.back();
@@ -197,10 +188,7 @@ class PgcIntroController extends CommonIntroController {
             ),
           if (isLogin)
             DialogOption(
-              child: Text(
-                'dyn.share_to_dynamic'.tr,
-                style: const TextStyle(fontSize: 14),
-              ),
+              child: const Text('分享至动态', style: TextStyle(fontSize: 14)),
               onPressed: () {
                 Get.back();
                 final item = findEpisode(cid.value);
@@ -240,9 +228,9 @@ class PgcIntroController extends CommonIntroController {
             ),
           if (isLogin)
             DialogOption(
-              child: Text(
-                'dyn.share_to_msg'.tr,
-                style: const TextStyle(fontSize: 14),
+              child: const Text(
+                '分享至消息',
+                style: TextStyle(fontSize: 14),
               ),
               onPressed: () {
                 Get.back();
@@ -432,12 +420,12 @@ class PgcIntroController extends CommonIntroController {
   Future<void> actionTriple() async {
     feedBack();
     if (!isLogin) {
-      SmartDialog.showToast('video.account_not_logged_in'.tr);
+      SmartDialog.showToast('账号未登录');
       return;
     }
     if (hasLike.value && hasCoin && hasFav.value) {
       // 已点赞、投币、收藏
-      SmartDialog.showToast('common.like_and_coin'.tr);
+      SmartDialog.showToast('已三连');
       return;
     }
     final result = await VideoHttp.pgcTriple(epId: epId, seasonId: seasonId);
@@ -457,9 +445,9 @@ class PgcIntroController extends CommonIntroController {
         hasFav.value = true;
       }
       if (!hasCoin) {
-        SmartDialog.showToast('audio.coin_failed'.tr);
+        SmartDialog.showToast('投币失败');
       } else {
-        SmartDialog.showToast('audio.triple_completed_successfully'.tr);
+        SmartDialog.showToast('三连成功');
       }
     } else {
       result.toast();
@@ -529,12 +517,8 @@ class PgcIntroController extends CommonIntroController {
         ? await FavHttp.delFavPugv(seasonId)
         : await FavHttp.addFavPugv(seasonId);
     if (res.isSuccess) {
-      this.isFav.value = !isFav;
-      SmartDialog.showToast(
-        isFav
-            ? 'video.unfavorited_successfully'.tr
-            : 'video.favorited_successfully'.tr,
-      );
+      this.isFav.toggle();
+      SmartDialog.showToast('${isFav ? '取消' : ''}收藏成功');
     } else {
       res.toast();
     }
@@ -564,7 +548,7 @@ class PgcIntroController extends CommonIntroController {
           _onGetPgcInfo();
           return true;
         } else {
-          SmartDialog.showToast('video.no_episodes'.tr);
+          SmartDialog.showToast('剧集为空');
         }
       } else {
         res.toast();

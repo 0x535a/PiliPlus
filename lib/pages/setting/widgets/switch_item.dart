@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -65,8 +64,8 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
     if (val && widget.setKey == SettingBoxKey.badCertificateCallback) {
       val = await showConfirmDialog(
         context: context,
-        title: Text('setting.switch.disable_ssl_confirm'.tr),
-        content: Text('setting.switch.disable_ssl_warning'.tr),
+        title: const Text('确定禁用 SSL 证书验证？'),
+        content: const Text('禁用容易受到中间人攻击'),
       );
       if (!val) return;
     }
@@ -74,7 +73,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
     await GStorage.setting.put(widget.setKey, val);
 
     widget.onChanged?.call(val);
-    if (widget.needReboot) SmartDialog.showToast('common.reboot_effect'.tr);
+    if (widget.needReboot) SmartDialog.showToast('重启生效');
     if (mounted) setState(() {});
   }
 

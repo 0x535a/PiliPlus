@@ -36,7 +36,7 @@ class _SysMsgPageState extends State<SysMsgPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SimpleScaffold(
-      appBar: AppBar(title: Text('enum.msg_unread.sys_msg'.tr)),
+      appBar: AppBar(title: const Text('系统通知')),
       body: refreshIndicator(
         onRefresh: _sysMsgController.onRefresh,
         child: CustomScrollView(
@@ -87,7 +87,7 @@ class _SysMsgPageState extends State<SysMsgPage> {
               final item = response[index];
               void onLongPress() => showConfirmDialog(
                 context: context,
-                title: Text('msg_feed_top.are_you_sure_you_want'.tr),
+                title: const Text('确定删除该通知?'),
                 onConfirm: () => _sysMsgController.onRemove(item.id, index),
               );
               return ListTile(
@@ -201,7 +201,7 @@ class _SysMsgPageState extends State<SysMsgPage> {
               ..add(const TextSpan(text: '（'))
               ..add(
                 TextSpan(
-                  text: 'msg_feed_top.view_updates'.tr,
+                  text: '查看动态',
                   style: TextStyle(color: theme.colorScheme.primary),
                   recognizer: NoDeadlineTapGestureRecognizer()
                     ..onTap = () {
@@ -218,7 +218,7 @@ class _SysMsgPageState extends State<SysMsgPage> {
         } else {
           spanChildren.add(
             TextSpan(
-              text: 'msg_feed_top.web_link'.tr,
+              text: '\u{1F517}网页链接',
               style: TextStyle(color: theme.colorScheme.primary),
               recognizer: NoDeadlineTapGestureRecognizer()
                 ..onTap = () {

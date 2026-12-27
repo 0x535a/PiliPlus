@@ -27,7 +27,6 @@ import android.view.KeyEvent;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
-import androidx.annotation.StringRes;
 
 import com.ryanheise.audioservice.AudioService;
 
@@ -37,8 +36,7 @@ class MediaHelper {
     }
 
     @RequiresApi(api = Build.VERSION_CODES.O)
-    static RemoteAction getRemoteAction(Context context, @DrawableRes int resId, @StringRes int titleRes, int action) {
-        String title = context.getString(titleRes);
+    static RemoteAction getRemoteAction(Context context, @DrawableRes int resId, String title, int action) {
         return new RemoteAction(
                 Icon.createWithResource(context, resId),
                 title,
@@ -48,13 +46,12 @@ class MediaHelper {
     }
 
     @RequiresApi(api = Build.VERSION_CODES.O)
-    static RemoteAction getCustomRemoteAction(Context context, @DrawableRes int resId, int code, @StringRes int titleRes, @NonNull String customAction) {
-        String title = context.getString(titleRes);
+    static RemoteAction getCustomRemoteAction(Context context, @DrawableRes int resId, int code, @NonNull String title) {
         return new RemoteAction(
                 Icon.createWithResource(context, resId),
                 title,
                 title,
-                buildCustomActionPendingIntent(context, code, customAction)
+                buildCustomActionPendingIntent(context, code, title)
         );
     }
 

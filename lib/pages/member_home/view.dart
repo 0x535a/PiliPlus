@@ -159,7 +159,7 @@ class _MemberHomeState extends State<MemberHome>
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      TextSpan(text: 'member.offline_live_room'.tr),
+                      const TextSpan(text: ' TA现在并没有直播，去TA直播间'),
                     ],
                   ),
                   textAlign: .center,
@@ -268,7 +268,7 @@ class _MemberHomeState extends State<MemberHome>
                   }
 
                   // else TODO
-                  SmartDialog.showToast('common.feature_unavailable'.tr);
+                  SmartDialog.showToast('view $param');
                 }
               },
               color: outline,
@@ -284,7 +284,7 @@ class _MemberHomeState extends State<MemberHome>
     List<SpaceArchiveItem> archives,
   ) sync* {
     yield _header(
-      title: 'common.video'.tr,
+      title: '视频',
       param: 'contribute',
       param1: 'video',
       count: count,
@@ -313,7 +313,7 @@ class _MemberHomeState extends State<MemberHome>
     List<SpaceFavItemModel> favourites,
   ) sync* {
     yield _header(
-      title: 'common.favorite'.tr,
+      title: '收藏',
       param: 'favorite',
       count: count,
       visible: isOwner ? setting!.favVideo == 1 : null,
@@ -335,7 +335,7 @@ class _MemberHomeState extends State<MemberHome>
     List<SpaceArchiveItem> coinArchives,
   ) sync* {
     yield _header(
-      title: 'member_home.recent_cointossed_videos'.tr,
+      title: '最近投币的视频',
       param: 'coinArchive',
       count: count,
       visible: isOwner ? setting!.coinsVideo == 1 : null,
@@ -360,7 +360,7 @@ class _MemberHomeState extends State<MemberHome>
     List<SpaceArchiveItem> likeArchives,
   ) sync* {
     yield _header(
-      title: 'member_home.recently_liked_videos'.tr,
+      title: '最近点赞的视频',
       param: 'likeArchive',
       count: count,
       visible: isOwner ? setting!.likesVideo == 1 : null,
@@ -385,7 +385,7 @@ class _MemberHomeState extends State<MemberHome>
     List<SpaceArticleItem> articles,
   ) sync* {
     yield _header(
-      title: 'common.graphics_and_text'.tr,
+      title: '图文',
       param: 'contribute',
       param1: 'opus',
       count: count,
@@ -404,7 +404,7 @@ class _MemberHomeState extends State<MemberHome>
 
   Iterable<Widget> _buildAudio(int count, List<SpaceAudioItem> audios) sync* {
     yield _header(
-      title: 'download.audio'.tr,
+      title: '音频',
       param: 'contribute',
       param1: 'audio',
       count: count,
@@ -423,7 +423,7 @@ class _MemberHomeState extends State<MemberHome>
 
   Iterable<Widget> _buildComic(int count, List<SpaceArchiveItem> comics) sync* {
     yield _header(
-      title: 'member_home.comics'.tr,
+      title: '漫画',
       param: 'contribute',
       param1: 'comic',
       count: count,
@@ -445,7 +445,7 @@ class _MemberHomeState extends State<MemberHome>
     List<SpaceArchiveItem> seasons,
   ) sync* {
     yield _header(
-      title: 'fav.chase'.tr,
+      title: '追番',
       param: 'bangumi',
       count: count,
       visible: isOwner ? setting!.bangumi == 1 : null,

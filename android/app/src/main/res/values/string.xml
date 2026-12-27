@@ -1,12 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">PiliPlus</string>
+    <string name="app_name">PiliPlus</string>
     <string name="search">搜索</string>
     <string name="offline_video">离线视频</string>
-    <string name="media_refresh">刷新</string>
-    <string name="media_danmaku">切换弹幕</string>
-    <string name="media_rewind">快退</string>
-    <string name="media_pause">暂停</string>
-    <string name="media_play">播放</string>
-    <string name="media_fast_forward">快进</string>
 </resources>

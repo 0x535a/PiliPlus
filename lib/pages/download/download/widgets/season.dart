@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
@@ -12,6 +11,8 @@ import 'package:PiliPlus/pages/download/page/view.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SeasonInfoItem extends StatelessWidget {
@@ -59,7 +60,7 @@ class SeasonInfoItem extends StatelessWidget {
                     Get.back();
                     showConfirmDialog(
                       context: context,
-                      title: Text('download.are_you_sure_to_delete'.tr),
+                      title: const Text('确定删除？'),
                       onConfirm: () async {
                         for (final pageInfo in season.pages) {
                           await GStorage.watchProgress.deleteAll(
@@ -72,45 +73,42 @@ class SeasonInfoItem extends StatelessWidget {
                       },
                     );
                   },
-                  child: Text(
-                    'common.delete'.tr,
-                    style: const TextStyle(fontSize: 14),
-                  ),
+                  child: const Text('删除'),
                 ),
                 DialogOption(
                   onPressed: () {
                     Get.back();
                     updateSeasonDm(season);
                   },
-                  child: Text('download.update_danmaku'.tr),
+                  child: const Text('更新弹幕'),
                 ),
                 DialogOption(
                   onPressed: () {
                     Get.back();
                     updateSeasonSeg(season);
                   },
-                  child: Text('download.update_segment_action'.tr),
+                  child: const Text('更新片段'),
                 ),
                 DialogOption(
                   onPressed: () {
                     Get.back();
                     updateSeasonSeasonInfo(season);
                   },
-                  child: Text('download.update_season_info'.tr),
+                  child: const Text('更新合集信息'),
                 ),
                 DialogOption(
                   onPressed: () {
                     Get.back();
                     updateSeasonVolume(season);
                   },
-                  child: Text('download.update_volume'.tr),
+                  child: const Text('更新音量均衡'),
                 ),
                 DialogOption(
                   onPressed: () {
                     Get.back();
                     updateSeasonPlayInfo(season);
                   },
-                  child: Text('download.update_play_info'.tr),
+                  child: const Text('更新字幕、分段信息'),
                 ),
               ],
             ),
@@ -149,14 +147,10 @@ class SeasonInfoItem extends StatelessWidget {
                     height: 100,
                     src: seasonInfo.cover,
                   ),
-                  PBadge(text: 'video.collection'.tr, top: 6.0, right: 6.0),
+                  const PBadge(text: '合集', top: 6.0, right: 6.0),
                   PBadge(
-                    text: 'subscription.videos'.trParams({
-                      'var0': (season.pages.fold(
-                        0,
-                        (a, b) => a + b.entries.length,
-                      )).toString(),
-                    }),
+                    text:
+                        '${season.pages.fold(0, (a, b) => a + b.entries.length)}个视频',
                     right: 6.0,
                     bottom: 6.0,
                     isBold: false,

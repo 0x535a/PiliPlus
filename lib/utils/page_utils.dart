@@ -86,8 +86,9 @@ abstract final class PageUtils {
     }
 
     if (userList.isEmpty && context.mounted) {
-      final UserModel? userModel = await Navigator.of(context)
-          .push(GetPageRoute(page: () => const ContactPage()));
+      final UserModel? userModel = await Navigator.of(context).push(
+        GetPageRoute(page: () => const ContactPage()),
+      );
       if (userModel != null) {
         userList.add(userModel);
       }
@@ -96,7 +97,10 @@ abstract final class PageUtils {
     if (context.mounted) {
       showModalBottomSheet(
         context: context,
-        builder: (context) => SharePanel(content: content, userList: userList),
+        builder: (context) => SharePanel(
+          content: content,
+          userList: userList,
+        ),
         useSafeArea: true,
         enableDrag: false,
         isScrollControlled: true,
@@ -167,7 +171,10 @@ abstract final class PageUtils {
           snapSizes: [maxChildSize],
           initialChildSize: maxChildSize,
           builder: (BuildContext context, ScrollController scrollController) {
-            return FavPanel(ctr: ctr, scrollController: scrollController);
+            return FavPanel(
+              ctr: ctr,
+              scrollController: scrollController,
+            );
           },
         );
         return ModalBottomSheetLayout.width(child: child);
@@ -237,7 +244,10 @@ abstract final class PageUtils {
         }
         toDupNamed(
           '/dynamicDetail',
-          arguments: {'item': item, if (viewComment) 'viewComment': true},
+          arguments: {
+            'item': item,
+            if (viewComment) 'viewComment': true,
+          },
         );
       }
     }
@@ -306,8 +316,8 @@ abstract final class PageUtils {
         break;
 
       case 'DYNAMIC_TYPE_PGC':
-        // if (kDebugMode) debugPrint('enum.rank.anime'.tr);
-        SmartDialog.showToast('scheme.unsupported_type'.tr);
+        // if (kDebugMode) debugPrint('番剧');
+        SmartDialog.showToast('暂未支持的类型，请联系开发者');
         break;
 
       case 'DYNAMIC_TYPE_LIVE':
@@ -401,7 +411,10 @@ abstract final class PageUtils {
     }
   }
 
-  static void inAppWebview(String url, {bool off = false}) {
+  static void inAppWebview(
+    String url, {
+    bool off = false,
+  }) {
     if (Pref.openInBrowser) {
       launchURL(url);
     } else {
@@ -421,9 +434,7 @@ abstract final class PageUtils {
     try {
       final uri = Uri.parse(url);
       if (!await launchUrl(uri, mode: mode)) {
-        SmartDialog.showToast(
-          'common.open_url_failed'.trParams({'url': url}),
-        );
+        SmartDialog.showToast('Could not launch $url');
       }
     } catch (e) {
       SmartDialog.showToast(e.toString());
@@ -482,7 +493,10 @@ abstract final class PageUtils {
     );
   }
 
-  static void toLiveRoom(int? roomId, {bool off = false}) {
+  static void toLiveRoom(
+    int? roomId, {
+    bool off = false,
+  }) {
     if (roomId == null) {
       return;
     }
@@ -591,7 +605,7 @@ abstract final class PageUtils {
     bool viewLater = false,
   }) async {
     try {
-      SmartDialog.showLoading(msg: 'scheme.loading'.tr);
+      SmartDialog.showLoading(msg: '资源获取中');
       final res = await SearchHttp.pgcInfo(seasonId: seasonId, epId: epId);
       SmartDialog.dismiss();
       if (res case Success(:final response)) {
@@ -617,7 +631,7 @@ abstract final class PageUtils {
             off: off,
           );
         } else {
-          SmartDialog.showToast('video.no_episodes'.tr);
+          SmartDialog.showToast('剧集为空');
         }
       } else {
         res.toast();
@@ -638,7 +652,7 @@ abstract final class PageUtils {
     bool viewLater = false,
   }) async {
     try {
-      SmartDialog.showLoading(msg: 'scheme.loading'.tr);
+      SmartDialog.showLoading(msg: '资源获取中');
       final res = await SearchHttp.pugvInfo(seasonId: seasonId, epId: epId);
       SmartDialog.dismiss();
       if (res case Success(:final response)) {
@@ -670,7 +684,7 @@ abstract final class PageUtils {
             off: off,
           );
         } else {
-          SmartDialog.showToast('scheme.load_failed'.tr);
+          SmartDialog.showToast('资源加载失败');
         }
       } else {
         res.toast();

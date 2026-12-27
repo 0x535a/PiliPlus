@@ -1,5 +1,3 @@
-import 'package:get/get.dart';
-
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
@@ -8,17 +6,16 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:media_kit/media_kit.dart' show Player;
 
 enum AudioNormalization {
-  disable('enum.audio_norm.disable'),
+  disable('禁用'),
   // ref https://github.com/KRTirtho/spotube/commit/da10ab2e291d4ba4d3082b9a6ae535639fb8f1b7
-  dynaudnorm('enum.audio_norm.dynaudnorm', 'dynaudnorm=g=5:f=250:r=0.9:p=0.5'),
-  loudnorm('enum.audio_norm.loudnorm', 'loudnorm=I=-16:LRA=11:TP=-1.5'),
-  custom('enum.audio_norm.custom'),
+  dynaudnorm('预设 dynaudnorm', 'dynaudnorm=g=5:f=250:r=0.9:p=0.5'),
+  loudnorm('预设 loudnorm', 'loudnorm=I=-16:LRA=11:TP=-1.5'),
+  custom('自定义参数'),
   ;
 
-  final String _titleKey;
-  String get title => _titleKey.tr;
+  final String title;
   final String param;
-  const AudioNormalization(this._titleKey, [this.param = '']);
+  const AudioNormalization(this.title, [this.param = '']);
 
   static String getTitleFromConfig(String config) => switch (config) {
     '0' => disable.title,
@@ -84,19 +81,14 @@ mixin AudioNormalizationMixin {
     return {_kNormalizationKey: audioNormalization};
   }
 
-  // Apple's pinned FFmpeg libraries do not include alimiter. Keep their
-  // existing mpv volume behavior without modifying the backend's audio filters.
-  bool get useVolumeLimiter => !Platform.isIOS && !Platform.isMacOS;
-
-  Player? _volumePlayer;
-  String? _volumeFilter;
+  String? _alimiter;
 
   /// mpv 的 volume 属性是三次方曲线（`gain = (volume / 100) ^ 3`），且这层
   /// 增益直接乘在 PCM 样值上：200% 就是 8 倍（+18dB），300% 是 27 倍
   /// （+28.6dB）。B 站音频峰值本就接近满刻度，放大后越过 0dBFS 被硬削波，
   /// 听感就是粗糙、发闷、带毛刺。
   ///
-  /// 在支持限幅的平台让 mpv 的 volume 恒 <= 100，把 >100% 的增益挪进 af 滤镜链，用
+  /// 这里让 mpv 的 volume 恒 <= 100，把 >100% 的增益挪进 af 滤镜链，用
   /// alimiter 自身的 level_in 放大、再限幅在 0dBFS 以内。增益按 mpv 原来的
   /// 三次方曲线换算，听感响度与旧版一致，只是不再破音。
   ///
@@ -111,16 +103,22 @@ mixin AudioNormalizationMixin {
   Future<void>? setVolumeCapped(Player? player, double volume) {
     assert(volume >= 0);
     if (player == null) return null;
-    if (!useVolumeLimiter) return player.setVolume(volume * 100);
     final boost = _boostAf(volume);
-    final filters = boost ?? '';
-    // Reapply to replacement players even when the requested gain is unchanged.
-    if (!identical(_volumePlayer, player) || _volumeFilter != filters) {
-      player.setProperty('af', filters);
-      _volumePlayer = player;
-      _volumeFilter = filters;
+    if (boost == null) {
+      if (_alimiter != null) {
+        player.setProperty('af', '');
+        _alimiter = null;
+      }
+      return player.setVolume(volume * 100);
+    } else {
+      // 拖动音量时增益连续变化，重建滤镜链开销偏大，
+      // 增益按 0.5dB 取整，值未变化时跳过
+      if (_alimiter != boost) {
+        player.setProperty('af', boost);
+        _alimiter = boost;
+      }
+      return player.setVolume(100);
     }
-    return player.setVolume(boost == null ? volume * 100 : 100);
   }
 
   /// [volume] > 1.0 时返回防削波的增益滤镜串，否则返回 null。

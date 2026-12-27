@@ -194,19 +194,19 @@ public final class AndroidHelper {
     private static void setPipActions(Context context, PictureInPictureParams.Builder builder, boolean isLive, boolean isPlaying) {
         ArrayList<RemoteAction> actionList = new ArrayList<>(3);
         if (isLive) {
-            actionList.add(getCustomRemoteAction(context, R.drawable.ic_player_refresh, 0, R.string.media_refresh, "ACTION_REFRESH"));
+            actionList.add(getCustomRemoteAction(context, R.drawable.ic_player_refresh, 0, "ACTION_REFRESH"));
         } else {
-            actionList.add(getRemoteAction(context, R.drawable.ic_player_rewind_10s, R.string.media_rewind, (int) PlaybackState.ACTION_REWIND));
+            actionList.add(getRemoteAction(context, R.drawable.ic_player_rewind_10s, "ACTION_REWIND", (int) PlaybackState.ACTION_REWIND));
         }
         if (isPlaying) {
-            actionList.add(getRemoteAction(context, R.drawable.ic_player_pause, R.string.media_pause, (int) PlaybackState.ACTION_PAUSE));
+            actionList.add(getRemoteAction(context, R.drawable.ic_player_pause, "ACTION_PAUSE", (int) PlaybackState.ACTION_PAUSE));
         } else {
-            actionList.add(getRemoteAction(context, R.drawable.ic_player_play, R.string.media_play, (int) PlaybackState.ACTION_PLAY));
+            actionList.add(getRemoteAction(context, R.drawable.ic_player_play, "ACTION_PLAY", (int) PlaybackState.ACTION_PLAY));
         }
         if (isLive) {
-            actionList.add(getCustomRemoteAction(context, R.drawable.ic_state_danmaku, 1, R.string.media_danmaku, "ACTION_DM"));
+            actionList.add(getCustomRemoteAction(context, R.drawable.ic_state_danmaku, 1, "ACTION_DM"));
         } else {
-            actionList.add(getRemoteAction(context, R.drawable.ic_player_fast_forward_10s, R.string.media_fast_forward, (int) PlaybackState.ACTION_FAST_FORWARD));
+            actionList.add(getRemoteAction(context, R.drawable.ic_player_fast_forward_10s, "ACTION_FAST_FORWARD", (int) PlaybackState.ACTION_FAST_FORWARD));
         }
         builder.setActions(actionList);
     }

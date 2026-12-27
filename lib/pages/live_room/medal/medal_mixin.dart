@@ -45,14 +45,10 @@ mixin LiveMedalMixin<T extends StatefulWidget>
             border: .all(color: Colors.white70),
             borderRadius: const .all(.circular(4)),
           ),
-          child: Text(
-            'medal.not_worn'.tr,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 12,
-              height: 1,
-            ),
-            strutStyle: const StrutStyle(fontSize: 12, height: 1, leading: 0),
+          child: const Text(
+            '未佩戴',
+            style: TextStyle(color: Colors.white70, fontSize: 12, height: 1),
+            strutStyle: StrutStyle(fontSize: 12, height: 1, leading: 0),
           ),
         ),
       );
@@ -79,7 +75,7 @@ mixin LiveMedalMixin<T extends StatefulWidget>
                   maxWidth: 380,
                   maxHeight: 420,
                 ),
-                title: Text('medal.my_medals'.tr),
+                title: const Text('我的粉丝勋章'),
                 content: showMedalList(context, response),
               ),
             ),
@@ -132,7 +128,7 @@ mixin LiveMedalMixin<T extends StatefulWidget>
                   if (!isWearing && res && mounted) {
                     final medal = liveController.medal.rawValue;
                     if (medal != null && medal.id != item.uinfoMedal.id) {
-                      SmartDialog.showToast('medal.room_restricts_medals'.tr);
+                      SmartDialog.showToast('该直播间不支持展示其他粉丝牌');
                     }
                   }
                 }
@@ -178,7 +174,7 @@ mixin LiveMedalMixin<T extends StatefulWidget>
                 child: Padding(
                   padding: const .symmetric(vertical: 8),
                   child: Text(
-                    'medal.visibility_settings'.tr,
+                    '展示设置',
                     style: TextStyle(color: colorScheme.primary),
                   ),
                 ),
@@ -201,7 +197,7 @@ mixin LiveMedalMixin<T extends StatefulWidget>
                 child: Padding(
                   padding: const .symmetric(vertical: 8),
                   child: Text(
-                    'medal.manage'.tr,
+                    '勋章管理',
                     style: TextStyle(color: colorScheme.primary),
                   ),
                 ),

@@ -1,5 +1,4 @@
 import 'package:PiliPlus/http/dynamics.dart';
-import 'package:get/get.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/member.dart';
 import 'package:PiliPlus/http/msg.dart';
@@ -55,7 +54,7 @@ class MemberDynamicsController
       loadingState
         ..value.data!.removeWhere((item) => item.idStr == dynamicId)
         ..refresh();
-      SmartDialog.showToast('dyn.delete_success'.tr);
+      SmartDialog.showToast('删除成功');
     } else {
       res.toast();
     }
@@ -72,17 +71,17 @@ class MemberDynamicsController
         ..moduleAuthor?.isTop = false;
       if (isTop) {
         loadingState.refresh();
-        SmartDialog.showToast('member_dynamics.unpinned_successfully'.tr);
+        SmartDialog.showToast('取消置顶成功');
       } else {
         final item = list.firstWhere((item) => item.idStr == dynamicId);
         item.modules
-          ..moduleTag = ModuleTag(text: 'dyn.set_top'.tr)
+          ..moduleTag = ModuleTag(text: '置顶')
           ..moduleAuthor?.isTop = true;
         list
           ..remove(item)
           ..insert(0, item);
         loadingState.refresh();
-        SmartDialog.showToast('member_dynamics.pinned_successfully'.tr);
+        SmartDialog.showToast('置顶成功');
       }
     } else {
       res.toast();

@@ -17,48 +17,46 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
 
 List<SettingsModel> get replySettings => [
-  SwitchModel(
-    title: 'setting.extra.show_video_reply'.tr,
-    leading: const Icon(MdiIcons.commentTextOutline),
+  const SwitchModel(
+    title: '显示视频评论',
+    leading: Icon(MdiIcons.commentTextOutline),
     setKey: SettingBoxKey.showVideoReply,
     defaultVal: true,
   ),
-  SwitchModel(
-    title: 'setting.extra.show_bangumi_reply'.tr,
-    leading: const Icon(MdiIcons.commentTextOutline),
+  const SwitchModel(
+    title: '显示番剧评论',
+    leading: Icon(MdiIcons.commentTextOutline),
     setKey: SettingBoxKey.showBangumiReply,
     defaultVal: true,
   ),
   NormalModel(
-    title: 'setting.extra.reply_collapse_lines'.tr,
-    subtitle: 'setting.extra.reply_collapse_lines_desc'.tr,
+    title: '评论折叠行数',
+    subtitle: '0行为不折叠',
     leading: const Icon(Icons.compress),
     getTrailing: (theme) => Text(
-      'setting.extra.line_count'.trParams({
-        'count': (ReplyItemGrpc.replyLengthLimit).toString(),
-      }),
+      '${ReplyItemGrpc.replyLengthLimit}行',
       style: theme.textTheme.titleSmall,
     ),
     onTap: _showReplyLengthDialog,
   ),
-  SwitchModel(
-    title: 'setting.extra.save_reply'.tr,
-    leading: const Icon(Icons.message_outlined),
+  const SwitchModel(
+    title: '记录评论',
+    leading: Icon(Icons.message_outlined),
     setKey: SettingBoxKey.saveReply,
     defaultVal: true,
     needReboot: true,
   ),
-  SwitchModel(
-    title: 'setting.extra.comm_antifraud'.tr,
-    subtitle: 'setting.extra.comm_antifraud_desc'.tr,
-    leading: const Icon(CustomIcons.shield_reply),
+  const SwitchModel(
+    title: '发评反诈',
+    subtitle: '发送评论后检查评论是否可见',
+    leading: Icon(CustomIcons.shield_reply),
     setKey: SettingBoxKey.enableCommAntifraud,
     defaultVal: false,
   ),
   if (Platform.isAndroid)
-    SwitchModel(
-      title: 'setting.extra.bili_comm_antifraud'.tr,
-      leading: const Icon(
+    const SwitchModel(
+      title: '使用「哔哩发评反诈」检查评论',
+      leading: Icon(
         FontAwesomeIcons.b,
         size: 22,
       ),
@@ -66,32 +64,32 @@ List<SettingsModel> get replySettings => [
       defaultVal: false,
     ),
   SwitchModel(
-    title: 'setting.extra.anti_goods_reply'.tr,
+    title: '屏蔽带货评论',
     leading: const Icon(CustomIcons.shopping_bag_not_interested),
     setKey: SettingBoxKey.antiGoodsReply,
     defaultVal: false,
     onChanged: (value) => ReplyGrpc.antiGoodsReply = value,
   ),
-  NormalModel(
-    title: 'setting.reply.at_count'.tr,
+  const NormalModel(
+    title: '屏蔽评论@数量',
     getSubtitle: _replyAtBlockSubtitle,
-    leading: const Icon(Icons.pin_outlined),
+    leading: Icon(Icons.pin_outlined),
     onTap: _showReplyAtBlockDialog,
   ),
-  SwitchModel(
-    title: 'setting.reply.at_only'.tr,
-    leading: const Icon(Icons.alternate_email),
+  const SwitchModel(
+    title: '屏蔽只包含@的评论',
+    leading: Icon(Icons.alternate_email),
     setKey: SettingBoxKey.blockAtOnlyReply,
     onChanged: _onBlockAtOnlyReplyChanged,
   ),
-  SwitchModel(
-    title: 'setting.reply.copied_intro'.tr,
-    leading: const Icon(Icons.summarize),
+  const SwitchModel(
+    title: '屏蔽复制简介评论',
+    leading: Icon(Icons.summarize),
     setKey: SettingBoxKey.filterIntro,
     defaultVal: false,
   ),
   getBanWordModel(
-    title: 'setting.extra.reply_kw_filter'.tr,
+    title: '评论关键词过滤',
     key: SettingBoxKey.banWordForReply,
     onChanged: (value) {
       ReplyGrpc.replyRegExp = value;
@@ -99,30 +97,28 @@ List<SettingsModel> get replySettings => [
     },
   ),
   NormalModel(
-    title: 'setting.reply.thread_fold_depth'.tr,
-    getSubtitle: () => 'setting.reply.thread_fold_depth_current'.trParams({
-      'depth': '${Pref.foldDepth}',
-    }),
+    title: '线程式评论折叠阈值',
+    getSubtitle: () => '当前：「${Pref.foldDepth}」，0为不折叠',
     leading: const Icon(Icons.compress),
     onTap: _showReplyDepthDialog,
   ),
   SwitchModel(
-    title: 'setting.extra.reply_word_search'.tr,
-    subtitle: 'setting.extra.reply_word_search_desc'.tr,
+    title: '评论区搜索关键词',
+    subtitle: '展示评论区搜索关键词',
     leading: const Icon(Icons.search_outlined),
     setKey: SettingBoxKey.enableWordRe,
     defaultVal: false,
     onChanged: (value) => ReplyItemGrpc.enableWordRe = value,
   ),
-  SwitchModel(
-    title: 'setting.extra.default_show_comment'.tr,
-    subtitle: 'setting.extra.default_show_comment_desc'.tr,
-    leading: const Icon(Icons.mode_comment_outlined),
+  const SwitchModel(
+    title: '默认展示评论区',
+    subtitle: '在视频详情页默认切换至评论区页（仅Tab型布局）',
+    leading: Icon(Icons.mode_comment_outlined),
     setKey: SettingBoxKey.defaultShowComment,
     defaultVal: false,
   ),
   PopupModel(
-    title: 'setting.extra.reply_display'.tr,
+    title: '评论展示',
     leading: const Icon(Icons.whatshot_outlined),
     value: () => Pref.replySortType,
     items: ReplySortType.values.take(2),
@@ -131,7 +127,7 @@ List<SettingsModel> get replySettings => [
         .whenComplete(setState),
   ),
   PopupModel(
-    title: 'setting.extra.nested_replies'.tr,
+    title: '楼中楼评论展示',
     leading: const Icon(Icons.subdirectory_arrow_right_outlined),
     value: () => Pref.reply2SortType,
     items: ReplySortType.values.take(2),
@@ -146,20 +142,20 @@ void _showReplyLengthDialog(BuildContext context, VoidCallback setState) {
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('setting.extra.reply_collapse_lines'.tr),
+      title: const Text('评论折叠行数'),
       content: TextFormField(
         autofocus: true,
         initialValue: replyLengthLimit,
         keyboardType: TextInputType.number,
         onChanged: (value) => replyLengthLimit = value,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: InputDecoration(suffixText: 'setting.extra.line_unit'.tr),
+        decoration: const InputDecoration(suffixText: '行'),
       ),
       actions: [
         TextButton(
           onPressed: Get.back,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(color: ColorScheme.of(context).outline),
           ),
         ),
@@ -175,7 +171,7 @@ void _showReplyLengthDialog(BuildContext context, VoidCallback setState) {
               SmartDialog.showToast(e.toString());
             }
           },
-          child: Text('common.confirm'.tr),
+          child: const Text('确定'),
         ),
       ],
     ),
@@ -185,11 +181,9 @@ void _showReplyLengthDialog(BuildContext context, VoidCallback setState) {
 String _replyAtBlockSubtitle() {
   final blockReplyAtCount = Pref.blockReplyAtCount;
   if (blockReplyAtCount == null) {
-    return 'shutdown.disabled'.tr;
+    return '禁用';
   }
-  return 'setting.reply.at_count_desc'.trParams({
-    'count': (blockReplyAtCount).toString(),
-  });
+  return '屏蔽$blockReplyAtCount个@及以上的评论';
 }
 
 Future<void> _showReplyAtBlockDialog(
@@ -208,7 +202,7 @@ Future<void> _showReplyAtBlockDialog(
   await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('setting.reply.at_count_title'.tr),
+      title: const Text('屏蔽@的数量'),
       content: TextFormField(
         autofocus: true,
         keyboardType: .number,
@@ -219,12 +213,12 @@ Future<void> _showReplyAtBlockDialog(
       actions: [
         TextButton(
           onPressed: onChanged,
-          child: Text('shutdown.disabled'.tr),
+          child: const Text('禁用'),
         ),
         TextButton(
           onPressed: Get.back,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(color: ColorScheme.of(context).outline),
           ),
         ),
@@ -237,7 +231,7 @@ Future<void> _showReplyAtBlockDialog(
               SmartDialog.showToast(e.toString());
             }
           },
-          child: Text('common.confirm_updated'.tr),
+          child: const Text('确认'),
         ),
       ],
     ),
@@ -254,7 +248,7 @@ Future<void> _showReplyDepthDialog(
   final res = await showDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
-      title: Text('setting.reply.thread_fold_depth'.tr),
+      title: const Text('线程式评论折叠阈值'),
       min: 0,
       max: 18,
       divisions: 19,

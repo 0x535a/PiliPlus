@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/http/fav.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models_new/fav/fav_topic/data.dart';
@@ -45,7 +44,7 @@ class FavTopicController
       loadingState
         ..value.data!.removeAt(index)
         ..refresh();
-      SmartDialog.showToast('fav.canceled_favorites'.tr);
+      SmartDialog.showToast('已取消收藏');
     } else {
       res.toast();
     }

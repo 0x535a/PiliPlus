@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:PiliPlus/common/constants.dart';
-import 'package:get/get.dart';
 import 'package:PiliPlus/http/api.dart';
 import 'package:PiliPlus/http/browser_ua.dart';
 import 'package:PiliPlus/http/constants.dart';
@@ -56,9 +55,9 @@ abstract final class MemberHttp {
       options: Options(contentType: Headers.formUrlEncodedContentType),
     );
     if (res.data['status'] == true) {
-      SmartDialog.showToast('http.report_success'.tr);
+      SmartDialog.showToast('举报成功');
     } else {
-      SmartDialog.showToast('http.report_failed'.tr);
+      SmartDialog.showToast('举报失败');
     }
   }
 

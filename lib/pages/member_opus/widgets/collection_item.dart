@@ -1,9 +1,10 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/grpc/bilibili/app/dynamic/v2.pb.dart'
     show SectionOpusCollection, OpusCollectionWithCover;
 import 'package:PiliPlus/pages/member_opus/widgets/opus_grid.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:material_ui/material_ui.dart'
     hide SliverGridDelegateWithMaxCrossAxisExtent;
 
@@ -62,13 +63,7 @@ class CollectionSection extends StatelessWidget {
                     padding: const .symmetric(vertical: 12),
                     child: Center(
                       child: Text(
-                        'member.all_collections'.trParams({
-                          'action':
-                              (collection.expand
-                                      ? 'common.collapse'.tr
-                                      : 'common.expand'.tr)
-                                  .toString(),
-                        }),
+                        '${collection.expand ? '收起' : '展开'}全部文集',
                         style: TextStyle(fontSize: 13, color: outline),
                       ),
                     ),

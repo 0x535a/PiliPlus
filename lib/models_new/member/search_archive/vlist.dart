@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/models/horizontal_video_model.dart';
 import 'package:PiliPlus/models/model_video.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
@@ -18,11 +17,11 @@ class VListItemModel extends HorizontalVideoModel {
     owner = VListOwner.fromJson(json);
     if (json['is_lesson_video'] == 1) {
       isPugv = true;
-      badge = 'general.classroom'.tr;
+      badge = '课堂';
     } else if (json['is_charging_arc'] == true) {
-      badge = 'common.exclusive_for_charging'.tr;
+      badge = '充电专属';
     } else if (json['is_union_video'] == 1) {
-      badge = 'general.cooperation'.tr;
+      badge = '合作';
     }
     seasonId = json['season_id'];
     redirectUrl = json['jump_url'];

@@ -57,13 +57,13 @@ class VideoPopupMenu extends StatelessWidget {
                   ),
                   if (Accounts.main.isLogin)
                     _VideoCustomAction(
-                      'video_menu.watch_later'.tr,
+                      '稍后再看',
                       const Icon(MdiIcons.clockTimeEightOutline, size: 16),
                       () => UserHttp.toViewLater(bvid: videoItem.bvid),
                     ),
                   if (videoItem.cid != null && Pref.enableAi)
                     _VideoCustomAction(
-                      'video_menu.ai_summary'.tr,
+                      'AI总结',
                       const Icon(CustomIcons.ai_circle, size: 16),
                       () async {
                         final res = await UgcIntroController.getAiConclusion(
@@ -92,47 +92,39 @@ class VideoPopupMenu extends StatelessWidget {
                 ],
                 if (videoItem is! SpaceArchiveItem) ...[
                   _VideoCustomAction(
-                    'video_menu.visit_up'.trParams({
-                      'name': (videoItem.owner.name).toString(),
-                    }),
+                    '访问：${videoItem.owner.name}',
                     const Icon(MdiIcons.accountCircleOutline, size: 16),
                     () => Get.toNamed('/member?mid=${videoItem.owner.mid}'),
                   ),
                   _VideoCustomAction(
-                    'video_menu.not_interested'.tr,
+                    '不感兴趣',
                     const Icon(MdiIcons.thumbDownOutline, size: 16),
                     () {
                       final rcmd = Accounts.get(.recommend);
                       if (rcmd.accessKey == null || rcmd.accessKey == "") {
                         SmartDialog.showToast(
-                          rcmd.isLogin
-                              ? 'video_menu.re_login'.tr
-                              : 'login.not_logged_in'.tr,
+                          rcmd.isLogin ? '请退出账号后重新登录' : '账号未登录',
                         );
                         return;
                       }
                       if (videoItem case final RcmdVideoItemAppModel item) {
                         ThreePoint? tp = item.threePoint;
                         if (tp == null) {
-                          SmartDialog.showToast(
-                            'common.failed_to_get_threepoint'.tr,
-                          );
+                          SmartDialog.showToast("未能获取threePoint");
                           return;
                         }
                         if (tp.dislikeReasons == null && tp.feedbacks == null) {
                           SmartDialog.showToast(
-                            'common.failed_to_get_dislikereasons_or'.tr,
+                            "未能获取dislikeReasons或feedbacks",
                           );
                           return;
                         }
                         Widget actionButton(Reason? r, Reason? f) {
                           return SearchText(
-                            text: r?.name ?? f?.name ?? 'common.unknown'.tr,
+                            text: r?.name ?? f?.name ?? '未知',
                             onTap: (_) async {
                               Get.back();
-                              SmartDialog.showLoading(
-                                msg: 'video_menu.submitting'.tr,
-                              );
+                              SmartDialog.showLoading(msg: '正在提交');
                               final res = await VideoHttp.feedDislike(
                                 reasonId: r?.id,
                                 feedbackId: f?.id,
@@ -159,7 +151,7 @@ class VideoPopupMenu extends StatelessWidget {
                               contentPadding: const .fromLTRB(24, 16, 24, 24),
                               children: [
                                 if (tp.dislikeReasons != null) ...[
-                                  Text('video_menu.dislike_dialog_title'.tr),
+                                  const Text('我不想看'),
                                   const SizedBox(height: 5),
                                   Wrap(
                                     spacing: 8.0,
@@ -171,7 +163,7 @@ class VideoPopupMenu extends StatelessWidget {
                                 ],
                                 if (tp.feedbacks != null) ...[
                                   const SizedBox(height: 5),
-                                  Text('video_menu.feedback'.tr),
+                                  const Text('反馈'),
                                   const SizedBox(height: 5),
                                   Wrap(
                                     spacing: 8.0,
@@ -186,7 +178,7 @@ class VideoPopupMenu extends StatelessWidget {
                                   child: FilledButton.tonal(
                                     onPressed: () async {
                                       SmartDialog.showLoading(
-                                        msg: 'video_menu.submitting'.tr,
+                                        msg: '正在提交',
                                       );
                                       final res =
                                           await VideoHttp.feedDislikeCancel(
@@ -195,16 +187,14 @@ class VideoPopupMenu extends StatelessWidget {
                                           );
                                       SmartDialog.dismiss();
                                       SmartDialog.showToast(
-                                        res.isSuccess
-                                            ? 'dialog.success'.tr
-                                            : res.toString(),
+                                        res.isSuccess ? "成功" : res.toString(),
                                       );
                                       Get.back();
                                     },
                                     style: FilledButton.styleFrom(
                                       visualDensity: VisualDensity.compact,
                                     ),
-                                    child: Text('video_menu.undo'.tr),
+                                    child: const Text("撤销"),
                                   ),
                                 ),
                               ],
@@ -217,9 +207,7 @@ class VideoPopupMenu extends StatelessWidget {
                           builder: (context) => SimpleDialog(
                             contentPadding: const .all(24),
                             children: [
-                              Center(
-                                child: Text('video_menu.web_no_detail'.tr),
-                              ),
+                              const Center(child: Text("web端暂不支持精细选择")),
                               const SizedBox(height: 5),
                               Wrap(
                                 spacing: 5.0,
@@ -229,18 +217,14 @@ class VideoPopupMenu extends StatelessWidget {
                                   FilledButton.tonal(
                                     onPressed: () async {
                                       Get.back();
-                                      SmartDialog.showLoading(
-                                        msg: 'video_menu.submitting'.tr,
-                                      );
+                                      SmartDialog.showLoading(msg: '正在提交');
                                       final res = await VideoHttp.dislikeVideo(
                                         bvid: videoItem.bvid!,
                                         type: true,
                                       );
                                       SmartDialog.dismiss();
                                       if (res.isSuccess) {
-                                        SmartDialog.showToast(
-                                          'video_menu.dislike_success'.tr,
-                                        );
+                                        SmartDialog.showToast('点踩成功');
                                         onRemove?.call();
                                       } else {
                                         res.toast();
@@ -249,29 +233,25 @@ class VideoPopupMenu extends StatelessWidget {
                                     style: FilledButton.styleFrom(
                                       visualDensity: .compact,
                                     ),
-                                    child: Text('video_menu.dislike'.tr),
+                                    child: const Text("点踩"),
                                   ),
                                   FilledButton.tonal(
                                     onPressed: () async {
                                       Get.back();
-                                      SmartDialog.showLoading(
-                                        msg: 'video_menu.submitting'.tr,
-                                      );
+                                      SmartDialog.showLoading(msg: '正在提交');
                                       final res = await VideoHttp.dislikeVideo(
                                         bvid: videoItem.bvid!,
                                         type: false,
                                       );
                                       SmartDialog.dismiss();
                                       SmartDialog.showToast(
-                                        res.isSuccess
-                                            ? 'video_menu.cancel_dislike'.tr
-                                            : res.toString(),
+                                        res.isSuccess ? '取消踩' : res.toString(),
                                       );
                                     },
                                     style: FilledButton.styleFrom(
                                       visualDensity: .compact,
                                     ),
-                                    child: Text('video_menu.undo'.tr),
+                                    child: const Text("撤销"),
                                   ),
                                 ],
                               ),
@@ -282,20 +262,16 @@ class VideoPopupMenu extends StatelessWidget {
                     },
                   ),
                   _VideoCustomAction(
-                    'video_menu.block_up'.trParams({
-                      'name': (videoItem.owner.name).toString(),
-                    }),
+                    '拉黑：${videoItem.owner.name}',
                     const Icon(MdiIcons.cancel, size: 16),
                     () => showDialog(
                       context: context,
                       builder: (context) {
                         return AlertDialog(
-                          title: Text('common.tip'.tr),
+                          title: const Text('提示'),
                           content: Text(
-                            'video_menu.block_confirm'.trParams({
-                              'name': '${videoItem.owner.name}',
-                              'mid': '${videoItem.owner.mid}',
-                            }),
+                            '确定拉黑:${videoItem.owner.name}(${videoItem.owner.mid})?'
+                            '\n\n注：被拉黑的Up可以在隐私设置-黑名单管理中解除',
                           ),
                           actions: [
                             TextButton(
@@ -304,12 +280,12 @@ class VideoPopupMenu extends StatelessWidget {
                                 Pref.setBlackMid(videoItem.owner.mid!);
                                 onRemove?.call();
                               },
-                              child: Text('blocklist.block_locally'.tr),
+                              child: const Text('本地屏蔽'),
                             ),
                             TextButton(
                               onPressed: Get.back,
                               child: Text(
-                                'common.cancel'.tr,
+                                '取消',
                                 style: TextStyle(
                                   color: ColorScheme.of(context).outline,
                                 ),
@@ -329,7 +305,7 @@ class VideoPopupMenu extends StatelessWidget {
                                   res.toast();
                                 }
                               },
-                              child: Text('common.confirm_updated'.tr),
+                              child: const Text('确认'),
                             ),
                           ],
                         );
@@ -338,13 +314,7 @@ class VideoPopupMenu extends StatelessWidget {
                   ),
                 ],
                 _VideoCustomAction(
-                  'mine.incognito_mode'.trParams({
-                    'var0':
-                        (MineController.anonymity.value
-                                ? 'live_room.exit'.tr
-                                : 'mine.enter'.tr)
-                            .toString(),
-                  }),
+                  "${MineController.anonymity.value ? '退出' : '进入'}无痕模式",
                   MineController.anonymity.value
                       ? const Icon(MdiIcons.incognitoOff, size: 16)
                       : const Icon(MdiIcons.incognito, size: 16),

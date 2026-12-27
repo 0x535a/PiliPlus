@@ -3,7 +3,6 @@ import 'dart:io' show File, Platform;
 import 'dart:math' as math;
 import 'dart:typed_data' show Uint8List;
 
-import 'package:get/get.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/utils/cache_manager.dart';
@@ -59,15 +58,15 @@ abstract final class ImageUtils {
         status == PermissionStatus.permanentlyDenied) {
       SmartDialog.show(
         builder: (context) => AlertDialog(
-          title: Text('common.tip'.tr),
-          content: Text('image.storage_permission'.tr),
+          title: const Text('提示'),
+          content: const Text('存储权限未授权'),
           actions: [
             TextButton(
               onPressed: () {
                 SmartDialog.dismiss();
                 openAppSettings();
               },
-              child: Text('image.go_auth'.tr),
+              child: const Text('去授权'),
             ),
           ],
         ),
@@ -99,7 +98,7 @@ abstract final class ImageUtils {
       if (PlatformUtils.isMobile && !await checkPermissionDependOnSdkInt()) {
         return false;
       }
-      if (!silentDownImg) SmartDialog.showLoading(msg: 'image.downloading'.tr);
+      if (!silentDownImg) SmartDialog.showLoading(msg: '正在下载');
 
       String videoName = "video_${Utils.getFileName(liveUrl)}";
       String videoPath = '$tmpDirPath/$videoName';
@@ -111,7 +110,7 @@ abstract final class ImageUtils {
         final imageFile = await CacheManager.manager.getSingleFile(
           url.http2https,
         );
-        if (!silentDownImg) SmartDialog.showLoading(msg: 'image.saving'.tr);
+        if (!silentDownImg) SmartDialog.showLoading(msg: '正在保存');
         bool success = await LivePhotoMaker.create(
           coverImage: imageFile.path,
           imagePath: null,
@@ -120,13 +119,13 @@ abstract final class ImageUtils {
           height: height,
         ).whenComplete(File(videoPath).tryDel);
         if (success) {
-          SmartDialog.showToast('image.saved'.tr);
+          SmartDialog.showToast(' 已保存 ');
         } else {
-          SmartDialog.showToast('image.save_failed'.tr);
+          SmartDialog.showToast('保存失败');
           return false;
         }
       } else {
-        if (!silentDownImg) SmartDialog.showLoading(msg: 'image.saving'.tr);
+        if (!silentDownImg) SmartDialog.showLoading(msg: '正在保存');
         await saveFileImg(
           filePath: videoPath,
           fileName: videoName,
@@ -147,7 +146,7 @@ abstract final class ImageUtils {
       return false;
     }
     if (!silentDownImg) {
-      SmartDialog.showLoading(msg: 'image.downloading_original'.tr);
+      SmartDialog.showLoading(msg: '正在下载原图');
     }
     final futures = imgList.map((url) async {
       final name = Utils.getFileName(url);
@@ -163,7 +162,7 @@ abstract final class ImageUtils {
           cleanUp: (successValue) => successValue.$1.tryDel(),
         );
       } catch (e) {
-        SmartDialog.showToast('image.save_failed'.tr);
+        SmartDialog.showToast('保存失败');
         return false;
       }
       if (PlatformUtils.isMobile) {
@@ -182,7 +181,7 @@ abstract final class ImageUtils {
         final uri = await FilePicker.pickDirectory();
         final dst = uri?.toFilePath();
         if (dst == null) {
-          SmartDialog.showToast('general.cancel_save'.tr);
+          SmartDialog.showToast('取消保存');
           return false;
         }
         await Future.wait([
@@ -190,7 +189,7 @@ abstract final class ImageUtils {
             src.moveOrCopy(path.join(dst, name)),
         ]);
       }
-      SmartDialog.showToast('image.saved'.tr);
+      SmartDialog.showToast(' 已保存 ');
       return true;
     } finally {
       if (!silentDownImg) SmartDialog.dismiss(status: .loading);
@@ -243,7 +242,7 @@ abstract final class ImageUtils {
     SaveResult? res;
     fileName += '.$ext';
     if (PlatformUtils.isMobile) {
-      if (showLoading) SmartDialog.showLoading(msg: 'image.saving'.tr);
+      if (showLoading) SmartDialog.showLoading(msg: '正在保存');
       res = await SaverGallery.saveImage(
         bytes,
         fileName: fileName,
@@ -252,13 +251,9 @@ abstract final class ImageUtils {
       );
       SmartDialog.dismiss();
       if (res.isSuccess) {
-        SmartDialog.showToast('image.saved'.tr);
+        SmartDialog.showToast(' 已保存 ');
       } else {
-        SmartDialog.showToast(
-          'image.save_failed_msg'.trParams({
-            'msg': (res.errorMessage).toString(),
-          }),
-        );
+        SmartDialog.showToast('保存失败，${res.errorMessage}');
       }
     } else {
       SmartDialog.dismiss();
@@ -267,11 +262,11 @@ abstract final class ImageUtils {
         bytes: Uint8List(0),
       );
       if (savePath == null) {
-        SmartDialog.showToast('general.cancel_save'.tr);
+        SmartDialog.showToast("取消保存");
         return null;
       }
       await File(savePath.toFilePath()).writeAsBytes(bytes);
-      SmartDialog.showToast('image.saved'.tr);
+      SmartDialog.showToast(' 已保存 ');
       res = SaveResult(true, null);
     }
     return res;
@@ -284,7 +279,7 @@ abstract final class ImageUtils {
   }) async {
     final file = File(filePath);
     if (!file.existsSync()) {
-      SmartDialog.showToast('common.file_not_found'.tr);
+      SmartDialog.showToast("文件不存在");
       return;
     }
     SaveResult? res;
@@ -301,7 +296,7 @@ abstract final class ImageUtils {
         bytes: Uint8List(0),
       );
       if (savePath == null) {
-        SmartDialog.showToast('general.cancel_save'.tr);
+        SmartDialog.showToast("取消保存");
         return;
       }
       await file.moveOrCopy(savePath.toFilePath());
@@ -309,13 +304,9 @@ abstract final class ImageUtils {
     }
     if (needToast) {
       if (res.isSuccess) {
-        SmartDialog.showToast('image.saved'.tr);
+        SmartDialog.showToast(' 已保存 ');
       } else {
-        SmartDialog.showToast(
-          'image.save_failed_msg'.trParams({
-            'msg': (res.errorMessage).toString(),
-          }),
-        );
+        SmartDialog.showToast('保存失败，${res.errorMessage}');
       }
     }
   }

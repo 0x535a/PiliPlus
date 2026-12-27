@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 class ForwardSeekIndicator extends StatefulWidget {
   final ValueChanged<Duration> onSubmitted;
@@ -77,9 +76,7 @@ class ForwardSeekIndicatorState extends State<ForwardSeekIndicator> {
               ),
               const SizedBox(height: 8.0),
               Text(
-                'player.seek_forward'.trParams({
-                  'seconds': '${duration.inSeconds}',
-                }),
+                '快进${duration.inSeconds}秒',
                 style: const TextStyle(
                   fontSize: 12.0,
                   color: Colors.white,

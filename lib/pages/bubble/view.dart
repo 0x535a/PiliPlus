@@ -86,7 +86,7 @@ class _BubblePageState extends State<BubblePage>
               );
               if (item != null) {
                 return FloatingActionButton.extended(
-                  tooltip: 'follow.sort'.tr,
+                  tooltip: '排序',
                   onPressed: () => showDialog(
                     context: context,
                     builder: (context) => SimpleDialog(
@@ -133,9 +133,7 @@ class _BubblePageState extends State<BubblePage>
           if (tribeName == null) {
             return const SizedBox.shrink();
           }
-          return Text(
-            'bubble.station'.trParams({'var0': (tribeName).toString()}),
-          );
+          return Text('$tribeName小站');
         }),
       ),
       body: ViewSafeArea.horizontal(

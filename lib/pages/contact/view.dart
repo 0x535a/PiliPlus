@@ -42,14 +42,7 @@ class _ContactPageState extends State<ContactPage>
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text('contact.address_book'.tr),
-        bottom: TabBar(
-          controller: _controller,
-          tabs: [
-            Tab(text: 'common.my_follow'.tr),
-            Tab(text: 'common.my_fans'.tr),
-          ],
-        ),
+        title: const Text('通讯录'),
         actions: [
           IconButton(
             onPressed: () async {
@@ -74,9 +67,9 @@ class _ContactPageState extends State<ContactPage>
         children: [
           TabBar(
             controller: _controller,
-            tabs: [
-              Tab(text: 'common.my_follow'.tr),
-              Tab(text: 'common.my_fans'.tr),
+            tabs: const [
+              Tab(text: '我的关注'),
+              Tab(text: '我的粉丝'),
             ],
           ),
           Expanded(

@@ -1,19 +1,17 @@
-import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget moreTextButton({
-  String? text,
+  String text = '查看更多',
   required VoidCallback onTap,
   EdgeInsets? padding,
   Color? color,
 }) {
-  final textVal = text ?? 'common.view_more'.tr;
   Widget child = Text.rich(
     style: TextStyle(color: color, height: 1),
     strutStyle: const StrutStyle(leading: 0, height: 1),
     TextSpan(
       children: [
-        TextSpan(text: textVal),
+        TextSpan(text: text),
         WidgetSpan(
           alignment: PlaceholderAlignment.middle,
           child: Icon(

@@ -56,14 +56,14 @@ class _MyReplyState extends State<MyReply> with DynMixin {
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text('my_reply.my_comment'.tr),
+        title: const Text('我的评论'),
         actions: [
           if (kDebugMode) ...[
             IconButton(
-              tooltip: 'common.clear'.tr,
+              tooltip: 'Clear',
               onPressed: () => showConfirmDialog(
                 context: context,
-                title: Text('my_reply.clear_local_confirm'.tr),
+                title: const Text('Clear Local Storage?'),
                 onConfirm: () {
                   GStorage.reply!.clear();
                   _replies.clear();
@@ -73,18 +73,18 @@ class _MyReplyState extends State<MyReply> with DynMixin {
               icon: const Icon(Icons.clear_all),
             ),
             IconButton(
-              tooltip: 'search.refresh'.tr,
+              tooltip: 'Refresh',
               onPressed: () => setState(_initReply),
               icon: const Icon(Icons.refresh),
             ),
           ],
           IconButton(
-            tooltip: 'my_reply.export'.tr,
+            tooltip: '导出',
             onPressed: _showExportDialog,
             icon: const Icon(Icons.file_upload_outlined),
           ),
           IconButton(
-            tooltip: 'my_reply.import'.tr,
+            tooltip: '导入',
             onPressed: _showImportDialog,
             icon: const Icon(Icons.file_download_outlined),
           ),
@@ -197,7 +197,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
         children: [
           ListTile(
             dense: true,
-            title: Text('my_reply.export_to_clipboard'.tr, style: style),
+            title: const Text('导出至剪贴板', style: style),
             onTap: () {
               Get.back();
               exportToClipBoard(onExport: _onExport);
@@ -205,7 +205,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
           ),
           ListTile(
             dense: true,
-            title: Text('my_reply.export_files_to_local'.tr, style: style),
+            title: const Text('导出文件至本地', style: style),
             onTap: () {
               Get.back();
               exportToLocalFile(
@@ -237,12 +237,12 @@ class _MyReplyState extends State<MyReply> with DynMixin {
         children: [
           ListTile(
             dense: true,
-            title: Text('my_reply.import_from_clipboard'.tr, style: style),
+            title: const Text('从剪贴板导入', style: style),
             onTap: () {
               Get.back();
               importFromClipBoard<List<dynamic>>(
                 context,
-                title: 'video.reply_count'.tr,
+                title: '评论',
                 onExport: _onExport,
                 onImport: _onImport,
                 showConfirmDialog: false,
@@ -251,7 +251,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
           ),
           ListTile(
             dense: true,
-            title: Text('my_reply.import_from_local_file'.tr, style: style),
+            title: const Text('从本地文件导入', style: style),
             onTap: () {
               Get.back();
               importFromLocalFile<List<dynamic>>(onImport: _onImport);

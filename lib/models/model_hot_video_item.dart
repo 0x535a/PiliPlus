@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:PiliPlus/models/horizontal_video_model.dart';
 import 'package:PiliPlus/models/model_owner.dart';
 import 'package:PiliPlus/models/model_video.dart';
@@ -41,9 +40,9 @@ class HotVideoItemModel extends HorizontalVideoModel with MultiSelectData {
     redirectUrl = json['redirect_url'];
     progress = json['progress'];
     if (json['charging_pay']?['level'] != null) {
-      badge = 'common.exclusive_for_charging'.tr;
+      badge = '充电专属';
     } else if (json['rights']?['is_cooperation'] == 1) {
-      badge = 'general.cooperation'.tr;
+      badge = '合作';
     } else {
       badge = json['pgc_label'];
     }

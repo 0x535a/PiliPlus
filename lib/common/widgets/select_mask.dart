@@ -1,6 +1,5 @@
 import 'package:PiliPlus/common/style.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 Widget selectMask(
   ColorScheme colorScheme,
@@ -30,7 +29,7 @@ Widget selectMask(
           child: Icon(
             Icons.done_all_outlined,
             color: colorScheme.primary,
-            semanticLabel: 'common.unselect'.tr,
+            semanticLabel: '取消选择',
           ),
         ),
       ),

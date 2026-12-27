@@ -16,7 +16,7 @@ mixin _LiveLikeMixin on GetxController, _LiveDataMixin {
       return;
     }
     if (res.isSuccess) {
-      SmartDialog.showToast('common.like_successfully'.tr);
+      SmartDialog.showToast('点赞成功');
     } else {
       res.toast();
     }

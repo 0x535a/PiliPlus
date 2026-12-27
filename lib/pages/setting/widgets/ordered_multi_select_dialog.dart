@@ -80,7 +80,7 @@ class _OrderedMultiSelectDialogState<T>
         TextButton(
           onPressed: Get.back,
           child: Text(
-            'common.cancel'.tr,
+            '取消',
             style: TextStyle(
               color: theme.colorScheme.outline,
             ),
@@ -91,7 +91,7 @@ class _OrderedMultiSelectDialogState<T>
             assert(_tempValues.values.isSorted(Comparable.compare));
             Get.back(result: _tempValues.keys.toList());
           },
-          child: Text('common.confirm'.tr),
+          child: const Text('确定'),
         ),
       ],
     );

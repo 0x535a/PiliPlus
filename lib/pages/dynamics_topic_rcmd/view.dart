@@ -22,9 +22,8 @@ class _DynTopicRcmdPageState extends State<DynTopicRcmdPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text('dyn.topic'.tr)),
+    return SimpleScaffold(
+      appBar: AppBar(title: const Text('话题')),
       body: refreshIndicator(
         onRefresh: _controller.onRefresh,
         child: CustomScrollView(
