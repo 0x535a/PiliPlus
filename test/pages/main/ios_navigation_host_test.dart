@@ -5,6 +5,7 @@ import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/main/ios_navigation_host.dart';
 import 'package:PiliPlus/utils/ios/native_navigation.dart';
 import 'package:PiliPlus/utils/storage.dart';
+import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -20,6 +21,11 @@ void main() {
     storage = await Directory.systemTemp.createTemp('piliplus-navigation-');
     Hive.init(storage.path);
     GStorage.setting = await Hive.openBox('setting');
+    GStorage.historyWord = await Hive.openBox('historyWord');
+    await GStorage.setting.putAll({
+      SettingBoxKey.enableHotKey: false,
+      SettingBoxKey.enableSearchRcmd: false,
+    });
   });
 
   tearDownAll(() async {
@@ -169,6 +175,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(visibility(), [true, false, true]);
 
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('search reserves bottom bar clearance in its scroll content', (
+    tester,
+  ) async {
+    await mount(tester, child: const SizedBox());
+    await sendNativeEvent('searchStarted', null);
+    await sendNativeEvent('insets', {
+      'top': 24,
+      'left': 0,
+      'right': 0,
+      'bottom': 80,
+      'searching': true,
+    });
+    await tester.pump();
+
+    final search = find.byType(CustomScrollView);
+    expect(tester.getTopLeft(search).dy, 24);
+    expect(tester.getBottomLeft(search).dy, 600);
+    final clearance = tester.widget<SliverPadding>(
+      find.byType(SliverPadding).last,
+    );
+    expect(clearance.padding, const EdgeInsets.only(bottom: 90));
+
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 220 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetViewInsets);
+    await sendNativeEvent('insets', {
+      'top': 24,
+      'left': 0,
+      'right': 0,
+      'bottom': 280,
+      'searching': true,
+    });
+    await tester.pump();
+
+    expect(tester.getBottomLeft(search).dy, 380);
+    expect(
+      tester.widget<SliverPadding>(find.byType(SliverPadding).last).padding,
+      const EdgeInsets.only(bottom: 70),
+    );
+
+    await sendNativeEvent('searchEnded', null);
+    await tester.pump();
+    expect(search, findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

@@ -126,6 +126,12 @@ private final class NativeNavigationController: UITabBarController,
         navigation.setCompacted(false, animated: false)
       }
     }
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(searchKeyboardFrameChanged),
+      name: UIResponder.keyboardDidChangeFrameNotification,
+      object: nil
+    )
   }
 
   required init?(coder: NSCoder) {
@@ -397,6 +403,10 @@ private final class NativeNavigationController: UITabBarController,
     reportInsetsSoon()
   }
 
+  @objc private func searchKeyboardFrameChanged() {
+    if searching { reportInsetsSoon() }
+  }
+
   private func reportInsetsSoon() {
     guard !pendingInsetsReport else { return }
     pendingInsetsReport = true
@@ -416,17 +426,20 @@ private final class NativeNavigationController: UITabBarController,
     var top = max(0, content.minY - bounds.minY)
     var bottom = max(0, bounds.maxY - content.maxY)
     if searching {
-      if let bar = searchNavigation?.navigationBar, bar.window != nil, !bar.isHidden {
-        top = max(top, bar.convert(bar.bounds, to: view).maxY)
-      }
-      let bar = searchController.searchBar
-      if bar.window != nil, !bar.bounds.isEmpty {
-        let frame = bar.convert(bar.bounds, to: view)
-        if frame.midY < bounds.midY {
-          top = max(top, frame.maxY)
-        } else {
-          bottom = max(bottom, bounds.maxY - frame.minY)
+      let navigationBar = searchNavigation.flatMap { visibleFrame(of: $0.navigationBar) }
+      let searchField = visibleFrame(of: searchController.searchBar.searchTextField)
+      if traitCollection.horizontalSizeClass == .compact || traitCollection.userInterfaceIdiom == .phone {
+        // The compact search tab places its field by the keyboard. Its hosting
+        // navigation bar can still be laid out at the top with nothing to show.
+        top = view.safeAreaInsets.top
+        if let tabFrame = visibleFrame(of: tabBar), tabFrame.midY >= bounds.midY {
+          bottom = max(bottom, bounds.maxY - tabFrame.minY)
         }
+        if let searchField, searchField.midY >= (navigationBar?.maxY ?? top) {
+          bottom = max(bottom, bounds.maxY - searchField.minY)
+        }
+      } else if let searchField, searchField.midY < bounds.midY {
+        top = max(top, searchField.maxY, navigationBar?.maxY ?? 0)
       }
     }
     let insets = UIEdgeInsets(
@@ -457,6 +470,19 @@ private final class NativeNavigationController: UITabBarController,
       traitCollection.horizontalSizeClass == .compact else { return 0 }
     let adapted = overlay.edgeInsets(for: .safeArea(cornerAdaptation: .horizontal)).left
     return adapted > overlay.safeAreaInsets.left ? adapted : 0
+  }
+
+  private func visibleFrame(of chrome: UIView) -> CGRect? {
+    guard let window = view.window, let chromeWindow = chrome.window else { return nil }
+    var ancestor: UIView? = chrome
+    while let current = ancestor {
+      guard !current.isHidden, current.alpha > 0.01 else { return nil }
+      ancestor = current.superview
+    }
+    let frameInWindow = chrome.convert(chrome.bounds, to: chromeWindow)
+    let frame = window.convert(frameInWindow, from: chromeWindow)
+    let visible = view.convert(frame, from: window).intersection(view.bounds)
+    return visible.isEmpty ? nil : visible
   }
 }
 
@@ -495,14 +521,18 @@ private final class NavigationOverlayView: UIView {
   }
 
   override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-    if searchContentFrame?.contains(point) == true { return nil }
     guard let hit = super.hitTest(point, with: event), hit !== self,
       hit !== navigationView else { return nil }
+    var placeholder = false
     var node: UIView? = hit
     while let current = node, current !== self {
-      if current is NavigationContentView { return nil }
+      // UIKit can move the search field and its Cancel button outside the
+      // measured bar while the keyboard is up. Keep actual controls tappable.
+      if current is UIControl || current.accessibilityTraits.contains(.button) { return hit }
+      if current is NavigationContentView { placeholder = true }
       node = current.superview
     }
+    if placeholder || searchContentFrame?.contains(point) == true { return nil }
     return hit
   }
 }
