@@ -102,6 +102,8 @@ private final class NativeNavigationController: UITabBarController,
   private let channel: FlutterMethodChannel
   private let overlay = NavigationOverlayView()
   private let searchController = UISearchController(searchResultsController: nil)
+  private var searchPlaceholder: String?
+  private var recommendedSearch: String?
   private var searchNavigation: UINavigationController?
   private var searchTab: UISearchTab?
   private var items: [Item] = []
@@ -180,8 +182,10 @@ private final class NativeNavigationController: UITabBarController,
         alpha: 1
       )
     }
-    if let hint = state["searchHint"] as? String {
-      searchController.searchBar.placeholder = hint
+    if let placeholder = state["searchPlaceholder"] as? String {
+      searchPlaceholder = placeholder
+      recommendedSearch = state["searchHint"] as? String
+      if !searching { updateSearchPrompt() }
     }
 
     if let specs = state["items"] as? [[String: Any]] {
@@ -329,11 +333,7 @@ private final class NativeNavigationController: UITabBarController,
   ) {
     guard !applying else { return }
     if tab === searchTab {
-      if !searching {
-        searching = true
-        reportInsetsSoon()
-        channel.invokeMethod("searchStarted", arguments: nil)
-      }
+      beginSearch()
       if traitCollection.horizontalSizeClass == .regular {
         // On iPad the regular tab layout can select Search without activating
         // its navigation-bar field. Focus it on the next layout pass.
@@ -357,10 +357,7 @@ private final class NativeNavigationController: UITabBarController,
   }
 
   func willPresentSearchController(_ searchController: UISearchController) {
-    if !searching {
-      searching = true
-      channel.invokeMethod("searchStarted", arguments: nil)
-    }
+    beginSearch()
     reportInsetsSoon()
   }
 
@@ -378,10 +375,30 @@ private final class NativeNavigationController: UITabBarController,
     }
   }
 
+  private func updateSearchPrompt() {
+    let bar = searchController.searchBar
+    if bar.placeholder != searchPlaceholder { bar.placeholder = searchPlaceholder }
+    let requiresInput = recommendedSearch == nil
+    if bar.enablesReturnKeyAutomatically != requiresInput {
+      bar.enablesReturnKeyAutomatically = requiresInput
+    }
+  }
+
+  private func beginSearch() {
+    guard !searching else { return }
+    updateSearchPrompt()
+    searching = true
+    // Send the exact recommendation visible for this activation. A background
+    // refresh takes effect after this search session finishes.
+    channel.invokeMethod("searchStarted", arguments: recommendedSearch)
+    reportInsetsSoon()
+  }
+
   private func finishSearch() {
     guard searching else { return }
     searching = false
     searchController.searchBar.text = nil
+    updateSearchPrompt()
     channel.invokeMethod("searchEnded", arguments: nil)
     reportInsetsSoon()
   }
