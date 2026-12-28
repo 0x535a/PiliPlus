@@ -5,6 +5,7 @@ import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/progress_bar/video_progress_indicator.dart';
 import 'package:PiliPlus/common/widgets/stat/stat.dart';
 import 'package:PiliPlus/common/widgets/video_popup_menu.dart';
+import 'package:PiliPlus/common/widgets/video_card/video_cover_preview.dart';
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/models/horizontal_video_model.dart';
 import 'package:PiliPlus/models_new/video/video_detail/dimension.dart';
@@ -58,10 +59,14 @@ class VideoCardH extends StatelessWidget {
                   Stack(
                     clipBehavior: .none,
                     children: [
-                      NetworkImgLayer(
+                      VideoCoverPreview(
                         width: 160,
                         height: 100,
-                        src: videoItem.cover,
+                        cover: videoItem.cover,
+                        aid: videoItem.aid,
+                        bvid: videoItem.bvid,
+                        cid: videoItem.cid,
+                        dimension: videoItem.dimension,
                       ),
                       if (videoItem.badge case final badge?)
                         PBadge(

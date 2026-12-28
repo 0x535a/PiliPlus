@@ -121,6 +121,8 @@ private final class NativeNavigationController: UITabBarController,
   init(channel: FlutterMethodChannel) {
     self.channel = channel
     super.init(nibName: nil, bundle: nil)
+    view.backgroundColor = .clear
+    view.isOpaque = false
     delegate = self
     mode = .tabSidebar
     registerForTraitChanges([UITraitHorizontalSizeClass.self]) {
@@ -145,6 +147,7 @@ private final class NativeNavigationController: UITabBarController,
     flutter.addChild(self)
     flutter.view.addSubview(overlay)
     view.backgroundColor = .clear
+    view.isOpaque = false
     overlay.addSubview(view)
     overlay.translatesAutoresizingMaskIntoConstraints = false
     view.translatesAutoresizingMaskIntoConstraints = false

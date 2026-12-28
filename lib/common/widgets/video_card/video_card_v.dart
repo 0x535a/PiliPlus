@@ -4,6 +4,7 @@ import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/stat/stat.dart';
 import 'package:PiliPlus/common/widgets/video_popup_menu.dart';
+import 'package:PiliPlus/common/widgets/video_card/video_cover_preview.dart';
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/models/home/rcmd/result.dart';
 import 'package:PiliPlus/models/model_rec_video_item.dart';
@@ -97,12 +98,16 @@ class VideoCardV extends StatelessWidget {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    AspectRatio(
-                      aspectRatio: Style.aspectRatio,
-                      child: NetworkImgLayer.adaptive(
-                        src: videoItem.cover,
-                        borderRadius: const .vertical(top: .circular(12)),
-                      ),
+                    VideoCoverPreview(
+                      width: double.infinity,
+                      height: 180,
+                      cover: videoItem.cover,
+                      aid: videoItem.aid,
+                      bvid: videoItem.bvid,
+                      cid: videoItem.cid,
+                      dimension: videoItem is RcmdVideoItemAppModel
+                          ? videoItem.uri?.dimension
+                          : null,
                     ),
                     if (videoItem.duration > 0)
                       PBadge(
