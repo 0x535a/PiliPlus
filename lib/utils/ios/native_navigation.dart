@@ -10,11 +10,17 @@ abstract final class IosNavigation {
 
   static Future<void> init() async {
     try {
-      isAvailable = await channel.invokeMethod<bool>('isSupported') ?? false;
+      isAvailable =
+          await channel
+                  .invokeMethod<bool>('isSupported')
+                  .timeout(const Duration(seconds: 1)) ??
+              false;
     } on MissingPluginException {
       isAvailable = false;
     } on PlatformException catch (error) {
       debugPrint('iOS navigation unavailable: $error');
+    } on TimeoutException {
+      isAvailable = false;
     }
   }
 
