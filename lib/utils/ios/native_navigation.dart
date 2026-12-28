@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:PiliPlus/utils/device_utils.dart';
 
 abstract final class IosNavigation {
   static const channel = MethodChannel('com.example.piliplus/navigation');
@@ -10,10 +9,6 @@ abstract final class IosNavigation {
   static bool isAvailable = false;
 
   static Future<void> init() async {
-    if (DeviceUtils.isTablet) {
-      isAvailable = false;
-      return;
-    }
     try {
       isAvailable =
           await channel
