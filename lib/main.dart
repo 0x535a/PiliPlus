@@ -93,6 +93,14 @@ Future<void> _initAppPath() async {
   appSupportDirPath = (await getApplicationSupportDirectory()).path;
 }
 
+Future<void> _setupServiceLocatorSafely() async {
+  try {
+    await setupServiceLocator().timeout(const Duration(seconds: 3));
+  } catch (error) {
+    if (kDebugMode) debugPrint('service locator init skipped: $error');
+  }
+}
+
 void main() async {
   ScaledWidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
@@ -120,7 +128,7 @@ void main() async {
     if (Platform.isAndroid) MaxScreenSize.init();
     await Future.wait([
       if (GlobalData().horizontalScreen) ?fullMode() else ?portraitUpMode(),
-      setupServiceLocator(),
+      _setupServiceLocatorSafely(),
       if (Platform.isIOS) IOSPipHelper.init(),
       if (Platform.isIOS) IosNavigation.init(),
     ]);
@@ -133,7 +141,7 @@ void main() async {
       );
     }
   } else if (Platform.isMacOS || Platform.isLinux) {
-    await setupServiceLocator();
+    await _setupServiceLocatorSafely();
   }
 
   Request();
