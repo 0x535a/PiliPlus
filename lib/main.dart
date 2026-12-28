@@ -104,9 +104,9 @@ Future<void> _setupServiceLocatorSafely() async {
 void main() async {
   ScaledWidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
-  await _initAppPath();
+  await _initAppPath().timeout(const Duration(seconds: 3));
   try {
-    await GStorage.init();
+    await GStorage.init().timeout(const Duration(seconds: 3));
   } catch (e) {
     await Utils.copyText(e.toString(), needToast: false);
     if (kDebugMode) debugPrint('GStorage init error: $e');
@@ -118,7 +118,7 @@ void main() async {
     _initTmpPath(),
     CacheManager.ensureInitialized(),
     ?FontUtils.init(),
-  ]);
+  ]).timeout(const Duration(seconds: 5));
   Get
     ..lazyPut(AccountService.new)
     ..lazyPut(DownloadService.new);
@@ -131,7 +131,7 @@ void main() async {
       _setupServiceLocatorSafely(),
       if (Platform.isIOS) IOSPipHelper.init(),
       if (Platform.isIOS) IosNavigation.init(),
-    ]);
+    ]).timeout(const Duration(seconds: 5));
   } else if (Platform.isWindows) {
     if (await WebViewEnvironment.getAvailableVersion() != null) {
       webViewEnvironment = await WebViewEnvironment.create(
@@ -181,7 +181,7 @@ void main() async {
   }
 
   if (Pref.dynamicColor) {
-    await MyApp.initPlatformState();
+    await MyApp.initPlatformState().timeout(const Duration(seconds: 3));
   }
 
   if (Pref.enableLog) {
